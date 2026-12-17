@@ -1,0 +1,259 @@
+(function (global) {
+    'use strict';
+
+    const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
+
+    /**
+     * オブジェクトプール方式の弾幕マネージャ
+     * 自機弾・敵弾の生成、移動、パターン展開、一括図形描画を行う
+     */
+    DanmakuEngine.BulletManager = class BulletManager {
+        constructor(scene) {
+            this.scene = scene;
+            const cfg = DanmakuEngine.CONFIG;
+            this.width = cfg.WIDTH;
+            this.height = cfg.HEIGHT;
+
+            this.playerBullets = this._createPool(cfg.BULLET_POOL.PLAYER_MAX);
+            this.enemyBullets = this._createPool(cfg.BULLET_POOL.ENEMY_MAX);
+
+            this.playerGraphics = scene.add.graphics().setDepth(15);
+            this.enemyGraphics = scene.add.graphics().setDepth(25);
+        }
+
+        _createPool(size) {
+            const pool = new Array(size);
+            for (let i = 0; i < size; i++) {
+                pool[i] = {
+                    active: false,
+                    x: 0,
+                    y: 0,
+                    vx: 0,
+                    vy: 0,
+                    radius: 4,
+                    damage: 1,
+                    color: 0xffffff,
+                    shape: 'circle',
+                    angle: 0,
+                    grazed: false
+                };
+            }
+            return pool;
+        }
+
+        _acquire(pool) {
+            for (let i = 0; i < pool.length; i++) {
+                if (!pool[i].active) {
+                    return pool[i];
+                }
+            }
+            return null;
+        }
+
+        spawnPlayerBullet(x, y, vx, vy, damage, color, radius) {
+            const b = this._acquire(this.playerBullets);
+            if (!b) return null;
+            b.active = true;
+            b.x = x;
+            b.y = y;
+            b.vx = vx;
+            b.vy = vy;
+            b.damage = damage || 1;
+            b.color = DanmakuEngine.ShapeRenderer.parseColor(color, 0x4fc3f7);
+            b.radius = radius || 4;
+            b.shape = 'needle';
+            b.angle = Math.atan2(vy, vx);
+            return b;
+        }
+
+        spawnEnemyBullet(x, y, vx, vy, options) {
+            const b = this._acquire(this.enemyBullets);
+            if (!b) return null;
+            const opts = options || {};
+            b.active = true;
+            b.x = x;
+            b.y = y;
+            b.vx = vx;
+            b.vy = vy;
+            b.radius = opts.radius || 5;
+            b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
+            b.shape = opts.shape || 'circle';
+            b.angle = Math.atan2(vy, vx);
+            b.grazed = false;
+            return b;
+        }
+
+        /**
+         * 弾幕パターン定義に基づいて弾を発射する
+         * @param {number} x 発射元X
+         * @param {number} y 発射元Y
+         * @param {object} pattern 弾幕パターンオブジェクト
+         * @param {object} target {x, y} 自機位置
+         * @param {object} state 発射元固有の状態（spiral角度など）
+         */
+        firePattern(x, y, pattern, target, state) {
+            if (!pattern) return;
+            const ways = Math.max(1, pattern.ways || 1);
+            const speed = pattern.speed || 180;
+            const bulletOpts = {
+                radius: pattern.bulletRadius || 5,
+                color: pattern.bulletColor || '#ff5252',
+                shape: pattern.bulletShape || 'circle'
+            };
+
+            const type = pattern.type || 'aimed';
+
+            if (type === 'aimed') {
+                const baseAngle = target
+                    ? Math.atan2(target.y - y, target.x - x)
+                    : Math.PI / 2;
+                this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 0, speed, bulletOpts);
+            } else if (type === 'spread') {
+                const baseAngle = Phaser.Math.DegToRad(pattern.baseAngleDeg !== undefined ? pattern.baseAngleDeg : 90);
+                this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 60, speed, bulletOpts);
+            } else if (type === 'radial') {
+                const offset = state && state.radialOffset ? state.radialOffset : 0;
+                for (let i = 0; i < ways; i++) {
+                    const angle = offset + (i * Math.PI * 2) / ways;
+                    this.spawnEnemyBullet(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, bulletOpts);
+                }
+                if (state) {
+                    state.radialOffset = (offset + 0.15) % (Math.PI * 2);
+                }
+            } else if (type === 'spiral') {
+                const curAngle = state && state.spiralAngle !== undefined ? state.spiralAngle : 0;
+                for (let i = 0; i < ways; i++) {
+                    const angle = curAngle + (i * Math.PI * 2) / ways;
+                    this.spawnEnemyBullet(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, bulletOpts);
+                }
+                if (state) {
+                    const step = Phaser.Math.DegToRad(pattern.angularStepDeg !== undefined ? pattern.angularStepDeg : 18);
+                    state.spiralAngle = (curAngle + step) % (Math.PI * 2);
+                }
+            } else if (type === 'burst') {
+                const minS = pattern.minSpeed || speed * 0.75;
+                const maxS = pattern.maxSpeed || speed * 1.25;
+                for (let i = 0; i < ways; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const s = minS + Math.random() * (maxS - minS);
+                    this.spawnEnemyBullet(x, y, Math.cos(angle) * s, Math.sin(angle) * s, bulletOpts);
+                }
+            }
+        }
+
+        _spawnFan(x, y, centerAngle, ways, spreadDeg, speed, bulletOpts) {
+            if (ways === 1) {
+                this.spawnEnemyBullet(x, y, Math.cos(centerAngle) * speed, Math.sin(centerAngle) * speed, bulletOpts);
+                return;
+            }
+            const spreadRad = Phaser.Math.DegToRad(spreadDeg || 30);
+            const start = centerAngle - spreadRad / 2;
+            const step = spreadRad / (ways - 1);
+            for (let i = 0; i < ways; i++) {
+                const a = start + step * i;
+                this.spawnEnemyBullet(x, y, Math.cos(a) * speed, Math.sin(a) * speed, bulletOpts);
+            }
+        }
+
+        update(dtSec) {
+            this._updatePool(this.playerBullets, dtSec, 24);
+            this._updatePool(this.enemyBullets, dtSec, 32);
+            this.render();
+        }
+
+        _updatePool(pool, dtSec, margin) {
+            const w = this.width;
+            const h = this.height;
+            for (let i = 0; i < pool.length; i++) {
+                const b = pool[i];
+                if (!b.active) continue;
+                b.x += b.vx * dtSec;
+                b.y += b.vy * dtSec;
+                if (b.x < -margin || b.x > w + margin || b.y < -margin || b.y > h + margin) {
+                    b.active = false;
+                }
+            }
+        }
+
+        clearEnemyBullets() {
+            for (let i = 0; i < this.enemyBullets.length; i++) {
+                this.enemyBullets[i].active = false;
+            }
+        }
+
+        clearAll() {
+            for (let i = 0; i < this.playerBullets.length; i++) {
+                this.playerBullets[i].active = false;
+            }
+            this.clearEnemyBullets();
+            this.playerGraphics.clear();
+            this.enemyGraphics.clear();
+        }
+
+        getActiveCounts() {
+            let playerCount = 0;
+            let enemyCount = 0;
+            for (let i = 0; i < this.playerBullets.length; i++) {
+                if (this.playerBullets[i].active) playerCount++;
+            }
+            for (let i = 0; i < this.enemyBullets.length; i++) {
+                if (this.enemyBullets[i].active) enemyCount++;
+            }
+            return { player: playerCount, enemy: enemyCount };
+        }
+
+        render() {
+            // 自機弾の描画
+            const pg = this.playerGraphics;
+            pg.clear();
+            for (let i = 0; i < this.playerBullets.length; i++) {
+                const b = this.playerBullets[i];
+                if (!b.active) continue;
+                pg.fillStyle(b.color, 0.85);
+                pg.fillRect(b.x - 2, b.y - 8, 4, 16);
+                pg.fillStyle(0xffffff, 0.95);
+                pg.fillRect(b.x - 1, b.y - 6, 2, 12);
+            }
+
+            // 敵弾の描画（弾幕シューティングらしく外枠色＋白コアで視認性確保）
+            const eg = this.enemyGraphics;
+            eg.clear();
+            for (let i = 0; i < this.enemyBullets.length; i++) {
+                const b = this.enemyBullets[i];
+                if (!b.active) continue;
+                const r = b.radius;
+
+                if (b.shape === 'diamond') {
+                    eg.fillStyle(b.color, 0.95);
+                    eg.fillTriangle(b.x, b.y - r * 1.3, b.x + r, b.y, b.x - r, b.y);
+                    eg.fillTriangle(b.x, b.y + r * 1.3, b.x + r, b.y, b.x - r, b.y);
+                    eg.fillStyle(0xffffff, 0.95);
+                    eg.fillCircle(b.x, b.y, r * 0.45);
+                } else if (b.shape === 'needle') {
+                    const cos = Math.cos(b.angle);
+                    const sin = Math.sin(b.angle);
+                    const nx = -sin;
+                    const ny = cos;
+                    eg.fillStyle(b.color, 0.95);
+                    eg.fillTriangle(
+                        b.x + cos * r * 1.8, b.y + sin * r * 1.8,
+                        b.x - cos * r * 0.8 + nx * r * 0.7, b.y - sin * r * 0.8 + ny * r * 0.7,
+                        b.x - cos * r * 0.8 - nx * r * 0.7, b.y - sin * r * 0.8 - ny * r * 0.7
+                    );
+                    eg.fillStyle(0xffffff, 0.95);
+                    eg.fillCircle(b.x, b.y, r * 0.4);
+                } else if (b.shape === 'ring') {
+                    eg.lineStyle(2.5, b.color, 1);
+                    eg.strokeCircle(b.x, b.y, r);
+                    eg.fillStyle(0xffffff, 0.95);
+                    eg.fillCircle(b.x, b.y, r * 0.48);
+                } else {
+                    eg.fillStyle(b.color, 0.95);
+                    eg.fillCircle(b.x, b.y, r);
+                    eg.fillStyle(0xffffff, 0.95);
+                    eg.fillCircle(b.x, b.y, r * 0.5);
+                }
+            }
+        }
+    };
+})(window);

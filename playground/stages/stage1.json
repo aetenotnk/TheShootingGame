@@ -1,0 +1,26 @@
+[
+  {
+    "time": 0,
+    "pattern": "formation_v",
+    "count": 5,
+    "enemyType": "scout"
+  },
+  {
+    "time": 7,
+    "pattern": "zigzag",
+    "count": 3,
+    "enemyType": "zigzag_fighter"
+  },
+  {
+    "time": 14,
+    "pattern": "left_right",
+    "count": 4,
+    "enemyType": "side_gunner"
+  },
+  {
+    "time": 21,
+    "pattern": "aimed_shooter",
+    "count": 2,
+    "enemyType": "sniper"
+  }
+]

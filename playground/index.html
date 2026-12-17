@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danmaku Shooting - Playground</title>
+    <link rel="stylesheet" href="./style.css">
+    <!-- Phaser & 本番コアモジュール -->
+    <script defer src="./lib/phaser.min.js"></script>
+    <script defer src="../src/config/GameConfig.js"></script>
+    <script defer src="../src/data/DefaultData.js"></script>
+    <script defer src="../src/utils/ShapeRenderer.js"></script>
+    <script defer src="../src/systems/BulletManager.js"></script>
+    <script defer src="../src/entities/Player.js"></script>
+    <script defer src="../src/entities/Enemy.js"></script>
+    <script defer src="../src/entities/Boss.js"></script>
+    <script defer src="../src/systems/WaveManager.js"></script>
+    <script defer src="../src/scenes/GameScene.js"></script>
+    <!-- Playground UI -->
+    <script defer src="./playground.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- 左ペイン：ゲーム画面＆クイック操作 -->
+        <section class="game-pane">
+            <div class="toolbar">
+                <span class="badge-title">PLAYGROUND</span>
+                <div class="toolbar-actions">
+                    <button id="btn-restart" class="btn btn-primary" title="ステージを最初から再生">↺ リスタート</button>
+                    <button id="btn-skip-boss" class="btn btn-danger" title="雑魚を飛ばしてボス戦へ">☠ ボス戦へ</button>
+                    <button id="btn-bomb" class="btn btn-secondary" title="ボム発動 (X / B)">★ ボム</button>
+                </div>
+            </div>
+
+            <div class="debug-bar">
+                <label class="toggle-item"><input type="checkbox" id="chk-godmode"> 無敵モード</label>
+                <label class="toggle-item"><input type="checkbox" id="chk-hitbox" checked> 当たり判定常時表示</label>
+                <label class="toggle-item"><input type="checkbox" id="chk-autofire" checked> 自動ショット</label>
+                <span id="stats-display" class="stats-text">FPS: -- | 敵: 0 | 弾: 0</span>
+            </div>
+
+            <div id="game-container" class="game-container"></div>
+
+            <div class="controls-hint">
+                操作: 矢印キー / WASD / ドラッグ移動 ｜ Shift: 低速移動 ｜ X / B: ボム
+            </div>
+        </section>
+
+        <!-- 右ペイン：試作エディタ（JSON入出力・敵テスト） -->
+        <section class="editor-pane">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="tab-waves">ステージウェーブ (JSON)</button>
+                <button class="tab-btn" data-tab="tab-sandbox">敵・弾幕テスト</button>
+            </div>
+
+            <!-- タブ1：ステージウェーブ＆JSON管理 -->
+            <div id="tab-waves" class="tab-content active">
+                <div class="panel-section">
+                    <div class="section-header">
+                        <h3>ウェーブ一覧ビルダー</h3>
+                        <button id="btn-add-wave" class="btn btn-sm btn-primary">+ ウェーブ追加</button>
+                    </div>
+                    <div id="wave-list" class="wave-list"></div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="section-header">
+                        <h3>ステージ JSON エディタ</h3>
+                        <div class="btn-group">
+                            <button id="btn-apply-json" class="btn btn-sm btn-success">▶ JSONで再生</button>
+                            <button id="btn-copy-json" class="btn btn-sm btn-secondary">コピー</button>
+                            <button id="btn-download-json" class="btn btn-sm btn-secondary">出力(.json)</button>
+                            <label class="btn btn-sm btn-secondary file-label">
+                                読込
+                                <input type="file" id="input-load-json" accept=".json,application/json" hidden>
+                            </label>
+                            <button id="btn-reset-json" class="btn btn-sm btn-secondary">初期値</button>
+                        </div>
+                    </div>
+                    <textarea id="json-editor" class="json-editor" spellcheck="false"></textarea>
+                    <div id="json-status" class="status-msg"></div>
+                </div>
+            </div>
+
+            <!-- タブ2：敵・弾幕サンドボックス -->
+            <div id="tab-sandbox" class="tab-content">
+                <div class="panel-section sandbox-banner">
+                    <label class="toggle-item strong">
+                        <input type="checkbox" id="chk-sandbox">
+                        サンドボックスモード（時間経過ウェーブを停止して単体テスト）
+                    </label>
+                </div>
+
+                <div class="panel-section">
+                    <h3>敵・出現パターンを気軽に試す</h3>
+                    <div class="form-grid">
+                        <label>
+                            ベース敵タイプ
+                            <select id="sb-enemy-type"></select>
+                        </label>
+                        <label>
+                            出現パターン
+                            <select id="sb-spawn-pattern"></select>
+                        </label>
+                        <label>
+                            出現数 (count)
+                            <input type="number" id="sb-count" min="1" max="20" value="3">
+                        </label>
+                        <label>
+                            図形 (shape)
+                            <select id="sb-shape">
+                                <option value="triangle_down">triangle_down (逆三角)</option>
+                                <option value="diamond">diamond (菱形)</option>
+                                <option value="hexagon">hexagon (六角形)</option>
+                                <option value="star">star (星形)</option>
+                                <option value="square">square (四角形)</option>
+                                <option value="circle">circle (円)</option>
+                            </select>
+                        </label>
+                        <label>
+                            色 (color)
+                            <input type="color" id="sb-color" value="#66bb6a">
+                        </label>
+                        <label>
+                            HP
+                            <input type="number" id="sb-hp" min="1" max="200" value="5">
+                        </label>
+                        <label>
+                            移動速度
+                            <input type="number" id="sb-speed" min="20" max="400" value="130">
+                        </label>
+                        <label>
+                            サイズ (radius)
+                            <input type="number" id="sb-radius" min="8" max="45" value="16">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>弾幕カスタマイズ</h3>
+                    <div class="form-grid">
+                        <label>
+                            弾幕プリセット
+                            <select id="sb-bullet-preset"></select>
+                        </label>
+                        <label>
+                            弾幕タイプ
+                            <select id="sb-bullet-type">
+                                <option value="aimed">aimed (自機狙い)</option>
+                                <option value="spread">spread (固定扇状)</option>
+                                <option value="radial">radial (全方位リング)</option>
+                                <option value="spiral">spiral (渦巻き)</option>
+                                <option value="burst">burst (ランダムばら撒き)</option>
+                            </select>
+                        </label>
+                        <label>
+                            弾数 (ways)
+                            <input type="number" id="sb-bullet-ways" min="1" max="36" value="3">
+                        </label>
+                        <label>
+                            拡散角 (spreadDeg)
+                            <input type="number" id="sb-bullet-spread" min="0" max="360" value="30">
+                        </label>
+                        <label>
+                            弾速 (speed)
+                            <input type="number" id="sb-bullet-speed" min="50" max="500" value="200">
+                        </label>
+                        <label>
+                            発射間隔 (ms)
+                            <input type="number" id="sb-bullet-interval" min="80" max="5000" step="20" value="1200">
+                        </label>
+                        <label>
+                            弾形状
+                            <select id="sb-bullet-shape">
+                                <option value="circle">circle (丸弾)</option>
+                                <option value="diamond">diamond (菱弾)</option>
+                                <option value="needle">needle (針弾)</option>
+                                <option value="ring">ring (リング弾)</option>
+                            </select>
+                        </label>
+                        <label>
+                            弾色
+                            <input type="color" id="sb-bullet-color" value="#ff5252">
+                        </label>
+                    </div>
+
+                    <div class="sandbox-actions">
+                        <button id="btn-spawn-test" class="btn btn-primary">⚡ この設定で召喚テスト</button>
+                        <button id="btn-clear-enemies" class="btn btn-secondary">画面の敵/弾を消去</button>
+                        <button id="btn-export-custom" class="btn btn-secondary">設定JSONをコピー</button>
+                    </div>
+                    <div id="sandbox-status" class="status-msg"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
