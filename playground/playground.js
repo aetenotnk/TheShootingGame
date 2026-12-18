@@ -16,6 +16,7 @@
         initWaveEditor();
         initSandboxControls();
         startStatsLoop();
+        setupTextarea();
     }
 
     function cacheElements() {
@@ -608,6 +609,14 @@
             const s = gameScene.getDebugStats();
             els.statsDisplay.textContent = `FPS: ${s.fps} | 敵: ${s.enemies} | 弾: ${s.enemyBullets}`;
         }, 250);
+    }
+
+    function setupTextarea() {
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+            });
+        });
     }
 
     window.addEventListener('DOMContentLoaded', init);

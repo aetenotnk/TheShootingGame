@@ -218,6 +218,8 @@
     DanmakuEngine.MOVEMENT_TYPES = [
         { key: 'enter', label: '入場して留まる (enter)' },
         { key: 'enter_and_leave', label: '入場・滞在後に退場 (enter_and_leave)' },
+        { key: 'enter_and_leave_side', label: '入場・滞在後にサイドへ退場 (enter_and_leave_side)' },
+        { key: 'enter_and_leave_cross', label: '入場・滞在後にクロス退場 (enter_and_leave_cross)' },
         { key: 'pass_through', label: '隊列位置を通過して降下 (pass_through)' },
         { key: 'zigzag_descent', label: '隊列からジグザグ降下 (zigzag_descent)' },
         { key: 'left_right_sweep', label: '左右から進入・横断 (left_right_sweep)' }

@@ -7,6 +7,28 @@
         return 1 - Math.pow(1 - t, 3);
     }
 
+    function easeInOutCubic(t) {
+        return t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function cubicBezierPoint(start, control1, control2, end, t) {
+        const inverseT = 1 - t;
+        const inverseSquared = inverseT * inverseT;
+        const tSquared = t * t;
+        return {
+            x: inverseSquared * inverseT * start.x +
+                3 * inverseSquared * t * control1.x +
+                3 * inverseT * tSquared * control2.x +
+                tSquared * t * end.x,
+            y: inverseSquared * inverseT * start.y +
+                3 * inverseSquared * t * control1.y +
+                3 * inverseT * tSquared * control2.y +
+                tSquared * t * end.y
+        };
+    }
+
     /**
      * 雑魚敵クラス
      * 隊列目標位置 (targetX, targetY) と動き定義 (movement) を分離して実行する
@@ -106,6 +128,42 @@
                         this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
                     } else {
                         this.y -= this.speed * 1.35 * dtSec;
+                    }
+                    break;
+                }
+                case 'enter_and_leave_side':
+                case 'enter_and_leave_cross': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else if (this.ageMs < duration + stayDuration) {
+                        const hoverT = (this.ageMs - duration) / 1000;
+                        this.x = this.targetX;
+                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
+                    } else {
+                        const config = DanmakuEngine.CONFIG;
+                        const nearestSide = this.targetX <= config.WIDTH / 2 ? -1 : 1;
+                        const direction = mType === 'enter_and_leave_side'
+                            ? nearestSide
+                            : -nearestSide;
+                        const exitProgress = Math.min(
+                            1,
+                            (this.ageMs - duration - stayDuration) / duration
+                        );
+                        const end = {
+                            x: direction < 0 ? -140 : config.WIDTH + 140,
+                            y: this.targetY + 80
+                        };
+                        const point = cubicBezierPoint(
+                            { x: this.targetX, y: this.targetY },
+                            { x: this.targetX + direction * 100, y: this.targetY + 10 },
+                            { x: end.x - direction * 80, y: end.y - 30 },
+                            end,
+                            easeInOutCubic(exitProgress)
+                        );
+                        const vec = new Phaser.Math.Vector2(point.x - this.x, point.y - this.y).normalize();
+                        this.x = this.x + vec.x;
+                        this.y = this.y + vec.y;;
                     }
                     break;
                 }
