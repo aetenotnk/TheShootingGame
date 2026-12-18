@@ -4,6 +4,7 @@
     const DanmakuEngine = global.DanmakuEngine;
     let gameScene = null;
     let currentWaves = JSON.parse(JSON.stringify(DanmakuEngine.DEFAULT_STAGE_WAVES));
+    let currentEnemyOverride = null;
 
     const els = {};
 
@@ -121,8 +122,7 @@
     function initToolbar() {
         els.btnRestart.addEventListener('click', () => {
             if (!gameScene) return;
-            els.chkSandbox.checked = false;
-            gameScene.loadStageWaves(currentWaves, true);
+            playCurrentConfig();
         });
 
         els.btnSkipBoss.addEventListener('click', () => {
@@ -181,6 +181,7 @@
         syncJsonFromWaves();
 
         els.btnAddWave.addEventListener('click', () => {
+            currentEnemyOverride = null;
             const lastTime = currentWaves.length > 0
                 ? Number(currentWaves[currentWaves.length - 1].time) || 0
                 : -7;
@@ -207,16 +208,28 @@
         els.btnApplyJson.addEventListener('click', () => {
             try {
                 const parsed = JSON.parse(els.jsonEditor.value);
-                if (!Array.isArray(parsed)) {
-                    throw new Error('ルート要素は配列 [...] である必要があります');
+                if (Array.isArray(parsed)) {
+                    currentWaves = parsed.map((w) => DanmakuEngine.normalizeWave(w));
+                    currentEnemyOverride = null;
+                } else if (
+                    parsed &&
+                    parsed.wave &&
+                    typeof parsed.wave === 'object' &&
+                    parsed.enemyOverride &&
+                    typeof parsed.enemyOverride === 'object'
+                ) {
+                    currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
+                    currentEnemyOverride = parsed.enemyOverride;
+                } else {
+                    throw new Error('ルート要素はウェーブ配列 [...] または敵テスト設定 { wave, enemyOverride } である必要があります');
                 }
-                currentWaves = parsed.map((w) => DanmakuEngine.normalizeWave(w));
                 renderWaveList();
-                els.chkSandbox.checked = false;
-                if (gameScene) {
-                    gameScene.loadStageWaves(currentWaves, true);
-                }
-                setStatus(els.jsonStatus, `✓ ${currentWaves.length} ウェーブを適用して再生しました`, 'ok');
+                syncJsonFromWaves();
+                if (gameScene) playCurrentConfig();
+                const message = currentEnemyOverride
+                    ? '✓ 敵テスト設定を適用して再生しました'
+                    : `✓ ${currentWaves.length} ウェーブを適用して再生しました`;
+                setStatus(els.jsonStatus, message, 'ok');
             } catch (err) {
                 setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
             }
@@ -257,14 +270,25 @@
 
         els.btnResetJson.addEventListener('click', () => {
             currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map((w) => DanmakuEngine.normalizeWave(w));
+            currentEnemyOverride = null;
             renderWaveList();
             syncJsonFromWaves();
-            if (gameScene) {
-                els.chkSandbox.checked = false;
-                gameScene.loadStageWaves(currentWaves, true);
-            }
+            if (gameScene) playCurrentConfig();
             setStatus(els.jsonStatus, '✓ 初期ウェーブに戻しました', 'ok');
         });
+    }
+
+    function playCurrentConfig() {
+        if (!gameScene) return;
+        if (currentEnemyOverride && currentWaves.length === 1) {
+            els.chkSandbox.checked = true;
+            gameScene.setSandboxMode(true);
+            gameScene.restartStage(true);
+            gameScene.spawnTestWave(currentWaves[0], currentEnemyOverride);
+            return;
+        }
+        els.chkSandbox.checked = false;
+        gameScene.loadStageWaves(currentWaves, true);
     }
 
     function renderWaveList() {
@@ -307,6 +331,7 @@
             delBtn.title = 'このウェーブを削除';
             delBtn.addEventListener('click', () => {
                 currentWaves.splice(index, 1);
+                if (currentWaves.length !== 1) currentEnemyOverride = null;
                 renderWaveList();
                 syncJsonFromWaves();
             });
@@ -390,7 +415,10 @@
             if (w.speed !== undefined) out.speed = w.speed;
             return out;
         });
-        els.jsonEditor.value = JSON.stringify(cleanWaves, null, 2);
+        const output = currentEnemyOverride && cleanWaves.length === 1
+            ? { wave: cleanWaves[0], enemyOverride: currentEnemyOverride }
+            : cleanWaves;
+        els.jsonEditor.value = JSON.stringify(output, null, 2);
     }
 
     // ====== タブ2：敵・弾幕サンドボックス ======
