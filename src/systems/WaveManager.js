@@ -144,6 +144,12 @@
         if (rawMove.stayDuration !== undefined) {
             movement.stayDuration = Number(rawMove.stayDuration);
         }
+        if (rawMove.moveSpeedX !== undefined) {
+            movement.moveSpeedX = Number(rawMove.moveSpeedX);
+        }
+        if (rawMove.moveSpeedY !== undefined) {
+            movement.moveSpeedY = Number(rawMove.moveSpeedY);
+        }
 
         return {
             time: Number(w.time) || 0,
@@ -163,6 +169,7 @@
         constructor(scene) {
             this.scene = scene;
             this.waves = [];
+            this.enemyOverrides = [];
             this.elapsedSec = 0;
             this.nextWaveIndex = 0;
             this.pendingSpawns = [];
@@ -172,9 +179,15 @@
 
         loadWaves(wavesJson) {
             const list = Array.isArray(wavesJson) ? wavesJson : [];
-            this.waves = list
-                .map((w) => DanmakuEngine.normalizeWave(w))
-                .sort((a, b) => a.time - b.time);
+            const entries = list.map((item) => {
+                const hasOverride = item && item.wave && item.enemyOverride;
+                return {
+                    wave: DanmakuEngine.normalizeWave(hasOverride ? item.wave : item),
+                    enemyOverride: hasOverride ? item.enemyOverride : null
+                };
+            }).sort((a, b) => a.wave.time - b.wave.time);
+            this.waves = entries.map((entry) => entry.wave);
+            this.enemyOverrides = entries.map((entry) => entry.enemyOverride);
             this.reset();
         }
 
@@ -186,21 +199,21 @@
         }
 
         update(dtMs) {
-            if (this.sandboxMode) return;
+            if (!this.sandboxMode) {
+                this.elapsedSec += dtMs / 1000;
 
-            this.elapsedSec += dtMs / 1000;
+                while (
+                    this.nextWaveIndex < this.waves.length &&
+                    this.elapsedSec >= this.waves[this.nextWaveIndex].time
+                ) {
+                    const waveIndex = this.nextWaveIndex;
+                    this.queueWave(this.waves[waveIndex], this.enemyOverrides[waveIndex]);
+                    this.nextWaveIndex++;
+                }
 
-            while (
-                this.nextWaveIndex < this.waves.length &&
-                this.elapsedSec >= this.waves[this.nextWaveIndex].time
-            ) {
-                const wave = this.waves[this.nextWaveIndex];
-                this.queueWave(wave);
-                this.nextWaveIndex++;
-            }
-
-            if (this.nextWaveIndex >= this.waves.length && this.pendingSpawns.length === 0) {
-                this.allWavesTriggered = true;
+                if (this.nextWaveIndex >= this.waves.length && this.pendingSpawns.length === 0) {
+                    this.allWavesTriggered = true;
+                }
             }
 
             for (let i = this.pendingSpawns.length - 1; i >= 0; i--) {

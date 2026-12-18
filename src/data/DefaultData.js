@@ -5,9 +5,19 @@
 
     /**
      * 弾幕パターン定義
-     * type: 'aimed' | 'spread' | 'radial' | 'spiral' | 'burst'
+     * type: 'none' | 'aimed' | 'spread' | 'radial' | 'spiral' | 'burst'
      */
     DanmakuEngine.BULLET_PATTERNS = {
+        none: {
+            label: "なし",
+            type: 'none',
+            ways: 0,
+            speed: 220,
+            intervalMs: 1400,
+            bulletShape: 'circle',
+            bulletColor: '#ff5252',
+            bulletRadius: 5
+        },
         aimed_single: {
             label: '自機狙い 1発',
             type: 'aimed',
@@ -81,6 +91,17 @@
      * 将来 spriteKey を追加すれば画像描画へ切り替え可能
      */
     DanmakuEngine.ENEMY_PRESETS = {
+        none: {
+            label: '攻撃しない（白三角）',
+            shape: 'triangle_down',
+            color: '#ffffff',
+            radius: 15,
+            hp: 3,
+            speed: 145,
+            score: 100,
+            bulletPattern: 'none',
+            fireDelayMs: 500
+        },
         scout: {
             label: '偵察機（緑三角）',
             shape: 'triangle_down',
@@ -196,7 +217,11 @@
      */
     DanmakuEngine.MOVEMENT_TYPES = [
         { key: 'enter', label: '入場して留まる (enter)' },
+        { key: 'straight_line', label: '直線移動 (straight_line)' },
         { key: 'enter_and_leave', label: '入場・滞在後に退場 (enter_and_leave)' },
+        { key: 'enter_and_descend', label: '入場・滞在後に降下 (enter_and_descend)' },
+        { key: 'enter_and_leave_side', label: '入場・滞在後にサイドへ退場 (enter_and_leave_side)' },
+        { key: 'enter_and_leave_cross', label: '入場・滞在後にクロス退場 (enter_and_leave_cross)' },
         { key: 'pass_through', label: '隊列位置を通過して降下 (pass_through)' },
         { key: 'zigzag_descent', label: '隊列からジグザグ降下 (zigzag_descent)' },
         { key: 'left_right_sweep', label: '左右から進入・横断 (left_right_sweep)' }
@@ -206,71 +231,5 @@
      * ステージ1のデフォルトウェーブ定義（隊列と動きを分離したJSONフォーマット）
      */
     DanmakuEngine.DEFAULT_STAGE_WAVES = [
-        {
-            time: 0,
-            enemyType: 'scout',
-            formation: {
-                type: 'line',
-                center: { x: 200, y: 150 },
-                count: 5,
-                spacing: 60
-            },
-            movement: {
-                type: 'enter',
-                from: { x: 200, y: -50 },
-                duration: 1000,
-                interval: 150
-            }
-        },
-        {
-            time: 7,
-            enemyType: 'zigzag_fighter',
-            formation: {
-                type: 'v_shape',
-                center: { x: 200, y: 170 },
-                count: 5,
-                spacing: 55
-            },
-            movement: {
-                type: 'enter_and_leave',
-                from: { x: 200, y: -50 },
-                duration: 900,
-                interval: 120,
-                stayDuration: 4500
-            }
-        },
-        {
-            time: 15,
-            enemyType: 'side_gunner',
-            formation: {
-                type: 'circle',
-                center: { x: 200, y: 165 },
-                count: 4,
-                spacing: 75
-            },
-            movement: {
-                type: 'enter',
-                from: { x: -40, y: 120 },
-                duration: 1100,
-                interval: 180
-            }
-        },
-        {
-            time: 23,
-            enemyType: 'sniper',
-            formation: {
-                type: 'line',
-                center: { x: 200, y: 125 },
-                count: 2,
-                spacing: 160
-            },
-            movement: {
-                type: 'enter_and_leave',
-                from: { x: 200, y: -40 },
-                duration: 850,
-                interval: 200,
-                stayDuration: 5000
-            }
-        }
     ];
 })(window);
