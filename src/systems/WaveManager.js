@@ -163,6 +163,7 @@
         constructor(scene) {
             this.scene = scene;
             this.waves = [];
+            this.enemyOverrides = [];
             this.elapsedSec = 0;
             this.nextWaveIndex = 0;
             this.pendingSpawns = [];
@@ -172,9 +173,15 @@
 
         loadWaves(wavesJson) {
             const list = Array.isArray(wavesJson) ? wavesJson : [];
-            this.waves = list
-                .map((w) => DanmakuEngine.normalizeWave(w))
-                .sort((a, b) => a.time - b.time);
+            const entries = list.map((item) => {
+                const hasOverride = item && item.wave && item.enemyOverride;
+                return {
+                    wave: DanmakuEngine.normalizeWave(hasOverride ? item.wave : item),
+                    enemyOverride: hasOverride ? item.enemyOverride : null
+                };
+            }).sort((a, b) => a.wave.time - b.wave.time);
+            this.waves = entries.map((entry) => entry.wave);
+            this.enemyOverrides = entries.map((entry) => entry.enemyOverride);
             this.reset();
         }
 
@@ -193,8 +200,8 @@
                     this.nextWaveIndex < this.waves.length &&
                     this.elapsedSec >= this.waves[this.nextWaveIndex].time
                 ) {
-                    const wave = this.waves[this.nextWaveIndex];
-                    this.queueWave(wave);
+                    const waveIndex = this.nextWaveIndex;
+                    this.queueWave(this.waves[waveIndex], this.enemyOverrides[waveIndex]);
                     this.nextWaveIndex++;
                 }
 

@@ -4,7 +4,7 @@
     const DanmakuEngine = global.DanmakuEngine;
     let gameScene = null;
     let currentWaves = JSON.parse(JSON.stringify(DanmakuEngine.DEFAULT_STAGE_WAVES));
-    let currentEnemyOverride = null;
+    let currentEnemyOverrides = [];
 
     const els = {};
 
@@ -177,11 +177,11 @@
 
     function initWaveEditor() {
         currentWaves = currentWaves.map((w) => DanmakuEngine.normalizeWave(w));
+        currentEnemyOverrides = currentWaves.map(() => null);
         renderWaveList();
         syncJsonFromWaves();
 
         els.btnAddWave.addEventListener('click', () => {
-            currentEnemyOverride = null;
             const lastTime = currentWaves.length > 0
                 ? Number(currentWaves[currentWaves.length - 1].time) || 0
                 : -7;
@@ -201,6 +201,7 @@
                     interval: 150
                 }
             });
+            currentEnemyOverrides.push(null);
             renderWaveList();
             syncJsonFromWaves();
         });
@@ -211,19 +212,17 @@
                 if (Array.isArray(parsed)) {
                     const imported = normalizeWaveList(parsed);
                     currentWaves = imported.waves;
-                    currentEnemyOverride = imported.enemyOverride;
+                    currentEnemyOverrides = imported.enemyOverrides;
                 } else if (isEnemyTestConfig(parsed)) {
                     currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
-                    currentEnemyOverride = parsed.enemyOverride;
+                    currentEnemyOverrides = [parsed.enemyOverride];
                 } else {
                     throw new Error('ルート要素はウェーブ配列 [...] または敵テスト設定 { wave, enemyOverride } である必要があります');
                 }
                 renderWaveList();
                 syncJsonFromWaves();
                 if (gameScene) playCurrentConfig();
-                const message = currentEnemyOverride
-                    ? '✓ 敵テスト設定を適用して再生しました'
-                    : `✓ ${currentWaves.length} ウェーブを適用して再生しました`;
+                const message = `✓ ${currentWaves.length} ウェーブを適用して再生しました`;
                 setStatus(els.jsonStatus, message, 'ok');
             } catch (err) {
                 setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
@@ -265,7 +264,7 @@
 
         els.btnResetJson.addEventListener('click', () => {
             currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map((w) => DanmakuEngine.normalizeWave(w));
-            currentEnemyOverride = null;
+            currentEnemyOverrides = currentWaves.map(() => null);
             renderWaveList();
             syncJsonFromWaves();
             if (gameScene) playCurrentConfig();
@@ -296,34 +295,25 @@
         };
         append(input);
 
-        const testConfigs = items.filter(isEnemyTestConfig);
-        if (testConfigs.length > 0) {
-            if (items.length !== 1) {
-                throw new Error('敵テスト設定は配列内に1件だけ指定できます');
-            }
-            return {
-                waves: [DanmakuEngine.normalizeWave(testConfigs[0].wave)],
-                enemyOverride: testConfigs[0].enemyOverride
-            };
-        }
-
         return {
-            waves: items.map((item) => DanmakuEngine.normalizeWave(item)),
-            enemyOverride: null
+            waves: items.map((item) => DanmakuEngine.normalizeWave(
+                isEnemyTestConfig(item) ? item.wave : item
+            )),
+            enemyOverrides: items.map((item) => (
+                isEnemyTestConfig(item) ? item.enemyOverride : null
+            ))
         };
     }
 
     function playCurrentConfig() {
         if (!gameScene) return;
-        if (currentEnemyOverride && currentWaves.length === 1) {
-            els.chkSandbox.checked = true;
-            gameScene.setSandboxMode(true);
-            gameScene.restartStage(true);
-            gameScene.spawnTestWave(currentWaves[0], currentEnemyOverride);
-            return;
-        }
         els.chkSandbox.checked = false;
-        gameScene.loadStageWaves(currentWaves, true);
+        const wavesWithOverrides = currentWaves.map((wave, index) => (
+            currentEnemyOverrides[index]
+                ? { wave: wave, enemyOverride: currentEnemyOverrides[index] }
+                : wave
+        ));
+        gameScene.loadStageWaves(wavesWithOverrides, true);
     }
 
     function renderWaveList() {
@@ -366,7 +356,7 @@
             delBtn.title = 'このウェーブを削除';
             delBtn.addEventListener('click', () => {
                 currentWaves.splice(index, 1);
-                if (currentWaves.length !== 1) currentEnemyOverride = null;
+                currentEnemyOverrides.splice(index, 1);
                 renderWaveList();
                 syncJsonFromWaves();
             });
@@ -438,7 +428,7 @@
     }
 
     function syncJsonFromWaves() {
-        const cleanWaves = currentWaves.map((w) => {
+        const cleanWaves = currentWaves.map((w, index) => {
             const out = {
                 time: w.time,
                 enemyType: w.enemyType,
@@ -448,12 +438,11 @@
             if (w.bulletPattern) out.bulletPattern = w.bulletPattern;
             if (w.hp !== undefined) out.hp = w.hp;
             if (w.speed !== undefined) out.speed = w.speed;
-            return out;
+            return currentEnemyOverrides[index]
+                ? { wave: out, enemyOverride: currentEnemyOverrides[index] }
+                : out;
         });
-        const output = currentEnemyOverride && cleanWaves.length === 1
-            ? { wave: cleanWaves[0], enemyOverride: currentEnemyOverride }
-            : cleanWaves;
-        els.jsonEditor.value = JSON.stringify(output, null, 2);
+        els.jsonEditor.value = JSON.stringify(cleanWaves, null, 2);
     }
 
     // ====== タブ2：敵・弾幕サンドボックス ======
