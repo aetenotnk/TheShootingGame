@@ -108,6 +108,9 @@
       "duration": 5000,
       "interval": 500,
       "moveSpeedX": -120
+    },
+    "enemyOverride": {
+      "hp": 10
     }
   },
   {
@@ -160,6 +163,9 @@
       "duration": 5000,
       "interval": 500,
       "moveSpeedX": -120
+    },
+    "enemyOverride": {
+      "hp": 10
     }
   }
 ]

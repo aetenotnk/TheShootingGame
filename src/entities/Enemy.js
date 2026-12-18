@@ -136,6 +136,19 @@
                     }
                     break;
                 }
+                case 'enter_and_descend': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else if (this.ageMs < duration + stayDuration) {
+                        const hoverT = (this.ageMs - duration) / 1000;
+                        this.x = this.targetX;
+                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
+                    } else {
+                        this.y += this.speed * 1.35 * dtSec;
+                    }
+                    break;
+                }
                 case 'enter_and_leave_side':
                 case 'enter_and_leave_cross': {
                     if (tNorm < 1) {
