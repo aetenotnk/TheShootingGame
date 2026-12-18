@@ -202,7 +202,7 @@
                     interval: 150
                 }
             });
-            currentEnemyOverrides.push(null);
+            currentEnemyOverrides.push({});
             renderWaveList();
             syncJsonFromWaves();
         });
