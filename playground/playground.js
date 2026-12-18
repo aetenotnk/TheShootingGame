@@ -60,6 +60,8 @@
         els.sbDuration = document.getElementById('sb-duration');
         els.sbInterval = document.getElementById('sb-interval');
         els.sbStayDuration = document.getElementById('sb-stay-duration');
+        els.sbMoveSpeedX = document.getElementById('sb-move-speed-x');
+        els.sbMoveSpeedY = document.getElementById('sb-move-speed-y');
 
         // 弾幕
         els.sbBulletPreset = document.getElementById('sb-bullet-preset');
@@ -418,6 +420,14 @@
                 wave.movement.interval = Math.max(0, v);
                 syncJsonFromWaves();
             }));
+            mRow.appendChild(createNumberField('X速度 px/s', wave.movement.moveSpeedX || 0, { min: -500, max: 500 }, (v) => {
+                wave.movement.moveSpeedX = v;
+                syncJsonFromWaves();
+            }));
+            mRow.appendChild(createNumberField('Y速度 px/s', wave.movement.moveSpeedY || 0, { min: -500, max: 500 }, (v) => {
+                wave.movement.moveSpeedY = v;
+                syncJsonFromWaves();
+            }));
 
             card.appendChild(headerRow);
             card.appendChild(fTag);
@@ -582,7 +592,9 @@
                 },
                 duration: Math.max(100, Number(els.sbDuration.value) || 1000),
                 interval: Math.max(0, Number(els.sbInterval.value) || 150),
-                stayDuration: Math.max(0, Number(els.sbStayDuration.value) || 4500)
+                stayDuration: Math.max(0, Number(els.sbStayDuration.value) || 4500),
+                moveSpeedX: Number(els.sbMoveSpeedX.value) || 0,
+                moveSpeedY: Number(els.sbMoveSpeedY.value) || 0
             }
         };
 

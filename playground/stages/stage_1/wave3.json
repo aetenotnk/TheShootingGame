@@ -13,14 +13,15 @@
         "spacing": 60
       },
       "movement": {
-        "type": "enter_and_leave",
+        "type": "straight_line",
         "from": {
           "x": 430,
           "y": 150
         },
         "duration": 5000,
-        "interval": 1000,
-        "stayDuration": 4500
+        "interval": 500,
+        "stayDuration": 4500,
+        "moveSpeedX": -120
       }
     },
     "enemyOverride": {
@@ -34,7 +35,7 @@
         "ways": 1,
         "spreadDeg": 30,
         "speed": 220,
-        "intervalMs": 1400,
+        "intervalMs": 500,
         "bulletShape": "circle",
         "bulletColor": "#ff5252",
         "bulletRadius": 5,
@@ -44,7 +45,7 @@
   },
   {
     "wave": {
-      "time": 1,
+      "time": 0.5,
       "enemyType": "none",
       "formation": {
         "type": "line",
@@ -56,14 +57,15 @@
         "spacing": 60
       },
       "movement": {
-        "type": "enter_and_leave",
+        "type": "straight_line",
         "from": {
           "x": 430,
           "y": 150
         },
         "duration": 5000,
-        "interval": 1000,
-        "stayDuration": 4500
+        "interval": 500,
+        "stayDuration": 4500,
+        "moveSpeedX": -122
       }
     },
     "enemyOverride": {
@@ -86,7 +88,7 @@
     }
   },
   {
-    "time": 2,
+    "time": 1,
     "enemyType": "none",
     "formation": {
       "type": "line",
@@ -98,17 +100,18 @@
       "spacing": 60
     },
     "movement": {
-      "type": "enter_and_leave",
+      "type": "straight_line",
       "from": {
         "x": 430,
         "y": 250
       },
       "duration": 5000,
-      "interval": 1000
+      "interval": 500,
+      "moveSpeedX": -120
     }
   },
   {
-    "time": 4,
+    "time": 2,
     "enemyType": "scout",
     "formation": {
       "type": "line",
@@ -120,20 +123,24 @@
       "spacing": 60
     },
     "movement": {
-      "type": "enter_and_leave",
+      "type": "straight_line",
       "from": {
         "x": 430,
         "y": 250
       },
       "duration": 5000,
-      "interval": 1000
+      "interval": 500,
+      "moveSpeedX": -120
     },
     "enemyOverride": {
-      "hp": 10
+      "hp": 10,
+      "bulletPattern": {
+        "intervalMs": 500
+      }
     }
   },
   {
-    "time": 5,
+    "time": 2.5,
     "enemyType": "none",
     "formation": {
       "type": "line",
@@ -145,16 +152,14 @@
       "spacing": 60
     },
     "movement": {
-      "type": "enter_and_leave",
+      "type": "straight_line",
       "from": {
         "x": 430,
         "y": 250
       },
       "duration": 5000,
-      "interval": 1000
-    },
-    "enemyOverride": {
-      "hp": 10
+      "interval": 500,
+      "moveSpeedX": -120
     }
   }
 ]

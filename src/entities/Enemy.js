@@ -106,6 +106,11 @@
             const eased = easeOutCubic(tNorm);
 
             switch (mType) {
+                case 'straight_line': {
+                    this.x += (Number(this.movement.moveSpeedX) || 0) * dtSec;
+                    this.y += (Number(this.movement.moveSpeedY) || 0) * dtSec;
+                    break;
+                }
                 case 'enter': {
                     if (tNorm < 1) {
                         this.x = this.startX + (this.targetX - this.startX) * eased;

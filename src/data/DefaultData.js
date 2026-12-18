@@ -217,6 +217,7 @@
      */
     DanmakuEngine.MOVEMENT_TYPES = [
         { key: 'enter', label: '入場して留まる (enter)' },
+        { key: 'straight_line', label: '直線移動 (straight_line)' },
         { key: 'enter_and_leave', label: '入場・滞在後に退場 (enter_and_leave)' },
         { key: 'enter_and_leave_side', label: '入場・滞在後にサイドへ退場 (enter_and_leave_side)' },
         { key: 'enter_and_leave_cross', label: '入場・滞在後にクロス退場 (enter_and_leave_cross)' },

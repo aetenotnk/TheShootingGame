@@ -144,6 +144,12 @@
         if (rawMove.stayDuration !== undefined) {
             movement.stayDuration = Number(rawMove.stayDuration);
         }
+        if (rawMove.moveSpeedX !== undefined) {
+            movement.moveSpeedX = Number(rawMove.moveSpeedX);
+        }
+        if (rawMove.moveSpeedY !== undefined) {
+            movement.moveSpeedY = Number(rawMove.moveSpeedY);
+        }
 
         return {
             time: Number(w.time) || 0,
