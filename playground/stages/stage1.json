@@ -1,26 +1,68 @@
 [
   {
     "time": 0,
-    "pattern": "formation_v",
-    "count": 5,
-    "enemyType": "scout"
+    "enemyType": "scout",
+    "formation": {
+      "type": "line",
+      "center": { "x": 200, "y": 150 },
+      "count": 5,
+      "spacing": 60
+    },
+    "movement": {
+      "type": "enter",
+      "from": { "x": 200, "y": -50 },
+      "duration": 1000,
+      "interval": 150
+    }
   },
   {
     "time": 7,
-    "pattern": "zigzag",
-    "count": 3,
-    "enemyType": "zigzag_fighter"
+    "enemyType": "zigzag_fighter",
+    "formation": {
+      "type": "v_shape",
+      "center": { "x": 200, "y": 170 },
+      "count": 5,
+      "spacing": 55
+    },
+    "movement": {
+      "type": "enter_and_leave",
+      "from": { "x": 200, "y": -50 },
+      "duration": 900,
+      "interval": 120,
+      "stayDuration": 4500
+    }
   },
   {
-    "time": 14,
-    "pattern": "left_right",
-    "count": 4,
-    "enemyType": "side_gunner"
+    "time": 15,
+    "enemyType": "side_gunner",
+    "formation": {
+      "type": "circle",
+      "center": { "x": 200, "y": 165 },
+      "count": 4,
+      "spacing": 75
+    },
+    "movement": {
+      "type": "enter",
+      "from": { "x": -40, "y": 120 },
+      "duration": 1100,
+      "interval": 180
+    }
   },
   {
-    "time": 21,
-    "pattern": "aimed_shooter",
-    "count": 2,
-    "enemyType": "sniper"
+    "time": 23,
+    "enemyType": "sniper",
+    "formation": {
+      "type": "line",
+      "center": { "x": 200, "y": 125 },
+      "count": 2,
+      "spacing": 160
+    },
+    "movement": {
+      "type": "enter_and_leave",
+      "from": { "x": 200, "y": -40 },
+      "duration": 850,
+      "interval": 200,
+      "stayDuration": 5000
+    }
   }
 ]

@@ -181,32 +181,96 @@
     };
 
     /**
-     * ステージ1のデフォルトウェーブ定義（JSON互換フォーマット）
+     * 隊列タイプ定義
+     */
+    DanmakuEngine.FORMATION_TYPES = [
+        { key: 'line', label: '横一列 (line)' },
+        { key: 'v_shape', label: 'V字隊列 (v_shape)' },
+        { key: 'vertical', label: '縦一列 (vertical)' },
+        { key: 'circle', label: '円形 (circle)' },
+        { key: 'grid', label: '格子 (grid)' }
+    ];
+
+    /**
+     * 敵の動きタイプ定義
+     */
+    DanmakuEngine.MOVEMENT_TYPES = [
+        { key: 'enter', label: '入場して留まる (enter)' },
+        { key: 'enter_and_leave', label: '入場・滞在後に退場 (enter_and_leave)' },
+        { key: 'pass_through', label: '隊列位置を通過して降下 (pass_through)' },
+        { key: 'zigzag_descent', label: '隊列からジグザグ降下 (zigzag_descent)' },
+        { key: 'left_right_sweep', label: '左右から進入・横断 (left_right_sweep)' }
+    ];
+
+    /**
+     * ステージ1のデフォルトウェーブ定義（隊列と動きを分離したJSONフォーマット）
      */
     DanmakuEngine.DEFAULT_STAGE_WAVES = [
         {
             time: 0,
-            pattern: 'formation_v',
-            count: 5,
-            enemyType: 'scout'
+            enemyType: 'scout',
+            formation: {
+                type: 'line',
+                center: { x: 200, y: 150 },
+                count: 5,
+                spacing: 60
+            },
+            movement: {
+                type: 'enter',
+                from: { x: 200, y: -50 },
+                duration: 1000,
+                interval: 150
+            }
         },
         {
             time: 7,
-            pattern: 'zigzag',
-            count: 3,
-            enemyType: 'zigzag_fighter'
+            enemyType: 'zigzag_fighter',
+            formation: {
+                type: 'v_shape',
+                center: { x: 200, y: 170 },
+                count: 5,
+                spacing: 55
+            },
+            movement: {
+                type: 'enter_and_leave',
+                from: { x: 200, y: -50 },
+                duration: 900,
+                interval: 120,
+                stayDuration: 4500
+            }
         },
         {
-            time: 14,
-            pattern: 'left_right',
-            count: 4,
-            enemyType: 'side_gunner'
+            time: 15,
+            enemyType: 'side_gunner',
+            formation: {
+                type: 'circle',
+                center: { x: 200, y: 165 },
+                count: 4,
+                spacing: 75
+            },
+            movement: {
+                type: 'enter',
+                from: { x: -40, y: 120 },
+                duration: 1100,
+                interval: 180
+            }
         },
         {
-            time: 21,
-            pattern: 'aimed_shooter',
-            count: 2,
-            enemyType: 'sniper'
+            time: 23,
+            enemyType: 'sniper',
+            formation: {
+                type: 'line',
+                center: { x: 200, y: 125 },
+                count: 2,
+                spacing: 160
+            },
+            movement: {
+                type: 'enter_and_leave',
+                from: { x: 200, y: -40 },
+                duration: 850,
+                interval: 200,
+                stayDuration: 5000
+            }
         }
     ];
 })(window);

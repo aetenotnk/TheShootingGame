@@ -5,7 +5,6 @@
     let gameScene = null;
     let currentWaves = JSON.parse(JSON.stringify(DanmakuEngine.DEFAULT_STAGE_WAVES));
 
-    // DOM要素
     const els = {};
 
     function init() {
@@ -39,14 +38,28 @@
 
         els.chkSandbox = document.getElementById('chk-sandbox');
         els.sbEnemyType = document.getElementById('sb-enemy-type');
-        els.sbSpawnPattern = document.getElementById('sb-spawn-pattern');
-        els.sbCount = document.getElementById('sb-count');
         els.sbShape = document.getElementById('sb-shape');
         els.sbColor = document.getElementById('sb-color');
         els.sbHp = document.getElementById('sb-hp');
         els.sbSpeed = document.getElementById('sb-speed');
         els.sbRadius = document.getElementById('sb-radius');
 
+        // 隊列
+        els.sbFormationType = document.getElementById('sb-formation-type');
+        els.sbCount = document.getElementById('sb-count');
+        els.sbSpacing = document.getElementById('sb-spacing');
+        els.sbCenterX = document.getElementById('sb-center-x');
+        els.sbCenterY = document.getElementById('sb-center-y');
+
+        // 動き
+        els.sbMovementType = document.getElementById('sb-movement-type');
+        els.sbFromX = document.getElementById('sb-from-x');
+        els.sbFromY = document.getElementById('sb-from-y');
+        els.sbDuration = document.getElementById('sb-duration');
+        els.sbInterval = document.getElementById('sb-interval');
+        els.sbStayDuration = document.getElementById('sb-stay-duration');
+
+        // 弾幕
         els.sbBulletPreset = document.getElementById('sb-bullet-preset');
         els.sbBulletType = document.getElementById('sb-bullet-type');
         els.sbBulletWays = document.getElementById('sb-bullet-ways');
@@ -124,9 +137,42 @@
         });
     }
 
+    // ====== ヘルパー：フォーム部品作成 ======
+
+    function createNumberField(labelText, value, attrs, onChange) {
+        const label = document.createElement('label');
+        label.textContent = labelText;
+        const input = document.createElement('input');
+        input.type = 'number';
+        if (attrs) {
+            Object.keys(attrs).forEach((k) => { input[k] = attrs[k]; });
+        }
+        input.value = value;
+        input.addEventListener('change', () => onChange(Number(input.value) || 0));
+        label.appendChild(input);
+        return label;
+    }
+
+    function createSelectField(labelText, options, selectedValue, onChange) {
+        const label = document.createElement('label');
+        label.textContent = labelText;
+        const select = document.createElement('select');
+        options.forEach((optItem) => {
+            const opt = document.createElement('option');
+            opt.value = optItem.value;
+            opt.textContent = optItem.label;
+            if (optItem.value === selectedValue) opt.selected = true;
+            select.appendChild(opt);
+        });
+        select.addEventListener('change', () => onChange(select.value));
+        label.appendChild(select);
+        return label;
+    }
+
     // ====== タブ1：ウェーブビルダー & JSON ======
 
     function initWaveEditor() {
+        currentWaves = currentWaves.map((w) => DanmakuEngine.normalizeWave(w));
         renderWaveList();
         syncJsonFromWaves();
 
@@ -136,9 +182,19 @@
                 : -7;
             currentWaves.push({
                 time: lastTime + 7,
-                pattern: 'formation_v',
-                count: 4,
-                enemyType: 'scout'
+                enemyType: 'scout',
+                formation: {
+                    type: 'line',
+                    center: { x: 200, y: 150 },
+                    count: 5,
+                    spacing: 60
+                },
+                movement: {
+                    type: 'enter',
+                    from: { x: 200, y: -50 },
+                    duration: 1000,
+                    interval: 150
+                }
             });
             renderWaveList();
             syncJsonFromWaves();
@@ -150,7 +206,7 @@
                 if (!Array.isArray(parsed)) {
                     throw new Error('ルート要素は配列 [...] である必要があります');
                 }
-                currentWaves = parsed;
+                currentWaves = parsed.map((w) => DanmakuEngine.normalizeWave(w));
                 renderWaveList();
                 els.chkSandbox.checked = false;
                 if (gameScene) {
@@ -196,7 +252,7 @@
         });
 
         els.btnResetJson.addEventListener('click', () => {
-            currentWaves = JSON.parse(JSON.stringify(DanmakuEngine.DEFAULT_STAGE_WAVES));
+            currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map((w) => DanmakuEngine.normalizeWave(w));
             renderWaveList();
             syncJsonFromWaves();
             if (gameScene) {
@@ -209,84 +265,38 @@
 
     function renderWaveList() {
         els.waveList.innerHTML = '';
-        const patterns = DanmakuEngine.SPAWN_PATTERNS;
-        const enemies = DanmakuEngine.ENEMY_PRESETS;
+
+        const enemyOptions = Object.keys(DanmakuEngine.ENEMY_PRESETS).map((k) => ({
+            value: k,
+            label: DanmakuEngine.ENEMY_PRESETS[k].label
+        }));
+        const formationOptions = DanmakuEngine.FORMATION_TYPES.map((f) => ({
+            value: f.key,
+            label: f.label
+        }));
+        const movementOptions = DanmakuEngine.MOVEMENT_TYPES.map((m) => ({
+            value: m.key,
+            label: m.label
+        }));
 
         currentWaves.forEach((wave, index) => {
-            const row = document.createElement('div');
-            row.className = 'wave-row';
+            const card = document.createElement('div');
+            card.className = 'wave-row';
 
-            // time
-            const timeLabel = document.createElement('label');
-            timeLabel.textContent = '時間(秒)';
-            const timeInput = document.createElement('input');
-            timeInput.type = 'number';
-            timeInput.min = '0';
-            timeInput.step = '0.5';
-            timeInput.value = wave.time !== undefined ? wave.time : 0;
-            timeInput.addEventListener('change', () => {
-                wave.time = Number(timeInput.value) || 0;
+            // 1行目：基本（時間・敵タイプ・削除）
+            const headerRow = document.createElement('div');
+            headerRow.className = 'wave-subrow header-row';
+
+            headerRow.appendChild(createNumberField('時間(秒)', wave.time, { min: 0, step: 0.5 }, (v) => {
+                wave.time = v;
                 syncJsonFromWaves();
-            });
-            timeLabel.appendChild(timeInput);
+            }));
 
-            // pattern
-            const patLabel = document.createElement('label');
-            patLabel.textContent = '出現パターン';
-            const patSelect = document.createElement('select');
-            patterns.forEach((p) => {
-                const opt = document.createElement('option');
-                opt.value = p.key;
-                opt.textContent = p.label;
-                if (wave.pattern === p.key) opt.selected = true;
-                patSelect.appendChild(opt);
-            });
-            patSelect.addEventListener('change', () => {
-                wave.pattern = patSelect.value;
+            headerRow.appendChild(createSelectField('敵タイプ (enemyType)', enemyOptions, wave.enemyType, (v) => {
+                wave.enemyType = v;
                 syncJsonFromWaves();
-            });
-            patLabel.appendChild(patSelect);
+            }));
 
-            // count
-            const cntLabel = document.createElement('label');
-            cntLabel.textContent = '機数';
-            const cntInput = document.createElement('input');
-            cntInput.type = 'number';
-            cntInput.min = '1';
-            cntInput.max = '30';
-            cntInput.value = wave.count !== undefined ? wave.count : 1;
-            cntInput.addEventListener('change', () => {
-                wave.count = Math.max(1, Number(cntInput.value) || 1);
-                syncJsonFromWaves();
-            });
-            cntLabel.appendChild(cntInput);
-
-            // enemyType
-            const enemyLabel = document.createElement('label');
-            enemyLabel.textContent = '敵タイプ';
-            const enemySelect = document.createElement('select');
-            const autoOpt = document.createElement('option');
-            autoOpt.value = '';
-            autoOpt.textContent = '(自動)';
-            enemySelect.appendChild(autoOpt);
-            Object.keys(enemies).forEach((key) => {
-                const opt = document.createElement('option');
-                opt.value = key;
-                opt.textContent = enemies[key].label;
-                if (wave.enemyType === key) opt.selected = true;
-                enemySelect.appendChild(opt);
-            });
-            enemySelect.addEventListener('change', () => {
-                if (enemySelect.value) {
-                    wave.enemyType = enemySelect.value;
-                } else {
-                    delete wave.enemyType;
-                }
-                syncJsonFromWaves();
-            });
-            enemyLabel.appendChild(enemySelect);
-
-            // remove button
             const delBtn = document.createElement('button');
             delBtn.className = 'btn-remove-wave';
             delBtn.textContent = '×';
@@ -296,18 +306,87 @@
                 renderWaveList();
                 syncJsonFromWaves();
             });
+            headerRow.appendChild(delBtn);
 
-            row.appendChild(timeLabel);
-            row.appendChild(patLabel);
-            row.appendChild(cntLabel);
-            row.appendChild(enemyLabel);
-            row.appendChild(delBtn);
-            els.waveList.appendChild(row);
+            // 2行目：隊列 (formation)
+            const fTag = document.createElement('div');
+            fTag.className = 'wave-group-tag';
+            fTag.textContent = '隊列 (formation)';
+
+            const fRow = document.createElement('div');
+            fRow.className = 'wave-subrow formation-row';
+            fRow.appendChild(createSelectField('隊列', formationOptions, wave.formation.type, (v) => {
+                wave.formation.type = v;
+                syncJsonFromWaves();
+            }));
+            fRow.appendChild(createNumberField('機数', wave.formation.count, { min: 1, max: 30 }, (v) => {
+                wave.formation.count = Math.max(1, v);
+                syncJsonFromWaves();
+            }));
+            fRow.appendChild(createNumberField('間隔', wave.formation.spacing, { min: 10, max: 250 }, (v) => {
+                wave.formation.spacing = v;
+                syncJsonFromWaves();
+            }));
+            fRow.appendChild(createNumberField('中心X', wave.formation.center.x, { min: 0, max: 400 }, (v) => {
+                wave.formation.center.x = v;
+                syncJsonFromWaves();
+            }));
+            fRow.appendChild(createNumberField('中心Y', wave.formation.center.y, { min: 20, max: 500 }, (v) => {
+                wave.formation.center.y = v;
+                syncJsonFromWaves();
+            }));
+
+            // 3行目：敵の動き (movement)
+            const mTag = document.createElement('div');
+            mTag.className = 'wave-group-tag';
+            mTag.textContent = '敵の動き (movement)';
+
+            const mRow = document.createElement('div');
+            mRow.className = 'wave-subrow movement-row';
+            mRow.appendChild(createSelectField('動き', movementOptions, wave.movement.type, (v) => {
+                wave.movement.type = v;
+                syncJsonFromWaves();
+            }));
+            mRow.appendChild(createNumberField('開始X', wave.movement.from.x, { min: -100, max: 500 }, (v) => {
+                wave.movement.from.x = v;
+                syncJsonFromWaves();
+            }));
+            mRow.appendChild(createNumberField('開始Y', wave.movement.from.y, { min: -120, max: 400 }, (v) => {
+                wave.movement.from.y = v;
+                syncJsonFromWaves();
+            }));
+            mRow.appendChild(createNumberField('入場ms', wave.movement.duration, { min: 100, max: 5000, step: 50 }, (v) => {
+                wave.movement.duration = Math.max(100, v);
+                syncJsonFromWaves();
+            }));
+            mRow.appendChild(createNumberField('間隔ms', wave.movement.interval, { min: 0, max: 2000, step: 10 }, (v) => {
+                wave.movement.interval = Math.max(0, v);
+                syncJsonFromWaves();
+            }));
+
+            card.appendChild(headerRow);
+            card.appendChild(fTag);
+            card.appendChild(fRow);
+            card.appendChild(mTag);
+            card.appendChild(mRow);
+            els.waveList.appendChild(card);
         });
     }
 
     function syncJsonFromWaves() {
-        els.jsonEditor.value = JSON.stringify(currentWaves, null, 2);
+        const cleanWaves = currentWaves.map((w) => {
+            const out = {
+                time: w.time,
+                enemyType: w.enemyType,
+                formation: w.formation,
+                movement: w.movement
+            };
+            if (w.bulletPattern) out.bulletPattern = w.bulletPattern;
+            if (w.hp !== undefined) out.hp = w.hp;
+            if (w.speed !== undefined) out.speed = w.speed;
+            return out;
+        });
+        els.jsonEditor.value = JSON.stringify(cleanWaves, null, 2);
     }
 
     // ====== タブ2：敵・弾幕サンドボックス ======
@@ -321,11 +400,18 @@
             els.sbEnemyType.appendChild(opt);
         });
 
-        DanmakuEngine.SPAWN_PATTERNS.forEach((p) => {
+        DanmakuEngine.FORMATION_TYPES.forEach((f) => {
             const opt = document.createElement('option');
-            opt.value = p.key;
-            opt.textContent = p.label;
-            els.sbSpawnPattern.appendChild(opt);
+            opt.value = f.key;
+            opt.textContent = f.label;
+            els.sbFormationType.appendChild(opt);
+        });
+
+        DanmakuEngine.MOVEMENT_TYPES.forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m.key;
+            opt.textContent = m.label;
+            els.sbMovementType.appendChild(opt);
         });
 
         const bullets = DanmakuEngine.BULLET_PATTERNS;
@@ -356,7 +442,7 @@
 
             const { waveCfg, customOverride } = buildSandboxConfigs();
             gameScene.spawnTestWave(waveCfg, customOverride);
-            setStatus(els.sandboxStatus, '✓ テスト敵を召喚しました', 'ok');
+            setStatus(els.sandboxStatus, '✓ 隊列・動き・弾幕テストを召喚しました', 'ok');
         });
 
         els.btnClearEnemies.addEventListener('click', () => {
@@ -368,10 +454,14 @@
         });
 
         els.btnExportCustom.addEventListener('click', () => {
-            const { customOverride } = buildSandboxConfigs();
-            const jsonStr = JSON.stringify(customOverride, null, 2);
+            const { waveCfg, customOverride } = buildSandboxConfigs();
+            const exportObj = {
+                wave: waveCfg,
+                enemyOverride: customOverride
+            };
+            const jsonStr = JSON.stringify(exportObj, null, 2);
             navigator.clipboard.writeText(jsonStr).then(() => {
-                setStatus(els.sandboxStatus, '✓ カスタム敵＆弾幕JSONをコピーしました', 'ok');
+                setStatus(els.sandboxStatus, '✓ 隊列・動き・敵設定JSONをコピーしました', 'ok');
             });
         });
     }
@@ -416,9 +506,27 @@
         };
 
         const waveCfg = {
-            pattern: els.sbSpawnPattern.value,
-            count: Number(els.sbCount.value) || 1,
-            enemyType: els.sbEnemyType.value
+            time: 0,
+            enemyType: els.sbEnemyType.value,
+            formation: {
+                type: els.sbFormationType.value,
+                center: {
+                    x: Number(els.sbCenterX.value) || 200,
+                    y: Number(els.sbCenterY.value) || 150
+                },
+                count: Math.max(1, Number(els.sbCount.value) || 1),
+                spacing: Number(els.sbSpacing.value) || 60
+            },
+            movement: {
+                type: els.sbMovementType.value,
+                from: {
+                    x: Number(els.sbFromX.value) || 200,
+                    y: Number(els.sbFromY.value) || -50
+                },
+                duration: Math.max(100, Number(els.sbDuration.value) || 1000),
+                interval: Math.max(0, Number(els.sbInterval.value) || 150),
+                stayDuration: Math.max(0, Number(els.sbStayDuration.value) || 4500)
+            }
         };
 
         const customOverride = {

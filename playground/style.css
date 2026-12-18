@@ -231,20 +231,45 @@ body {
 .wave-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    max-height: 250px;
+    gap: 8px;
+    max-height: 330px;
     overflow-y: auto;
 }
 
 .wave-row {
-    display: grid;
-    grid-template-columns: 64px 1fr 56px 1fr 28px;
+    display: flex;
+    flex-direction: column;
     gap: 6px;
-    align-items: center;
     background: #161b22;
-    border: 1px solid #21262d;
-    border-radius: 5px;
-    padding: 6px;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.wave-subrow {
+    display: grid;
+    gap: 6px;
+    align-items: end;
+}
+
+.wave-subrow.header-row {
+    grid-template-columns: 72px 1fr 28px;
+}
+
+.wave-subrow.formation-row {
+    grid-template-columns: 1.2fr 60px 64px 64px 64px;
+}
+
+.wave-subrow.movement-row {
+    grid-template-columns: 1.2fr 64px 64px 70px 64px;
+}
+
+.wave-group-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: #58a6ff;
+    letter-spacing: 0.04em;
+    margin-top: 2px;
 }
 
 .wave-row label {

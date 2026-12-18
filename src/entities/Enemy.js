@@ -3,18 +3,32 @@
 
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
+    function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+    }
+
     /**
      * 雑魚敵クラス
-     * 移動パターン（behavior）と弾幕パターン（bulletPattern）をデータ駆動で実行する
+     * 隊列目標位置 (targetX, targetY) と動き定義 (movement) を分離して実行する
      */
     DanmakuEngine.Enemy = class Enemy {
         constructor(scene, config) {
             this.scene = scene;
             this.active = true;
-            this.x = config.x || 200;
-            this.y = config.y || -24;
+
+            this.x = config.x !== undefined ? config.x : 200;
+            this.y = config.y !== undefined ? config.y : -40;
             this.startX = this.x;
             this.startY = this.y;
+
+            this.targetX = config.targetX !== undefined ? config.targetX : this.x;
+            this.targetY = config.targetY !== undefined ? config.targetY : 150;
+
+            this.movement = Object.assign({
+                type: 'enter',
+                duration: 1000,
+                stayDuration: 4500
+            }, config.movement || {});
 
             this.shape = config.shape || 'triangle_down';
             this.color = config.color || '#66bb6a';
@@ -24,9 +38,8 @@
             this.speed = config.speed || 130;
             this.score = config.score || 100;
 
-            this.behavior = config.behavior || 'straight_down';
-            this.behaviorParams = config.behaviorParams || {};
             this.bulletPattern = config.bulletPattern || null;
+            this.phaseOffset = config.phaseOffset || 0;
 
             this.ageMs = 0;
             this.fireTimerMs = -(config.fireDelayMs !== undefined ? config.fireDelayMs : 450);
@@ -38,25 +51,22 @@
             if (!this.active) return;
 
             this.ageMs += dtMs;
-            const t = this.ageMs / 1000;
             const dtSec = dtMs / 1000;
 
             if (this.hitFlashMs > 0) {
                 this.hitFlashMs = Math.max(0, this.hitFlashMs - dtMs);
             }
 
-            // 移動ロジック
-            this._updateMovement(t, dtSec);
+            this._updateMovement(dtMs, dtSec);
 
-            // 画面外判定（出現直後の上端余裕を持たせる）
             const cfg = DanmakuEngine.CONFIG;
-            if (this.y > cfg.HEIGHT + 50 || this.x < -70 || this.x > cfg.WIDTH + 70 || this.y < -120) {
+            if (this.y > cfg.HEIGHT + 70 || this.x < -120 || this.x > cfg.WIDTH + 120 || this.y < -150) {
                 this.active = false;
                 return;
             }
 
-            // 弾幕発射
-            if (this.bulletPattern && this.y > 10 && this.y < cfg.HEIGHT * 0.75) {
+            // 弾幕発射（画面内にいる間）
+            if (this.bulletPattern && this.y > 10 && this.y < cfg.HEIGHT * 0.8) {
                 this.fireTimerMs += dtMs;
                 const interval = this.bulletPattern.intervalMs || 1400;
                 if (this.fireTimerMs >= interval) {
@@ -66,49 +76,73 @@
             }
         }
 
-        _updateMovement(t, dtSec) {
-            const p = this.behaviorParams;
-            switch (this.behavior) {
-                case 'zigzag': {
-                    const amp = p.amplitude || 75;
-                    const freq = p.frequency || 2.8;
-                    const phase = p.phase || 0;
-                    this.y += this.speed * dtSec;
-                    this.x = this.startX + Math.sin(t * freq + phase) * amp;
-                    break;
-                }
-                case 'horizontal_sweep': {
-                    const dir = p.dir || 1;
-                    this.x += dir * this.speed * 1.15 * dtSec;
-                    this.y = this.startY + Math.sin(t * 2.2) * 28 + t * 22;
-                    break;
-                }
-                case 'hover_and_leave': {
-                    const stopY = p.stopY || 140;
-                    const staySec = p.staySec || 4.2;
-                    if (t < staySec) {
-                        if (this.y < stopY) {
-                            this.y = Math.min(stopY, this.y + this.speed * 1.2 * dtSec);
-                        } else {
-                            this.x = this.startX + Math.sin((t - 1) * 1.5) * 24;
-                        }
+        _updateMovement(dtMs, dtSec) {
+            const mType = this.movement.type || 'enter';
+            const duration = Math.max(100, Number(this.movement.duration) || 1000);
+            const stayDuration = Math.max(0, Number(this.movement.stayDuration) || 4500);
+            const tNorm = Math.min(1, this.ageMs / duration);
+            const eased = easeOutCubic(tNorm);
+
+            switch (mType) {
+                case 'enter': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
                     } else {
-                        this.y -= this.speed * 1.3 * dtSec;
+                        // 隊列位置にとどまる（わずかに浮遊）
+                        const hoverT = (this.ageMs - duration) / 1000;
+                        this.x = this.targetX;
+                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 3;
                     }
                     break;
                 }
-                case 'circle_enter': {
-                    const dir = p.dir || 1;
-                    this.y += this.speed * 0.85 * dtSec;
-                    this.x = this.startX + Math.sin(t * 1.8) * 65 * dir;
+                case 'enter_and_leave': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else if (this.ageMs < duration + stayDuration) {
+                        const hoverT = (this.ageMs - duration) / 1000;
+                        this.x = this.targetX;
+                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
+                    } else {
+                        this.y -= this.speed * 1.35 * dtSec;
+                    }
                     break;
                 }
-                case 'straight_down':
+                case 'pass_through': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else {
+                        this.y += this.speed * 1.1 * dtSec;
+                    }
+                    break;
+                }
+                case 'zigzag_descent': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else {
+                        const zt = (this.ageMs - duration) / 1000;
+                        this.y += this.speed * 0.9 * dtSec;
+                        this.x = this.targetX + Math.sin(zt * 2.8 + this.phaseOffset) * 60;
+                    }
+                    break;
+                }
+                case 'left_right_sweep': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else {
+                        const dir = this.startX <= this.targetX ? 1 : -1;
+                        const st = (this.ageMs - duration) / 1000;
+                        this.x += dir * this.speed * 1.1 * dtSec;
+                        this.y = this.targetY + Math.sin(st * 2.5) * 20;
+                    }
+                    break;
+                }
                 default: {
                     this.y += this.speed * dtSec;
-                    if (p.vx) {
-                        this.x += p.vx * dtSec;
-                    }
                     break;
                 }
             }
@@ -119,7 +153,7 @@
             this.hitFlashMs = 70;
             if (this.hp <= 0) {
                 this.active = false;
-                return true; // 撃破
+                return true;
             }
             return false;
         }

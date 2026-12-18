@@ -92,19 +92,11 @@
                 </div>
 
                 <div class="panel-section">
-                    <h3>敵・出現パターンを気軽に試す</h3>
+                    <h3>敵タイプ・ステータス</h3>
                     <div class="form-grid">
                         <label>
                             ベース敵タイプ
                             <select id="sb-enemy-type"></select>
-                        </label>
-                        <label>
-                            出現パターン
-                            <select id="sb-spawn-pattern"></select>
-                        </label>
-                        <label>
-                            出現数 (count)
-                            <input type="number" id="sb-count" min="1" max="20" value="3">
                         </label>
                         <label>
                             図形 (shape)
@@ -126,12 +118,68 @@
                             <input type="number" id="sb-hp" min="1" max="200" value="5">
                         </label>
                         <label>
-                            移動速度
+                            退場/降下速度 (speed)
                             <input type="number" id="sb-speed" min="20" max="400" value="130">
                         </label>
                         <label>
                             サイズ (radius)
                             <input type="number" id="sb-radius" min="8" max="45" value="16">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>隊列 (Formation)</h3>
+                    <div class="form-grid">
+                        <label>
+                            隊列タイプ (type)
+                            <select id="sb-formation-type"></select>
+                        </label>
+                        <label>
+                            機数 (count)
+                            <input type="number" id="sb-count" min="1" max="20" value="5">
+                        </label>
+                        <label>
+                            間隔/半径 (spacing)
+                            <input type="number" id="sb-spacing" min="15" max="200" value="60">
+                        </label>
+                        <label>
+                            目標中心 X (center.x)
+                            <input type="number" id="sb-center-x" min="0" max="400" value="200">
+                        </label>
+                        <label>
+                            目標中心 Y (center.y)
+                            <input type="number" id="sb-center-y" min="20" max="500" value="150">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>敵の動き (Movement)</h3>
+                    <div class="form-grid">
+                        <label>
+                            動きタイプ (type)
+                            <select id="sb-movement-type"></select>
+                        </label>
+                        <label>
+                            出現位置 X (from.x)
+                            <input type="number" id="sb-from-x" min="-100" max="500" value="200">
+                        </label>
+                        <label>
+                            出現位置 Y (from.y)
+                            <input type="number" id="sb-from-y" min="-120" max="400" value="-50">
+                        </label>
+                        <label>
+                            入場時間 ms (duration)
+                            <input type="number" id="sb-duration" min="100" max="5000" step="50" value="1000">
+                        </label>
+                        <label>
+                            出現間隔 ms (interval)
+                            <input type="number" id="sb-interval" min="0" max="2000" step="10" value="150">
+                        </label>
+                        <label>
+                            滞在時間 ms (stayDuration)
+                            <input type="number" id="sb-stay-duration" min="0" max="15000" step="100" value="4500">
                         </label>
                     </div>
                 </div>

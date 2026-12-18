@@ -4,26 +4,157 @@
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
     /**
-     * パターンごとのデフォルト敵タイプマッピング
-     * JSONに enemyType を省略した場合でも自然に動くようにする
+     * 隊列（Formation）から各機体の目標配置座標を計算する
      */
-    const PATTERN_DEFAULT_ENEMY = {
-        formation_v: 'scout',
-        zigzag: 'zigzag_fighter',
-        left_right: 'side_gunner',
-        aimed_shooter: 'sniper',
-        line_vertical: 'scout',
-        circle_enter: 'elite_core'
+    DanmakuEngine.FormationCalculator = {
+        computePositions: function (formation) {
+            const f = formation || {};
+            const type = f.type || (typeof f.formation === 'string' ? f.formation : 'line');
+            const count = Math.max(1, Number(f.count) || 1);
+            const spacing = Number(f.spacing) || 60;
+            const center = f.center || {};
+            const cx = center.x !== undefined ? Number(center.x) : DanmakuEngine.CONFIG.WIDTH / 2;
+            const cy = center.y !== undefined ? Number(center.y) : 150;
+
+            const positions = [];
+
+            switch (type) {
+                case 'v_shape': {
+                    const mid = (count - 1) / 2;
+                    for (let i = 0; i < count; i++) {
+                        const offset = i - mid;
+                        positions.push({
+                            x: cx + offset * spacing,
+                            y: cy - Math.abs(offset) * (spacing * 0.55)
+                        });
+                    }
+                    break;
+                }
+                case 'vertical': {
+                    const mid = (count - 1) / 2;
+                    for (let i = 0; i < count; i++) {
+                        positions.push({
+                            x: cx,
+                            y: cy + (i - mid) * spacing
+                        });
+                    }
+                    break;
+                }
+                case 'circle': {
+                    const radius = spacing;
+                    for (let i = 0; i < count; i++) {
+                        const angle = -Math.PI / 2 + (i * Math.PI * 2) / count;
+                        positions.push({
+                            x: cx + Math.cos(angle) * radius,
+                            y: cy + Math.sin(angle) * radius
+                        });
+                    }
+                    break;
+                }
+                case 'grid': {
+                    const cols = Math.max(1, Math.ceil(Math.sqrt(count)));
+                    const rows = Math.ceil(count / cols);
+                    for (let i = 0; i < count; i++) {
+                        const col = i % cols;
+                        const row = Math.floor(i / cols);
+                        positions.push({
+                            x: cx + (col - (cols - 1) / 2) * spacing,
+                            y: cy + (row - (rows - 1) / 2) * spacing
+                        });
+                    }
+                    break;
+                }
+                case 'line':
+                default: {
+                    const mid = (count - 1) / 2;
+                    for (let i = 0; i < count; i++) {
+                        positions.push({
+                            x: cx + (i - mid) * spacing,
+                            y: cy
+                        });
+                    }
+                    break;
+                }
+            }
+
+            return positions;
+        }
     };
 
-    DanmakuEngine.SPAWN_PATTERNS = [
-        { key: 'formation_v', label: 'V字編隊 (formation_v)' },
-        { key: 'zigzag', label: 'ジグザグ降下 (zigzag)' },
-        { key: 'left_right', label: '左右挟み撃ち (left_right)' },
-        { key: 'aimed_shooter', label: '出現停止＆狙撃 (aimed_shooter)' },
-        { key: 'line_vertical', label: '縦一列 (line_vertical)' },
-        { key: 'circle_enter', label: '円弧進入 (circle_enter)' }
-    ];
+    /**
+     * ウェーブJSONの正規化（新形式・短縮形式・旧pattern形式に対応）
+     */
+    DanmakuEngine.normalizeWave = function (raw) {
+        const w = raw || {};
+        const defaultCx = DanmakuEngine.CONFIG.WIDTH / 2;
+
+        // 隊列の正規化
+        let formation;
+        if (w.formation && typeof w.formation === 'object') {
+            formation = {
+                type: w.formation.type || 'line',
+                center: {
+                    x: w.formation.center && w.formation.center.x !== undefined ? Number(w.formation.center.x) : defaultCx,
+                    y: w.formation.center && w.formation.center.y !== undefined ? Number(w.formation.center.y) : 150
+                },
+                count: Math.max(1, Number(w.formation.count) || 1),
+                spacing: Number(w.formation.spacing) || 60
+            };
+        } else if (typeof w.formation === 'string') {
+            formation = {
+                type: w.formation,
+                center: {
+                    x: w.center && w.center.x !== undefined ? Number(w.center.x) : defaultCx,
+                    y: w.center && w.center.y !== undefined ? Number(w.center.y) : 150
+                },
+                count: Math.max(1, Number(w.count) || 1),
+                spacing: Number(w.spacing) || 60
+            };
+        } else {
+            // 旧 pattern 形式のフォールバック
+            const legacyMap = {
+                formation_v: { fType: 'v_shape', mType: 'pass_through' },
+                zigzag: { fType: 'line', mType: 'zigzag_descent' },
+                left_right: { fType: 'line', mType: 'left_right_sweep' },
+                aimed_shooter: { fType: 'line', mType: 'enter_and_leave' }
+            };
+            const mapped = legacyMap[w.pattern] || { fType: 'line', mType: 'enter' };
+            formation = {
+                type: mapped.fType,
+                center: { x: defaultCx, y: 150 },
+                count: Math.max(1, Number(w.count) || 1),
+                spacing: 60
+            };
+            if (!w.movement) {
+                w._fallbackMovementType = mapped.mType;
+            }
+        }
+
+        // 動きの正規化
+        const rawMove = w.movement || {};
+        const movement = {
+            type: rawMove.type || w._fallbackMovementType || 'enter',
+            from: {
+                x: rawMove.from && rawMove.from.x !== undefined ? Number(rawMove.from.x) : defaultCx,
+                y: rawMove.from && rawMove.from.y !== undefined ? Number(rawMove.from.y) : -50
+            },
+            duration: rawMove.duration !== undefined ? Number(rawMove.duration) : 1000,
+            interval: rawMove.interval !== undefined ? Number(rawMove.interval) : 150
+        };
+        if (rawMove.stayDuration !== undefined) {
+            movement.stayDuration = Number(rawMove.stayDuration);
+        }
+
+        return {
+            time: Number(w.time) || 0,
+            enemyType: w.enemyType || 'scout',
+            formation: formation,
+            movement: movement,
+            bulletPattern: w.bulletPattern,
+            hp: w.hp,
+            speed: w.speed
+        };
+    };
 
     /**
      * JSONウェーブ定義を管理し、時間経過に応じて敵を生成するマネージャ
@@ -41,10 +172,9 @@
 
         loadWaves(wavesJson) {
             const list = Array.isArray(wavesJson) ? wavesJson : [];
-            // time昇順にソートしてディープコピー
             this.waves = list
-                .map((w) => Object.assign({}, w))
-                .sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
+                .map((w) => DanmakuEngine.normalizeWave(w))
+                .sort((a, b) => a.time - b.time);
             this.reset();
         }
 
@@ -60,10 +190,9 @@
 
             this.elapsedSec += dtMs / 1000;
 
-            // 時刻に達したウェーブをスポーンキューへ展開
             while (
                 this.nextWaveIndex < this.waves.length &&
-                this.elapsedSec >= (Number(this.waves[this.nextWaveIndex].time) || 0)
+                this.elapsedSec >= this.waves[this.nextWaveIndex].time
             ) {
                 const wave = this.waves[this.nextWaveIndex];
                 this.queueWave(wave);
@@ -74,7 +203,6 @@
                 this.allWavesTriggered = true;
             }
 
-            // 遅延スポーン（編隊の時間差出現など）を処理
             for (let i = this.pendingSpawns.length - 1; i >= 0; i--) {
                 const item = this.pendingSpawns[i];
                 item.delayMs -= dtMs;
@@ -86,15 +214,13 @@
         }
 
         /**
-         * 1つのウェーブ定義を個別の敵スポーン指示に展開する（Playgroundからの単発テストにも使用）
+         * 1つのウェーブ定義を「隊列座標」＋「動き」に分解してスポーンキューに積む
          */
-        queueWave(wave, customEnemyOverride) {
-            const pattern = wave.pattern || 'formation_v';
-            const count = Math.max(1, Number(wave.count) || 1);
-            const enemyType = wave.enemyType || PATTERN_DEFAULT_ENEMY[pattern] || 'scout';
-            const basePreset = DanmakuEngine.ENEMY_PRESETS[enemyType] || DanmakuEngine.ENEMY_PRESETS.scout;
+        queueWave(rawWave, customEnemyOverride) {
+            const wave = DanmakuEngine.normalizeWave(rawWave);
+            const positions = DanmakuEngine.FormationCalculator.computePositions(wave.formation);
 
-            // 弾幕パターンの解決
+            const basePreset = DanmakuEngine.ENEMY_PRESETS[wave.enemyType] || DanmakuEngine.ENEMY_PRESETS.scout;
             const bulletPatternKey = (customEnemyOverride && customEnemyOverride.bulletPattern) ||
                 wave.bulletPattern ||
                 basePreset.bulletPattern;
@@ -108,86 +234,20 @@
                 bulletPattern: bulletPattern
             });
 
-            const W = DanmakuEngine.CONFIG.WIDTH;
+            const interval = Math.max(0, Number(wave.movement.interval) || 0);
 
-            for (let i = 0; i < count; i++) {
-                const cfg = Object.assign({}, mergedBase);
-                let delayMs = 0;
+            for (let i = 0; i < positions.length; i++) {
+                const target = positions[i];
+                const cfg = Object.assign({}, mergedBase, {
+                    x: wave.movement.from.x,
+                    y: wave.movement.from.y,
+                    targetX: target.x,
+                    targetY: target.y,
+                    movement: Object.assign({}, wave.movement),
+                    phaseOffset: i * 0.65
+                });
 
-                switch (pattern) {
-                    case 'formation_v': {
-                        const center = (count - 1) / 2;
-                        const offset = i - center;
-                        const spacingX = Math.min(54, (W - 80) / Math.max(1, count));
-                        cfg.x = W / 2 + offset * spacingX;
-                        cfg.y = -24 - Math.abs(offset) * 28;
-                        cfg.behavior = 'straight_down';
-                        delayMs = Math.abs(offset) * 110;
-                        break;
-                    }
-                    case 'zigzag': {
-                        cfg.x = W * 0.25 + ((i % 2 === 0 ? 1 : -1) * 40) + (i * 25) % (W * 0.5);
-                        cfg.x = Phaser.Math.Clamp(cfg.x, 70, W - 70);
-                        cfg.y = -26;
-                        cfg.behavior = 'zigzag';
-                        cfg.behaviorParams = {
-                            amplitude: 65,
-                            frequency: 2.8,
-                            phase: i * 1.1
-                        };
-                        delayMs = i * 420;
-                        break;
-                    }
-                    case 'left_right': {
-                        const fromLeft = i % 2 === 0;
-                        cfg.x = fromLeft ? -24 : W + 24;
-                        cfg.y = 85 + Math.floor(i / 2) * 65;
-                        cfg.behavior = 'horizontal_sweep';
-                        cfg.behaviorParams = {
-                            dir: fromLeft ? 1 : -1
-                        };
-                        delayMs = Math.floor(i / 2) * 520;
-                        break;
-                    }
-                    case 'aimed_shooter': {
-                        const ratio = count === 1 ? 0.5 : (i + 1) / (count + 1);
-                        cfg.x = W * ratio;
-                        cfg.y = -26;
-                        cfg.behavior = 'hover_and_leave';
-                        cfg.behaviorParams = {
-                            stopY: 120 + (i % 2) * 45,
-                            staySec: 4.5
-                        };
-                        delayMs = i * 240;
-                        break;
-                    }
-                    case 'line_vertical': {
-                        cfg.x = W * (0.25 + ((i * 0.17) % 0.55));
-                        cfg.y = -24;
-                        cfg.behavior = 'straight_down';
-                        delayMs = i * 260;
-                        break;
-                    }
-                    case 'circle_enter': {
-                        const fromLeft = i % 2 === 0;
-                        cfg.x = fromLeft ? W * 0.3 : W * 0.7;
-                        cfg.y = -24;
-                        cfg.behavior = 'circle_enter';
-                        cfg.behaviorParams = {
-                            dir: fromLeft ? 1 : -1
-                        };
-                        delayMs = i * 320;
-                        break;
-                    }
-                    default: {
-                        cfg.x = (W / (count + 1)) * (i + 1);
-                        cfg.y = -24;
-                        cfg.behavior = 'straight_down';
-                        delayMs = i * 200;
-                        break;
-                    }
-                }
-
+                const delayMs = i * interval;
                 if (delayMs === 0) {
                     this.scene.spawnEnemyFromConfig(cfg);
                 } else {
