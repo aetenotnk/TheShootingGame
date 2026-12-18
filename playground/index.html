@@ -194,6 +194,7 @@
                         <label>
                             弾幕タイプ
                             <select id="sb-bullet-type">
+                                <option value="none">なし</option>
                                 <option value="aimed">aimed (自機狙い)</option>
                                 <option value="spread">spread (固定扇状)</option>
                                 <option value="radial">radial (全方位リング)</option>
@@ -203,15 +204,15 @@
                         </label>
                         <label>
                             弾数 (ways)
-                            <input type="number" id="sb-bullet-ways" min="1" max="36" value="3">
+                            <input type="number" id="sb-bullet-ways" min="1" max="36" value="0">
                         </label>
                         <label>
                             拡散角 (spreadDeg)
-                            <input type="number" id="sb-bullet-spread" min="0" max="360" value="30">
+                            <input type="number" id="sb-bullet-spread" min="0" max="360" value="0">
                         </label>
                         <label>
                             弾速 (speed)
-                            <input type="number" id="sb-bullet-speed" min="50" max="500" value="200">
+                            <input type="number" id="sb-bullet-speed" min="50" max="500" value="220">
                         </label>
                         <label>
                             発射間隔 (ms)
