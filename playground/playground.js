@@ -420,6 +420,15 @@
                 wave.movement.interval = Math.max(0, v);
                 syncJsonFromWaves();
             }));
+            mRow.appendChild(createNumberField(
+                '滞在時間ms',
+                wave.movement.stayDuration !== undefined ? wave.movement.stayDuration : 4500,
+                { min: 0, max: 15000, step: 100 },
+                (v) => {
+                    wave.movement.stayDuration = Math.max(0, v);
+                    syncJsonFromWaves();
+                }
+            ));
             mRow.appendChild(createNumberField('X速度 px/s', wave.movement.moveSpeedX || 0, { min: -500, max: 500 }, (v) => {
                 wave.movement.moveSpeedX = v;
                 syncJsonFromWaves();
