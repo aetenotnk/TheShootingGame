@@ -186,21 +186,21 @@
         }
 
         update(dtMs) {
-            if (this.sandboxMode) return;
+            if (!this.sandboxMode) {
+                this.elapsedSec += dtMs / 1000;
 
-            this.elapsedSec += dtMs / 1000;
+                while (
+                    this.nextWaveIndex < this.waves.length &&
+                    this.elapsedSec >= this.waves[this.nextWaveIndex].time
+                ) {
+                    const wave = this.waves[this.nextWaveIndex];
+                    this.queueWave(wave);
+                    this.nextWaveIndex++;
+                }
 
-            while (
-                this.nextWaveIndex < this.waves.length &&
-                this.elapsedSec >= this.waves[this.nextWaveIndex].time
-            ) {
-                const wave = this.waves[this.nextWaveIndex];
-                this.queueWave(wave);
-                this.nextWaveIndex++;
-            }
-
-            if (this.nextWaveIndex >= this.waves.length && this.pendingSpawns.length === 0) {
-                this.allWavesTriggered = true;
+                if (this.nextWaveIndex >= this.waves.length && this.pendingSpawns.length === 0) {
+                    this.allWavesTriggered = true;
+                }
             }
 
             for (let i = this.pendingSpawns.length - 1; i >= 0; i--) {

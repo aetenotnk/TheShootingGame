@@ -209,15 +209,10 @@
             try {
                 const parsed = JSON.parse(els.jsonEditor.value);
                 if (Array.isArray(parsed)) {
-                    currentWaves = parsed.map((w) => DanmakuEngine.normalizeWave(w));
-                    currentEnemyOverride = null;
-                } else if (
-                    parsed &&
-                    parsed.wave &&
-                    typeof parsed.wave === 'object' &&
-                    parsed.enemyOverride &&
-                    typeof parsed.enemyOverride === 'object'
-                ) {
+                    const imported = normalizeWaveList(parsed);
+                    currentWaves = imported.waves;
+                    currentEnemyOverride = imported.enemyOverride;
+                } else if (isEnemyTestConfig(parsed)) {
                     currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
                     currentEnemyOverride = parsed.enemyOverride;
                 } else {
@@ -276,6 +271,46 @@
             if (gameScene) playCurrentConfig();
             setStatus(els.jsonStatus, '✓ 初期ウェーブに戻しました', 'ok');
         });
+    }
+
+    function isEnemyTestConfig(value) {
+        return value &&
+            typeof value === 'object' &&
+            value.wave &&
+            typeof value.wave === 'object' &&
+            value.enemyOverride &&
+            typeof value.enemyOverride === 'object';
+    }
+
+    function normalizeWaveList(input) {
+        const items = [];
+        const append = (item) => {
+            if (Array.isArray(item)) {
+                item.forEach(append);
+                return;
+            }
+            if (!item || typeof item !== 'object') {
+                throw new Error('ウェーブ配列の要素はウェーブオブジェクトである必要があります');
+            }
+            items.push(item);
+        };
+        append(input);
+
+        const testConfigs = items.filter(isEnemyTestConfig);
+        if (testConfigs.length > 0) {
+            if (items.length !== 1) {
+                throw new Error('敵テスト設定は配列内に1件だけ指定できます');
+            }
+            return {
+                waves: [DanmakuEngine.normalizeWave(testConfigs[0].wave)],
+                enemyOverride: testConfigs[0].enemyOverride
+            };
+        }
+
+        return {
+            waves: items.map((item) => DanmakuEngine.normalizeWave(item)),
+            enemyOverride: null
+        };
     }
 
     function playCurrentConfig() {
