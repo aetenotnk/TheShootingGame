@@ -21,8 +21,13 @@
 </head>
 <body>
     <div class="app-layout">
-        <!-- 左ペイン：ゲーム画面＆クイック操作 -->
+        <!-- 左ペイン：本番と同じゲーム画面（余白・枠なし） -->
         <section class="game-pane">
+            <div id="game-container" class="game-container"></div>
+        </section>
+
+        <!-- 右ペイン：試作エディタ（操作バー・JSON入出力・敵テスト） -->
+        <section class="editor-pane">
             <div class="toolbar">
                 <span class="badge-title">PLAYGROUND</span>
                 <div class="toolbar-actions">
@@ -39,15 +44,10 @@
                 <span id="stats-display" class="stats-text">FPS: -- | 敵: 0 | 弾: 0</span>
             </div>
 
-            <div id="game-container" class="game-container"></div>
-
             <div class="controls-hint">
                 操作: 矢印キー / WASD / ドラッグ移動 ｜ Shift: 低速移動 ｜ X / B: ボム
             </div>
-        </section>
 
-        <!-- 右ペイン：試作エディタ（JSON入出力・敵テスト） -->
-        <section class="editor-pane">
             <div class="tabs">
                 <button class="tab-btn active" data-tab="tab-waves">ステージウェーブ (JSON)</button>
                 <button class="tab-btn" data-tab="tab-sandbox">敵・弾幕テスト</button>
