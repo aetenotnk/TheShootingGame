@@ -1,0 +1,101 @@
+[
+  {
+    "wave": {
+      "time": 0,
+      "enemyType": "side_gunner",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 2,
+        "spacing": 180
+      },
+      "movement": {
+        "type": "enter",
+        "from": {
+          "x": 200,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 4500,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "shape": "hexagon",
+      "color": "#ab47bc",
+      "hp": 50,
+      "speed": 120,
+      "radius": 18,
+      "bulletPattern": {
+        "type": "radial",
+        "ways": 12,
+        "spreadDeg": 30,
+        "speed": 165,
+        "intervalMs": 1800,
+        "bulletShape": "ring",
+        "bulletColor": "#ab47bc",
+        "bulletRadius": 5,
+        "angularStepDeg": 18
+      }
+    }
+  },
+  {
+    "wave": {
+      "time": 5,
+      "enemyType": "scout",
+      "formation": {
+        "type": "circle",
+        "center": {
+          "x": 290,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 120
+      },
+      "movement": {
+        "type": "orbit",
+        "from": {
+          "x": 200,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 60000,
+        "moveSpeedX": 45
+      }
+    },
+    "enemyOverride": {}
+  },
+  {
+    "wave": {
+      "time": 5,
+      "enemyType": "scout",
+      "formation": {
+        "type": "circle",
+        "center": {
+          "x": 80,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 120
+      },
+      "movement": {
+        "type": "orbit",
+        "from": {
+          "x": 200,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 60000,
+        "moveSpeedX": 45
+      }
+    },
+    "enemyOverride": {}
+  }
+]
