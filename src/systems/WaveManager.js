@@ -175,6 +175,7 @@
             this.pendingSpawns = [];
             this.allWavesTriggered = false;
             this.sandboxMode = false;
+            this.hasTriggeredWave = false;
         }
 
         loadWaves(wavesJson) {
@@ -185,7 +186,7 @@
                     wave: DanmakuEngine.normalizeWave(hasOverride ? item.wave : item),
                     enemyOverride: hasOverride ? item.enemyOverride : null
                 };
-            }).sort((a, b) => a.wave.time - b.wave.time);
+            });
             this.waves = entries.map((entry) => entry.wave);
             this.enemyOverrides = entries.map((entry) => entry.enemyOverride);
             this.reset();
@@ -196,6 +197,7 @@
             this.nextWaveIndex = 0;
             this.pendingSpawns = [];
             this.allWavesTriggered = this.waves.length === 0;
+            this.hasTriggeredWave = false;
         }
 
         seekTo(timeSec) {
@@ -209,23 +211,49 @@
             }
             this.pendingSpawns = [];
             this.allWavesTriggered = this.nextWaveIndex >= this.waves.length;
+            this.hasTriggeredWave = false;
         }
 
         update(dtMs) {
-            if (!this.sandboxMode) {
-                this.elapsedSec += dtMs / 1000;
+            if (!this.sandboxMode) this.elapsedSec += dtMs / 1000;
 
+            if (
+                !this.sandboxMode &&
+                this.hasTriggeredWave &&
+                this.nextWaveIndex < this.waves.length &&
+                this.scene.enemies.length === 0 &&
+                this.pendingSpawns.length === 0
+            ) {
+                const nextWave = this.waves[this.nextWaveIndex];
+                const delaySec = Math.max(
+                    0,
+                    Number(DanmakuEngine.CONFIG.STAGE.WAVE_CLEAR_DELAY_MS) || 0
+                ) / 1000;
+                const advanceTo = nextWave.time - delaySec;
+                if (this.elapsedSec < advanceTo) {
+                    this.elapsedSec = advanceTo;
+                }
+            }
+
+            if (!this.sandboxMode) {
                 while (
                     this.nextWaveIndex < this.waves.length &&
                     this.elapsedSec >= this.waves[this.nextWaveIndex].time
                 ) {
                     const waveIndex = this.nextWaveIndex;
+                    const batchTime = this.waves[waveIndex].time;
                     this.queueWave(this.waves[waveIndex], this.enemyOverrides[waveIndex]);
                     this.nextWaveIndex++;
-                }
+                    this.hasTriggeredWave = true;
 
-                if (this.nextWaveIndex >= this.waves.length && this.pendingSpawns.length === 0) {
-                    this.allWavesTriggered = true;
+                    while (
+                        this.nextWaveIndex < this.waves.length &&
+                        this.waves[this.nextWaveIndex].time === batchTime
+                    ) {
+                        const nextIndex = this.nextWaveIndex;
+                        this.queueWave(this.waves[nextIndex], this.enemyOverrides[nextIndex]);
+                        this.nextWaveIndex++;
+                    }
                 }
             }
 
@@ -236,6 +264,14 @@
                     this.scene.spawnEnemyFromConfig(item.config);
                     this.pendingSpawns.splice(i, 1);
                 }
+            }
+
+            if (
+                !this.sandboxMode &&
+                this.nextWaveIndex >= this.waves.length &&
+                this.pendingSpawns.length === 0
+            ) {
+                this.allWavesTriggered = true;
             }
         }
 
