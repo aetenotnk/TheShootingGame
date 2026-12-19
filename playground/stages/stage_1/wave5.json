@@ -28,7 +28,7 @@
     "enemyOverride": {
       "shape": "triangle_down",
       "color": "#ffffff",
-      "hp": 3,
+      "hp": 10,
       "speed": 145,
       "radius": 15,
       "bulletPattern": {
@@ -65,7 +65,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayduration": 60000,
+        "stayDuration": 60000,
         "moveSpeedX": 70,
         "moveSpeedY": 0
       }
@@ -110,7 +110,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayduration": 60000,
+        "stayDuration": 60000,
         "moveSpeedX": 70,
         "moveSpeedY": 0
       }
@@ -155,7 +155,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayduration": 60000,
+        "stayDuration": 60000,
         "moveSpeedX": 70,
         "moveSpeedY": 0
       }
@@ -208,7 +208,7 @@
     "enemyOverride": {
       "shape": "triangle_down",
       "color": "#ffffff",
-      "hp": 3,
+      "hp": 10,
       "speed": 145,
       "radius": 15,
       "bulletPattern": {
@@ -245,7 +245,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayduration": 60000,
+        "stayDuration": 60000,
         "moveSpeedX": 70,
         "moveSpeedY": 0
       }
@@ -298,7 +298,7 @@
     "enemyOverride": {
       "shape": "triangle_down",
       "color": "#ffffff",
-      "hp": 3,
+      "hp": 10,
       "speed": 145,
       "radius": 15,
       "bulletPattern": {
@@ -335,7 +335,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayduration": 60000,
+        "stayDuration": 60000,
         "moveSpeedX": 70,
         "moveSpeedY": 0
       }

@@ -127,6 +127,7 @@
                         this.x = this.startX + (this.targetX - this.startX) * eased;
                         this.y = this.startY + (this.targetY - this.startY) * eased;
                     } else if (this.ageMs < duration + stayDuration) {
+                        console.log(this.movement.stayDuration);
                         const angularSpeed = Number(this.movement.moveSpeedX) || 5; // 最低でも5度移動させる
                         const angle = this.orbitStartAngle +
                             angularSpeed * (this.ageMs - duration) / 1000 * Math.PI / 180;

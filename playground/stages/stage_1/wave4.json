@@ -27,7 +27,7 @@
     "enemyOverride": {
       "shape": "triangle_down",
       "color": "#dcff2e",
-      "hp": 5,
+      "hp": 20,
       "speed": 145,
       "radius": 15,
       "bulletPattern": {
@@ -127,7 +127,7 @@
       }
     },
     "enemyOverride": {
-      "hp": 5
+      "hp": 20
     }
   }
 ]
