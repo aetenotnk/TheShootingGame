@@ -21,7 +21,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayDuration": 4500
+        "stayDuration": 60000
       }
     },
     "enemyOverride": {
@@ -65,7 +65,7 @@
         },
         "duration": 1000,
         "interval": 150,
-        "stayDuration": 4500
+        "stayDuration": 60000
       }
     },
     "enemyOverride": {

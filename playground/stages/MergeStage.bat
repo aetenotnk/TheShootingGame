@@ -1,0 +1,1 @@
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\MergeWaves.ps1" .\stage_1
