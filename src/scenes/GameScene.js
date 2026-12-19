@@ -421,11 +421,14 @@
             return enemy;
         }
 
-        loadStageWaves(wavesArray, startImmediately) {
+        loadStageWaves(wavesArray, startImmediately, startTime) {
             this.waveManager.sandboxMode = false;
             this.waveManager.loadWaves(wavesArray);
             if (startImmediately) {
                 this.restartStage(false);
+                if (startTime !== undefined) {
+                    this.waveManager.seekTo(startTime);
+                }
             }
         }
 

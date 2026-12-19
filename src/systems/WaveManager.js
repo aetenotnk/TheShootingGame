@@ -198,6 +198,19 @@
             this.allWavesTriggered = this.waves.length === 0;
         }
 
+        seekTo(timeSec) {
+            this.elapsedSec = Math.max(0, Number(timeSec) || 0);
+            this.nextWaveIndex = 0;
+            while (
+                this.nextWaveIndex < this.waves.length &&
+                this.waves[this.nextWaveIndex].time < this.elapsedSec
+            ) {
+                this.nextWaveIndex++;
+            }
+            this.pendingSpawns = [];
+            this.allWavesTriggered = this.nextWaveIndex >= this.waves.length;
+        }
+
         update(dtMs) {
             if (!this.sandboxMode) {
                 this.elapsedSec += dtMs / 1000;

@@ -89,13 +89,17 @@
                     <div class="section-header">
                         <h3>タイムライン (time順 / ドラッグで入れ替え・挿入)</h3>
                         <div class="btn-group">
+                            <label class="timeline-start-time">
+                                開始時間(s)
+                                <input type="number" id="tl-start-time" min="0" step="any" value="0">
+                            </label>
                             <button id="btn-tl-play" class="btn btn-sm btn-success">▶ タイムラインで再生</button>
                             <button id="btn-tl-add" class="btn btn-sm btn-primary">+ 追加</button>
                             <button id="btn-tl-reload" class="btn btn-sm btn-secondary">↻ JSONから再読込</button>
                         </div>
                     </div>
                     <div class="timeline-hint">
-                        タイムライン上の任意の位置へドロップできます。同じ時刻の行内は横並び（最大5件）、行と行の間ではドロップ位置に応じて時刻を補間します。
+                        タイムライン上の任意の位置へドロップできます。同じ時刻の行内は横並び（最大5件）、行と行の間ではドロップ位置に応じて時刻を補間します。開始時間より前のウェーブをスキップし、同時刻のウェーブから再生します。
                     </div>
                     <div id="timeline-list" class="timeline-list"></div>
                     <div id="timeline-status" class="status-msg"></div>

@@ -82,6 +82,7 @@
         // タイムライン
         els.timelineList = document.getElementById('timeline-list');
         els.timelineStatus = document.getElementById('timeline-status');
+        els.timelineStartTime = document.getElementById('tl-start-time');
         els.btnTlPlay = document.getElementById('btn-tl-play');
         els.btnTlAdd = document.getElementById('btn-tl-add');
         els.btnTlReload = document.getElementById('btn-tl-reload');
@@ -221,28 +222,7 @@
             syncJsonFromWaves();
         });
 
-        els.btnApplyJson.addEventListener('click', () => {
-            try {
-                const parsed = JSON.parse(els.jsonEditor.value);
-                if (Array.isArray(parsed)) {
-                    const imported = normalizeWaveList(parsed);
-                    currentWaves = imported.waves;
-                    currentEnemyOverrides = imported.enemyOverrides;
-                } else if (isEnemyTestConfig(parsed)) {
-                    currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
-                    currentEnemyOverrides = [parsed.enemyOverride];
-                } else {
-                    throw new Error('ルート要素はウェーブ配列 [...] または敵テスト設定 { wave, enemyOverride } である必要があります');
-                }
-                renderWaveList();
-                syncJsonFromWaves();
-                if (gameScene) playCurrentConfig();
-                const message = `✓ ${currentWaves.length} ウェーブを適用して再生しました`;
-                setStatus(els.jsonStatus, message, 'ok');
-            } catch (err) {
-                setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
-            }
-        });
+        els.btnApplyJson.addEventListener('click', () => applyJsonConfiguration());
 
         els.btnCopyJson.addEventListener('click', () => {
             navigator.clipboard.writeText(els.jsonEditor.value).then(() => {
@@ -287,6 +267,30 @@
         });
     }
 
+    function applyJsonConfiguration(startTime) {
+        try {
+            const parsed = JSON.parse(els.jsonEditor.value);
+            if (Array.isArray(parsed)) {
+                const imported = normalizeWaveList(parsed);
+                currentWaves = imported.waves;
+                currentEnemyOverrides = imported.enemyOverrides;
+            } else if (isEnemyTestConfig(parsed)) {
+                currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
+                currentEnemyOverrides = [parsed.enemyOverride];
+            } else {
+                throw new Error('ルート要素はウェーブ配列 [...] または敵テスト設定 { wave, enemyOverride } である必要があります');
+            }
+            renderWaveList();
+            syncJsonFromWaves();
+            if (gameScene) playCurrentConfig(startTime);
+            setStatus(els.jsonStatus, `✓ ${currentWaves.length} ウェーブを適用して再生しました`, 'ok');
+            return true;
+        } catch (err) {
+            setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
+            return false;
+        }
+    }
+
     function isEnemyTestConfig(value) {
         return value &&
             typeof value === 'object' &&
@@ -320,7 +324,7 @@
         };
     }
 
-    function playCurrentConfig() {
+    function playCurrentConfig(startTime) {
         if (!gameScene) return;
         els.chkSandbox.checked = false;
         const wavesWithOverrides = currentWaves.map((wave, index) => (
@@ -328,7 +332,7 @@
                 ? { wave: wave, enemyOverride: currentEnemyOverrides[index] }
                 : wave
         ));
-        gameScene.loadStageWaves(wavesWithOverrides, true);
+        gameScene.loadStageWaves(wavesWithOverrides, true, startTime);
     }
 
     function renderWaveList() {
@@ -506,8 +510,12 @@
         });
 
         els.btnTlPlay.addEventListener('click', () => {
-            els.btnApplyJson.click();
-            setStatus(els.timelineStatus, `✓ ${currentWaves.length} ウェーブで再生を開始しました`, 'ok');
+            const startTime = Math.max(0, Number(els.timelineStartTime.value) || 0);
+            if (applyJsonConfiguration(startTime)) {
+                setStatus(els.timelineStatus, `✓ ${startTime}秒からタイムラインを再生します`, 'ok');
+            } else {
+                setStatus(els.timelineStatus, '✕ JSONを適用できませんでした', 'err');
+            }
         });
 
         els.btnTlReload.addEventListener('click', () => {
@@ -583,6 +591,7 @@
 
         const presets = DanmakuEngine.ENEMY_PRESETS;
         let currentRow = null;
+        let currentRowCards = null;
         let previousTime = null;
         let cardsInRow = 0;
 
@@ -592,6 +601,35 @@
                 currentRow = document.createElement('div');
                 currentRow.className = 'timeline-row';
                 els.timelineList.appendChild(currentRow);
+                const rowTimeControl = document.createElement('label');
+                rowTimeControl.className = 'tl-row-time';
+                rowTimeControl.textContent = '行時間';
+                const rowTimeInput = document.createElement('input');
+                rowTimeInput.type = 'number';
+                rowTimeInput.min = '0';
+                rowTimeInput.step = 'any';
+                rowTimeInput.value = waveTime;
+                const rowElement = currentRow;
+                rowTimeInput.addEventListener('keydown', (e) => e.stopPropagation());
+                rowTimeInput.addEventListener('mousedown', (e) => e.stopPropagation());
+                rowTimeInput.addEventListener('change', () => {
+                    const newTime = Math.max(0, Number(rowTimeInput.value) || 0);
+                    rowElement.querySelectorAll('.timeline-card').forEach((rowCard) => {
+                        const rowIndex = Number(rowCard.dataset.index);
+                        currentWaves[rowIndex].time = newTime;
+                    });
+                    sortAndSyncAll();
+                    renderTimeline();
+                });
+                const rowTimeUnit = document.createElement('span');
+                rowTimeUnit.textContent = 's';
+                rowTimeControl.appendChild(rowTimeInput);
+                rowTimeControl.appendChild(rowTimeUnit);
+                currentRow.appendChild(rowTimeControl);
+
+                currentRowCards = document.createElement('div');
+                currentRowCards.className = 'timeline-row-cards';
+                currentRow.appendChild(currentRowCards);
                 previousTime = waveTime;
                 cardsInRow = 0;
             }
@@ -693,7 +731,7 @@
             card.appendChild(timeBox);
             card.appendChild(info);
             card.appendChild(delBtn);
-            currentRow.appendChild(card);
+            currentRowCards.appendChild(card);
             cardsInRow++;
         });
     }

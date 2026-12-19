@@ -392,9 +392,37 @@ canvas {
 
 .timeline-row {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.timeline-row-cards {
     display: grid;
     grid-template-columns: repeat(5, minmax(150px, 1fr));
     gap: 8px;
+}
+
+.tl-row-time,
+.timeline-start-time {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #8b949e;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.tl-row-time input,
+.timeline-start-time input {
+    width: 72px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #79c0ff;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-family: monospace;
+    font-size: 12px;
 }
 
 .timeline-row::before {
