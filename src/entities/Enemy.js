@@ -78,7 +78,7 @@
             this.bulletState = { spiralAngle: 0, radialOffset: 0 };
             this.hitFlashMs = 0;
 
-            this.stateDate = {
+            this.stateData = {
                 enter: {},
                 stay: {},
                 exit: {}
@@ -127,18 +127,19 @@
                         this.x = this.startX + (this.targetX - this.startX) * eased;
                         this.y = this.startY + (this.targetY - this.startY) * eased;
                     } else if (this.ageMs < duration + stayDuration) {
-                        const angularSpeed = Number(this.movement.moveSpeedX) || 0;
+                        const angularSpeed = Number(this.movement.moveSpeedX) || 5; // 最低でも5度移動させる
                         const angle = this.orbitStartAngle +
                             angularSpeed * (this.ageMs - duration) / 1000 * Math.PI / 180;
-                        const preX = this.x;
-                        const preY = this.y;
                         this.x = this.orbitCenterX + Math.cos(angle) * this.orbitRadius;
                         this.y = this.orbitCenterY + Math.sin(angle) * this.orbitRadius;
-                        this.stateDate.stay.vecX = this.x - preX;
-                        this.stateDate.stay.vecY = this.y - preY;
+                        // 時計回り(angularSpeed > 0)なら (-sin, cos)、反時計回りなら符号を反転
+                        const speed = (angularSpeed * Math.PI / 180) * this.orbitRadius * dtSec; // px/秒
+                        const sign = angularSpeed >= 0 ? 1 : -1;
+                        this.stateData.stay.vecX = -Math.sin(angle) * speed * sign;
+                        this.stateData.stay.vecY =  Math.cos(angle) * speed * sign;
                     } else {
-                        this.x = this.x + this.stateDate.stay.vecX;
-                        this.y = this.y + this.stateDate.stay.vecY;
+                        this.x = this.x + this.stateData.stay.vecX;
+                        this.y = this.y + this.stateData.stay.vecY;
                     }
                     break;
                 }
