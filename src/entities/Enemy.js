@@ -29,6 +29,141 @@
         };
     }
 
+    const MOVEMENT_HANDLERS = {
+        orbit(context) {
+            const { dtSec, duration, tNorm, eased, stayDuration } = context;
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else if (this.ageMs < duration + stayDuration) {
+                const angularSpeed = Number(this.movement.moveSpeedX) || 5; // 最低でも5度移動させる
+                const angle = this.orbitStartAngle +
+                    angularSpeed * (this.ageMs - duration) / 1000 * Math.PI / 180;
+                this.x = this.orbitCenterX + Math.cos(angle) * this.orbitRadius;
+                this.y = this.orbitCenterY + Math.sin(angle) * this.orbitRadius;
+                // 時計回り(angularSpeed > 0)なら (-sin, cos)、反時計回りなら符号を反転
+                const speed = (angularSpeed * Math.PI / 180) * this.orbitRadius * dtSec; // px/秒
+                const sign = angularSpeed >= 0 ? 1 : -1;
+                this.stateData.stay.vecX = -Math.sin(angle) * speed * sign;
+                this.stateData.stay.vecY =  Math.cos(angle) * speed * sign;
+            } else {
+                this.x = this.x + this.stateData.stay.vecX;
+                this.y = this.y + this.stateData.stay.vecY;
+            }
+        },
+        straight_line({ dtSec }) {
+            this.x += (Number(this.movement.moveSpeedX) || 0) * dtSec;
+            this.y += (Number(this.movement.moveSpeedY) || 0) * dtSec;
+        },
+        enter({ duration, tNorm, eased }) {
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else {
+                // 隊列位置にとどまる（わずかに浮遊）
+                const hoverT = (this.ageMs - duration) / 1000;
+                this.x = this.targetX;
+                this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 3;
+            }
+        },
+        enter_and_leave({ duration, stayDuration, tNorm, eased, dtSec }) {
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else if (this.ageMs < duration + stayDuration) {
+                const hoverT = (this.ageMs - duration) / 1000;
+                this.x = this.targetX;
+                this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
+            } else {
+                this.y -= this.speed * 1.35 * dtSec;
+            }
+        },
+        enter_and_descend({ duration, stayDuration, tNorm, eased, dtSec }) {
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else if (this.ageMs < duration + stayDuration) {
+                const hoverT = (this.ageMs - duration) / 1000;
+                this.x = this.targetX;
+                this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
+            } else {
+                this.y += this.speed * 1.35 * dtSec;
+            }
+        },
+        enter_and_leave_side(context) {
+            moveToSide(this, context, false);
+        },
+        enter_and_leave_cross(context) {
+            moveToSide(this, context, true);
+        },
+        pass_through({ tNorm, eased, dtSec }) {
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else {
+                this.y += this.speed * 1.1 * dtSec;
+            }
+        },
+        zigzag_descent({ tNorm, eased, dtSec }) {
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else {
+                const zt = (this.ageMs - duration) / 1000;
+                this.y += this.speed * 0.9 * dtSec;
+                this.x = this.targetX + Math.sin(zt * 2.8 + this.phaseOffset) * 60;
+            }
+        },
+        left_right_sweep({ tNorm, eased, dtSec }) {
+            if (tNorm < 1) {
+                this.x = this.startX + (this.targetX - this.startX) * eased;
+                this.y = this.startY + (this.targetY - this.startY) * eased;
+            } else {
+                const dir = this.startX <= this.targetX ? 1 : -1;
+                const st = (this.ageMs - duration) / 1000;
+                this.x += dir * this.speed * 1.1 * dtSec;
+                this.y = this.targetY + Math.sin(st * 2.5) * 20;
+            }
+        },
+        default({ dtSec }) {
+            this.y += this.speed * dtSec;
+        }
+    };
+
+    function moveToSide(enemy, context, cross) {
+        const { duration, stayDuration, tNorm, eased } = context;
+        if (tNorm < 1) {
+            enemy.x = enemy.startX + (enemy.targetX - enemy.startX) * eased;
+            enemy.y = enemy.startY + (enemy.targetY - enemy.startY) * eased;
+        } else if (enemy.ageMs < duration + stayDuration) {
+            const hoverT = (enemy.ageMs - duration) / 1000;
+            enemy.x = enemy.targetX;
+            enemy.y = enemy.targetY + Math.sin(hoverT * 2.2 + enemy.phaseOffset) * 4;
+        } else {
+            const config = DanmakuEngine.CONFIG;
+            const nearestSide = enemy.targetX <= config.WIDTH / 2 ? -1 : 1;
+            const direction = cross ? -nearestSide : nearestSide;
+            const exitProgress = Math.min(
+                1,
+                (enemy.ageMs - duration - stayDuration) / duration
+            );
+            const end = {
+                x: direction < 0 ? -140 : config.WIDTH + 140,
+                y: enemy.targetY + 80
+            };
+            const point = cubicBezierPoint(
+                { x: enemy.targetX, y: enemy.targetY },
+                { x: enemy.targetX + direction * 100, y: enemy.targetY + 10 },
+                { x: end.x - direction * 80, y: end.y - 30 },
+                end,
+                easeInOutCubic(exitProgress)
+            );
+            const vec = new Phaser.Math.Vector2(point.x - enemy.x, point.y - enemy.y).normalize();
+            enemy.x = enemy.x + vec.x;
+            enemy.y = enemy.y + vec.y;;
+        }
+    }
+
     /**
      * 雑魚敵クラス
      * 隊列目標位置 (targetX, targetY) と動き定義 (movement) を分離して実行する
@@ -120,145 +255,9 @@
             const stayDuration = Math.max(0, Number(this.movement.stayDuration) || 4500);
             const tNorm = Math.min(1, this.ageMs / duration);
             const eased = easeOutCubic(tNorm);
-
-            switch (mType) {
-                case 'orbit': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else if (this.ageMs < duration + stayDuration) {
-                        const angularSpeed = Number(this.movement.moveSpeedX) || 5; // 最低でも5度移動させる
-                        const angle = this.orbitStartAngle +
-                            angularSpeed * (this.ageMs - duration) / 1000 * Math.PI / 180;
-                        this.x = this.orbitCenterX + Math.cos(angle) * this.orbitRadius;
-                        this.y = this.orbitCenterY + Math.sin(angle) * this.orbitRadius;
-                        // 時計回り(angularSpeed > 0)なら (-sin, cos)、反時計回りなら符号を反転
-                        const speed = (angularSpeed * Math.PI / 180) * this.orbitRadius * dtSec; // px/秒
-                        const sign = angularSpeed >= 0 ? 1 : -1;
-                        this.stateData.stay.vecX = -Math.sin(angle) * speed * sign;
-                        this.stateData.stay.vecY =  Math.cos(angle) * speed * sign;
-                    } else {
-                        this.x = this.x + this.stateData.stay.vecX;
-                        this.y = this.y + this.stateData.stay.vecY;
-                    }
-                    break;
-                }
-                case 'straight_line': {
-                    this.x += (Number(this.movement.moveSpeedX) || 0) * dtSec;
-                    this.y += (Number(this.movement.moveSpeedY) || 0) * dtSec;
-                    break;
-                }
-                case 'enter': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else {
-                        // 隊列位置にとどまる（わずかに浮遊）
-                        const hoverT = (this.ageMs - duration) / 1000;
-                        this.x = this.targetX;
-                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 3;
-                    }
-                    break;
-                }
-                case 'enter_and_leave': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else if (this.ageMs < duration + stayDuration) {
-                        const hoverT = (this.ageMs - duration) / 1000;
-                        this.x = this.targetX;
-                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
-                    } else {
-                        this.y -= this.speed * 1.35 * dtSec;
-                    }
-                    break;
-                }
-                case 'enter_and_descend': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else if (this.ageMs < duration + stayDuration) {
-                        const hoverT = (this.ageMs - duration) / 1000;
-                        this.x = this.targetX;
-                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
-                    } else {
-                        this.y += this.speed * 1.35 * dtSec;
-                    }
-                    break;
-                }
-                case 'enter_and_leave_side':
-                case 'enter_and_leave_cross': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else if (this.ageMs < duration + stayDuration) {
-                        const hoverT = (this.ageMs - duration) / 1000;
-                        this.x = this.targetX;
-                        this.y = this.targetY + Math.sin(hoverT * 2.2 + this.phaseOffset) * 4;
-                    } else {
-                        const config = DanmakuEngine.CONFIG;
-                        const nearestSide = this.targetX <= config.WIDTH / 2 ? -1 : 1;
-                        const direction = mType === 'enter_and_leave_side'
-                            ? nearestSide
-                            : -nearestSide;
-                        const exitProgress = Math.min(
-                            1,
-                            (this.ageMs - duration - stayDuration) / duration
-                        );
-                        const end = {
-                            x: direction < 0 ? -140 : config.WIDTH + 140,
-                            y: this.targetY + 80
-                        };
-                        const point = cubicBezierPoint(
-                            { x: this.targetX, y: this.targetY },
-                            { x: this.targetX + direction * 100, y: this.targetY + 10 },
-                            { x: end.x - direction * 80, y: end.y - 30 },
-                            end,
-                            easeInOutCubic(exitProgress)
-                        );
-                        const vec = new Phaser.Math.Vector2(point.x - this.x, point.y - this.y).normalize();
-                        this.x = this.x + vec.x;
-                        this.y = this.y + vec.y;;
-                    }
-                    break;
-                }
-                case 'pass_through': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else {
-                        this.y += this.speed * 1.1 * dtSec;
-                    }
-                    break;
-                }
-                case 'zigzag_descent': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else {
-                        const zt = (this.ageMs - duration) / 1000;
-                        this.y += this.speed * 0.9 * dtSec;
-                        this.x = this.targetX + Math.sin(zt * 2.8 + this.phaseOffset) * 60;
-                    }
-                    break;
-                }
-                case 'left_right_sweep': {
-                    if (tNorm < 1) {
-                        this.x = this.startX + (this.targetX - this.startX) * eased;
-                        this.y = this.startY + (this.targetY - this.startY) * eased;
-                    } else {
-                        const dir = this.startX <= this.targetX ? 1 : -1;
-                        const st = (this.ageMs - duration) / 1000;
-                        this.x += dir * this.speed * 1.1 * dtSec;
-                        this.y = this.targetY + Math.sin(st * 2.5) * 20;
-                    }
-                    break;
-                }
-                default: {
-                    this.y += this.speed * dtSec;
-                    break;
-                }
-            }
+            const context = { dtMs, dtSec, duration, stayDuration, tNorm, eased };
+            const handler = MOVEMENT_HANDLERS[mType] || MOVEMENT_HANDLERS.default;
+            handler.call(this, context);
         }
 
         takeDamage(amount) {
