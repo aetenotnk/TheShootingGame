@@ -559,8 +559,20 @@
         }
 
         const presets = DanmakuEngine.ENEMY_PRESETS;
+        let currentRow = null;
+        let previousTime = null;
+        let cardsInRow = 0;
 
         currentWaves.forEach((wave, index) => {
+            const waveTime = Number(wave.time) || 0;
+            if (!currentRow || waveTime !== previousTime || cardsInRow === 5) {
+                currentRow = document.createElement('div');
+                currentRow.className = 'timeline-row';
+                els.timelineList.appendChild(currentRow);
+                previousTime = waveTime;
+                cardsInRow = 0;
+            }
+
             const card = document.createElement('div');
             card.className = 'timeline-card';
             card.draggable = true;
@@ -585,13 +597,18 @@
                 if (dragSrcIndex === null || dragSrcIndex === index) return;
                 e.dataTransfer.dropEffect = 'move';
                 const rect = card.getBoundingClientRect();
-                const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
+                const isSameTime = Number(currentWaves[dragSrcIndex].time) === waveTime;
+                const isBefore = isSameTime
+                    ? e.clientX < rect.left + rect.width / 2
+                    : e.clientY < rect.top + rect.height / 2;
                 clearDragOverClasses();
-                card.classList.add(isTopHalf ? 'drag-over-top' : 'drag-over-bottom');
+                card.classList.add(isSameTime
+                    ? (isBefore ? 'drag-over-left' : 'drag-over-right')
+                    : (isBefore ? 'drag-over-top' : 'drag-over-bottom'));
             });
 
             card.addEventListener('dragleave', () => {
-                card.classList.remove('drag-over-top', 'drag-over-bottom');
+                card.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
             });
 
             card.addEventListener('drop', (e) => {
@@ -600,8 +617,11 @@
                 if (dragSrcIndex === null || dragSrcIndex === index) return;
 
                 const rect = card.getBoundingClientRect();
-                const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
-                let targetIndex = isTopHalf ? index : index + 1;
+                const isSameTime = Number(currentWaves[dragSrcIndex].time) === waveTime;
+                const isBefore = isSameTime
+                    ? e.clientX < rect.left + rect.width / 2
+                    : e.clientY < rect.top + rect.height / 2;
+                let targetIndex = isBefore ? index : index + 1;
                 if (dragSrcIndex < targetIndex) {
                     targetIndex -= 1;
                 }
@@ -709,13 +729,14 @@
             card.appendChild(timeBox);
             card.appendChild(info);
             card.appendChild(delBtn);
-            els.timelineList.appendChild(card);
+            currentRow.appendChild(card);
+            cardsInRow++;
         });
     }
 
     function clearDragOverClasses() {
         els.timelineList.querySelectorAll('.timeline-card').forEach((c) => {
-            c.classList.remove('drag-over-top', 'drag-over-bottom');
+            c.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
         });
     }
 
