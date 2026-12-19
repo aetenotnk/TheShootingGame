@@ -445,7 +445,7 @@
                     syncJsonFromWaves();
                 }
             ));
-            mRow.appendChild(createNumberField('X速度 px/s', wave.movement.moveSpeedX || 0, { min: -500, max: 500 }, (v) => {
+            mRow.appendChild(createNumberField('X速度 px/s・角速度 deg/s', wave.movement.moveSpeedX || 0, { min: -500, max: 500 }, (v) => {
                 wave.movement.moveSpeedX = v;
                 syncJsonFromWaves();
             }));

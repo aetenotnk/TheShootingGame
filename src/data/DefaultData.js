@@ -217,6 +217,7 @@
      */
     DanmakuEngine.MOVEMENT_TYPES = [
         { key: 'enter', label: '入場して留まる (enter)' },
+        { key: 'orbit', label: '陣形中心の円運動 (orbit)' },
         { key: 'straight_line', label: '直線移動 (straight_line)' },
         { key: 'enter_and_leave', label: '入場・滞在後に退場 (enter_and_leave)' },
         { key: 'enter_and_descend', label: '入場・滞在後に降下 (enter_and_descend)' },

@@ -45,6 +45,16 @@
 
             this.targetX = config.targetX !== undefined ? config.targetX : this.x;
             this.targetY = config.targetY !== undefined ? config.targetY : 150;
+            this.orbitCenterX = config.orbitCenterX !== undefined ? config.orbitCenterX : this.targetX;
+            this.orbitCenterY = config.orbitCenterY !== undefined ? config.orbitCenterY : this.targetY;
+            this.orbitRadius = Math.hypot(
+                this.targetX - this.orbitCenterX,
+                this.targetY - this.orbitCenterY
+            );
+            this.orbitStartAngle = Math.atan2(
+                this.targetY - this.orbitCenterY,
+                this.targetX - this.orbitCenterX
+            );
 
             this.movement = Object.assign({
                 type: 'enter',
@@ -67,6 +77,12 @@
             this.fireTimerMs = -(config.fireDelayMs !== undefined ? config.fireDelayMs : 450);
             this.bulletState = { spiralAngle: 0, radialOffset: 0 };
             this.hitFlashMs = 0;
+
+            this.stateDate = {
+                enter: {},
+                stay: {},
+                exit: {}
+            };
         }
 
         update(dtMs, bulletManager, playerPos) {
@@ -106,6 +122,26 @@
             const eased = easeOutCubic(tNorm);
 
             switch (mType) {
+                case 'orbit': {
+                    if (tNorm < 1) {
+                        this.x = this.startX + (this.targetX - this.startX) * eased;
+                        this.y = this.startY + (this.targetY - this.startY) * eased;
+                    } else if (this.ageMs < duration + stayDuration) {
+                        const angularSpeed = Number(this.movement.moveSpeedX) || 0;
+                        const angle = this.orbitStartAngle +
+                            angularSpeed * (this.ageMs - duration) / 1000 * Math.PI / 180;
+                        const preX = this.x;
+                        const preY = this.y;
+                        this.x = this.orbitCenterX + Math.cos(angle) * this.orbitRadius;
+                        this.y = this.orbitCenterY + Math.sin(angle) * this.orbitRadius;
+                        this.stateDate.stay.vecX = this.x - preX;
+                        this.stateDate.stay.vecY = this.y - preY;
+                    } else {
+                        this.x = this.x + this.stateDate.stay.vecX;
+                        this.y = this.y + this.stateDate.stay.vecY;
+                    }
+                    break;
+                }
                 case 'straight_line': {
                     this.x += (Number(this.movement.moveSpeedX) || 0) * dtSec;
                     this.y += (Number(this.movement.moveSpeedY) || 0) * dtSec;

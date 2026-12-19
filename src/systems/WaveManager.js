@@ -305,6 +305,8 @@
                     y: wave.movement.from.y,
                     targetX: target.x,
                     targetY: target.y,
+                    orbitCenterX: wave.formation.center.x,
+                    orbitCenterY: wave.formation.center.y,
                     movement: Object.assign({}, wave.movement),
                     phaseOffset: i * 0.65
                 });
