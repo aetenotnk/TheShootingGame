@@ -1,5 +1,6 @@
 [
   {
+    "comment": "Stage1_wave3",
     "wave": {
       "time": 0,
       "enemyType": "scout",
@@ -44,6 +45,7 @@
     }
   },
   {
+    "comment": "Stage1_wave3",
     "wave": {
       "time": 0.5,
       "enemyType": "none",
@@ -88,6 +90,7 @@
     }
   },
   {
+    "comment": "Stage1_wave3",
     "time": 1,
     "enemyType": "none",
     "formation": {
@@ -114,6 +117,7 @@
     }
   },
   {
+    "comment": "Stage1_wave3",
     "time": 2,
     "enemyType": "scout",
     "formation": {

@@ -1,5 +1,6 @@
 [
   {
+    "comment": "Stage1_wave1",
     "wave": {
       "time": 0,
       "enemyType": "none",
@@ -43,6 +44,7 @@
     }
   },
   {
+    "comment": "Stage1_wave1",
     "time": 0.15,
     "enemyType": "scout",
     "formation": {

@@ -1,5 +1,6 @@
 [
   {
+    "comment": "Stage1_wave4",
     "wave": {
       "time": 0,
       "enemyType": "scout",
@@ -43,6 +44,7 @@
     }
   },
   {
+    "comment": "Stage1_wave4",
     "wave": {
       "time": 0.15,
       "enemyType": "none",
@@ -69,6 +71,7 @@
     "enemyOverride": {}
   },
   {
+    "comment": "Stage1_wave4",
     "wave": {
       "time": 0,
       "enemyType": "none",
@@ -95,6 +98,7 @@
     "enemyOverride": {}
   },
   {
+    "comment": "Stage1_wave4",
     "wave": {
       "time": 0.15,
       "enemyType": "scout",

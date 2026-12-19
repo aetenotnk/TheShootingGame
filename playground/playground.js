@@ -14,6 +14,7 @@
         initTabs();
         initToolbar();
         initWaveEditor();
+        initTimelineEditor();
         initSandboxControls();
         startStatsLoop();
         setupTextarea();
@@ -77,6 +78,13 @@
         els.btnClearEnemies = document.getElementById('btn-clear-enemies');
         els.btnExportCustom = document.getElementById('btn-export-custom');
         els.sandboxStatus = document.getElementById('sandbox-status');
+
+        // タイムライン
+        els.timelineList = document.getElementById('timeline-list');
+        els.timelineStatus = document.getElementById('timeline-status');
+        els.btnTlPlay = document.getElementById('btn-tl-play');
+        els.btnTlAdd = document.getElementById('btn-tl-add');
+        els.btnTlReload = document.getElementById('btn-tl-reload');
     }
 
     function initPhaserGame() {
@@ -109,6 +117,10 @@
                 contents.forEach((c) => c.classList.remove('active'));
                 btn.classList.add('active');
                 document.getElementById(btn.dataset.tab).classList.add('active');
+
+                if (btn.dataset.tab === 'tab-timeline') {
+                    loadTimelineFromTextarea();
+                }
             });
         });
     }
@@ -465,7 +477,249 @@
         els.jsonEditor.value = JSON.stringify(cleanWaves, null, 2);
     }
 
-    // ====== タブ2：敵・弾幕サンドボックス ======
+    // ====== タブ2：タイムラインGUIエディタ ======
+
+    let dragSrcIndex = null;
+
+    function initTimelineEditor() {
+        els.btnTlPlay.addEventListener('click', () => {
+            els.btnApplyJson.click();
+            setStatus(els.timelineStatus, `✓ ${currentWaves.length} ウェーブで再生を開始しました`, 'ok');
+        });
+
+        els.btnTlReload.addEventListener('click', () => {
+            loadTimelineFromTextarea();
+        });
+
+        els.btnTlAdd.addEventListener('click', () => {
+            const lastTime = currentWaves.length > 0
+                ? Number(currentWaves[currentWaves.length - 1].time) || 0
+                : -7;
+            currentWaves.push(DanmakuEngine.normalizeWave({
+                time: lastTime + 7,
+                enemyType: 'scout',
+                formation: { type: 'line', center: { x: 200, y: 150 }, count: 5, spacing: 60 },
+                movement: { type: 'enter', from: { x: 200, y: -50 }, duration: 1000, interval: 150 }
+            }));
+            currentEnemyOverrides.push(null);
+            sortAndSyncAll();
+            renderTimeline();
+            setStatus(els.timelineStatus, '✓ ウェーブを追加しました', 'ok');
+        });
+    }
+
+    function sortAndSyncAll() {
+        const paired = currentWaves.map((w, i) => ({
+            wave: w,
+            override: currentEnemyOverrides[i] || null
+        }));
+        paired.sort((a, b) => (Number(a.wave.time) || 0) - (Number(b.wave.time) || 0));
+        currentWaves = paired.map((p) => p.wave);
+        currentEnemyOverrides = paired.map((p) => p.override);
+        renderWaveList();
+        syncJsonFromWaves();
+    }
+
+    function loadTimelineFromTextarea() {
+        try {
+            const parsed = JSON.parse(els.jsonEditor.value);
+            if (!Array.isArray(parsed)) {
+                throw new Error('ルート要素は配列 [...] である必要があります');
+            }
+            const paired = parsed.map((item) => {
+                if (item && item.wave) {
+                    return {
+                        wave: DanmakuEngine.normalizeWave(item.wave),
+                        override: item.enemyOverride || null
+                    };
+                }
+                return {
+                    wave: DanmakuEngine.normalizeWave(item),
+                    override: null
+                };
+            });
+            paired.sort((a, b) => (Number(a.wave.time) || 0) - (Number(b.wave.time) || 0));
+            currentWaves = paired.map((p) => p.wave);
+            currentEnemyOverrides = paired.map((p) => p.override);
+            renderWaveList();
+            syncJsonFromWaves();
+            renderTimeline();
+            setStatus(els.timelineStatus, `✓ JSONから ${currentWaves.length} 件のウェーブをtime順に読み込みました`, 'ok');
+        } catch (err) {
+            els.timelineList.innerHTML = '';
+            setStatus(els.timelineStatus, `✕ JSONエラー: ${err.message}`, 'err');
+        }
+    }
+
+    function renderTimeline() {
+        els.timelineList.innerHTML = '';
+        if (currentWaves.length === 0) {
+            els.timelineList.innerHTML = '<div class="timeline-hint">ウェーブがありません。「+ 追加」またはJSONから追加してください。</div>';
+            return;
+        }
+
+        const presets = DanmakuEngine.ENEMY_PRESETS;
+
+        currentWaves.forEach((wave, index) => {
+            const card = document.createElement('div');
+            card.className = 'timeline-card';
+            card.draggable = true;
+            card.dataset.index = String(index);
+
+            // ドラッグ＆ドロップ（入れ替え・任意位置挿入）
+            card.addEventListener('dragstart', (e) => {
+                dragSrcIndex = index;
+                card.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(index));
+            });
+
+            card.addEventListener('dragend', () => {
+                dragSrcIndex = null;
+                card.classList.remove('dragging');
+                clearDragOverClasses();
+            });
+
+            card.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (dragSrcIndex === null || dragSrcIndex === index) return;
+                e.dataTransfer.dropEffect = 'move';
+                const rect = card.getBoundingClientRect();
+                const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
+                clearDragOverClasses();
+                card.classList.add(isTopHalf ? 'drag-over-top' : 'drag-over-bottom');
+            });
+
+            card.addEventListener('dragleave', () => {
+                card.classList.remove('drag-over-top', 'drag-over-bottom');
+            });
+
+            card.addEventListener('drop', (e) => {
+                e.preventDefault();
+                clearDragOverClasses();
+                if (dragSrcIndex === null || dragSrcIndex === index) return;
+
+                const rect = card.getBoundingClientRect();
+                const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
+                let targetIndex = isTopHalf ? index : index + 1;
+                if (dragSrcIndex < targetIndex) {
+                    targetIndex -= 1;
+                }
+                if (targetIndex === dragSrcIndex) return;
+
+                // 元のtimeスロットを維持しつつ配列の順番を入れ替え・挿入
+                const paired = currentWaves.map((w, i) => ({
+                    wave: w,
+                    override: currentEnemyOverrides[i] || null
+                }));
+                const timeSlots = paired.map((p) => p.wave.time);
+
+                const [moved] = paired.splice(dragSrcIndex, 1);
+                paired.splice(targetIndex, 0, moved);
+
+                for (let i = 0; i < paired.length; i++) {
+                    paired[i].wave.time = timeSlots[i];
+                }
+
+                currentWaves = paired.map((p) => p.wave);
+                currentEnemyOverrides = paired.map((p) => p.override);
+
+                renderWaveList();
+                syncJsonFromWaves();
+                renderTimeline();
+                setStatus(els.timelineStatus, `✓ 順番を入れ替えて時刻スロットを再割り当てしました`, 'ok');
+            });
+
+            // ハンドル
+            const handle = document.createElement('div');
+            handle.className = 'tl-handle';
+            handle.textContent = '⋮⋮';
+            handle.title = 'ドラッグして移動';
+
+            // 時刻入力
+            const timeBox = document.createElement('div');
+            timeBox.className = 'tl-time-box';
+            const timeInput = document.createElement('input');
+            timeInput.type = 'number';
+            timeInput.className = 'tl-time-input';
+            timeInput.min = '0';
+            timeInput.step = '0.5';
+            timeInput.value = wave.time;
+            timeInput.addEventListener('keydown', (e) => e.stopPropagation());
+            timeInput.addEventListener('mousedown', (e) => e.stopPropagation());
+            timeInput.addEventListener('change', () => {
+                wave.time = Math.max(0, Number(timeInput.value) || 0);
+                sortAndSyncAll();
+                renderTimeline();
+            });
+            const unit = document.createElement('span');
+            unit.className = 'tl-time-unit';
+            unit.textContent = 's';
+            timeBox.appendChild(timeInput);
+            timeBox.appendChild(unit);
+
+            // 情報表示
+            const info = document.createElement('div');
+            info.className = 'tl-info';
+
+            const preset = presets[wave.enemyType] || {};
+            const override = currentEnemyOverrides[index];
+            const dotColor = (override && override.color) || preset.color || '#66bb6a';
+            const enemyLabel = preset.label || wave.enemyType;
+
+            const titleRow = document.createElement('div');
+            titleRow.className = 'tl-title-row';
+            const dot = document.createElement('span');
+            dot.className = 'tl-color-dot';
+            dot.style.backgroundColor = dotColor;
+            const titleText = document.createElement('span');
+            titleText.textContent = `${enemyLabel}${override ? ' [Custom]' : ''}`;
+            titleRow.appendChild(dot);
+            titleRow.appendChild(titleText);
+
+            const badges = document.createElement('div');
+            badges.className = 'tl-badges';
+            const bFormation = document.createElement('span');
+            bFormation.className = 'tl-badge';
+            bFormation.textContent = `隊列: ${wave.formation.type} ×${wave.formation.count}`;
+            const bMovement = document.createElement('span');
+            bMovement.className = 'tl-badge';
+            bMovement.textContent = `動き: ${wave.movement.type}`;
+            badges.appendChild(bFormation);
+            badges.appendChild(bMovement);
+
+            info.appendChild(titleRow);
+            info.appendChild(badges);
+
+            // 削除ボタン
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn-remove-wave';
+            delBtn.textContent = '×';
+            delBtn.title = 'このウェーブを削除';
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentWaves.splice(index, 1);
+                currentEnemyOverrides.splice(index, 1);
+                renderWaveList();
+                syncJsonFromWaves();
+                renderTimeline();
+            });
+
+            card.appendChild(handle);
+            card.appendChild(timeBox);
+            card.appendChild(info);
+            card.appendChild(delBtn);
+            els.timelineList.appendChild(card);
+        });
+    }
+
+    function clearDragOverClasses() {
+        els.timelineList.querySelectorAll('.timeline-card').forEach((c) => {
+            c.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+    }
+
+    // ====== タブ3：敵・弾幕サンドボックス ======
 
     function initSandboxControls() {
         const enemies = DanmakuEngine.ENEMY_PRESETS;

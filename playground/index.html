@@ -50,6 +50,7 @@
 
             <div class="tabs">
                 <button class="tab-btn active" data-tab="tab-waves">ステージウェーブ (JSON)</button>
+                <button class="tab-btn" data-tab="tab-timeline">タイムライン (GUI)</button>
                 <button class="tab-btn" data-tab="tab-sandbox">敵・弾幕テスト</button>
             </div>
 
@@ -82,7 +83,26 @@
                 </div>
             </div>
 
-            <!-- タブ2：敵・弾幕サンドボックス -->
+            <!-- タブ2：タイムラインGUIエディタ -->
+            <div id="tab-timeline" class="tab-content">
+                <div class="panel-section">
+                    <div class="section-header">
+                        <h3>タイムライン (time順 / ドラッグで入れ替え・挿入)</h3>
+                        <div class="btn-group">
+                            <button id="btn-tl-play" class="btn btn-sm btn-success">▶ タイムラインで再生</button>
+                            <button id="btn-tl-add" class="btn btn-sm btn-primary">+ 追加</button>
+                            <button id="btn-tl-reload" class="btn btn-sm btn-secondary">↻ JSONから再読込</button>
+                        </div>
+                    </div>
+                    <div class="timeline-hint">
+                        カードをドラッグして上下の挿入ラインにドロップすると順番を入れ替え・挿入し、時刻スロットを再割り当てします。
+                    </div>
+                    <div id="timeline-list" class="timeline-list"></div>
+                    <div id="timeline-status" class="status-msg"></div>
+                </div>
+            </div>
+
+            <!-- タブ3：敵・弾幕サンドボックス -->
             <div id="tab-sandbox" class="tab-content">
                 <div class="panel-section sandbox-banner">
                     <label class="toggle-item strong">

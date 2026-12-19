@@ -373,3 +373,141 @@ canvas {
     gap: 8px;
     margin-top: 12px;
 }
+
+/* タイムラインGUI */
+.timeline-hint {
+    font-size: 11px;
+    color: #8b949e;
+    margin-bottom: 10px;
+}
+
+.timeline-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 22px;
+    max-height: 560px;
+    overflow-y: auto;
+}
+
+.timeline-list::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: #30363d;
+}
+
+.timeline-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px 76px 1fr 28px;
+    gap: 8px;
+    align-items: center;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px 10px;
+    cursor: grab;
+    transition: border-color 0.12s, opacity 0.12s, transform 0.12s;
+}
+
+.timeline-card::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #58a6ff;
+    border: 2px solid #0d1117;
+}
+
+.timeline-card:active {
+    cursor: grabbing;
+}
+
+.timeline-card.dragging {
+    opacity: 0.4;
+}
+
+.timeline-card.drag-over-top {
+    border-top: 3px solid #58a6ff;
+}
+
+.timeline-card.drag-over-bottom {
+    border-bottom: 3px solid #58a6ff;
+}
+
+.tl-handle {
+    color: #8b949e;
+    font-size: 14px;
+    text-align: center;
+    user-select: none;
+}
+
+.tl-time-box {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.tl-time-input {
+    width: 54px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #79c0ff;
+    border-radius: 4px;
+    padding: 3px 5px;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tl-time-unit {
+    font-size: 11px;
+    color: #8b949e;
+}
+
+.tl-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tl-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #f0f6fc;
+}
+
+.tl-color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.tl-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.tl-badge {
+    font-size: 11px;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    color: #c9d1d9;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
