@@ -482,6 +482,29 @@
     let dragSrcIndex = null;
 
     function initTimelineEditor() {
+        els.timelineList.addEventListener('dragover', (e) => {
+            if (dragSrcIndex === null) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            clearDragOverClasses();
+            const target = getTimelineDropTarget(e.clientX, e.clientY);
+            if (target.card) {
+                target.card.classList.add(`drag-over-${target.side}`);
+            } else {
+                els.timelineList.classList.add('drag-over-end');
+            }
+        });
+
+        els.timelineList.addEventListener('drop', (e) => {
+            if (dragSrcIndex === null) return;
+            e.preventDefault();
+            const target = getTimelineDropTarget(e.clientX, e.clientY);
+            clearDragOverClasses();
+            if (moveWaveToTimelinePosition(target.index, target.preserveTime, e.clientY)) {
+                setStatus(els.timelineStatus, '✓ ドロップ位置に合わせて順序と時間を調整しました', 'ok');
+            }
+        });
+
         els.btnTlPlay.addEventListener('click', () => {
             els.btnApplyJson.click();
             setStatus(els.timelineStatus, `✓ ${currentWaves.length} ウェーブで再生を開始しました`, 'ok');
@@ -578,7 +601,6 @@
             card.draggable = true;
             card.dataset.index = String(index);
 
-            // ドラッグ＆ドロップ（入れ替え・任意位置挿入）
             card.addEventListener('dragstart', (e) => {
                 dragSrcIndex = index;
                 card.classList.add('dragging');
@@ -590,64 +612,6 @@
                 dragSrcIndex = null;
                 card.classList.remove('dragging');
                 clearDragOverClasses();
-            });
-
-            card.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                if (dragSrcIndex === null || dragSrcIndex === index) return;
-                e.dataTransfer.dropEffect = 'move';
-                const rect = card.getBoundingClientRect();
-                const isSameTime = Number(currentWaves[dragSrcIndex].time) === waveTime;
-                const isBefore = isSameTime
-                    ? e.clientX < rect.left + rect.width / 2
-                    : e.clientY < rect.top + rect.height / 2;
-                clearDragOverClasses();
-                card.classList.add(isSameTime
-                    ? (isBefore ? 'drag-over-left' : 'drag-over-right')
-                    : (isBefore ? 'drag-over-top' : 'drag-over-bottom'));
-            });
-
-            card.addEventListener('dragleave', () => {
-                card.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
-            });
-
-            card.addEventListener('drop', (e) => {
-                e.preventDefault();
-                clearDragOverClasses();
-                if (dragSrcIndex === null || dragSrcIndex === index) return;
-
-                const rect = card.getBoundingClientRect();
-                const isSameTime = Number(currentWaves[dragSrcIndex].time) === waveTime;
-                const isBefore = isSameTime
-                    ? e.clientX < rect.left + rect.width / 2
-                    : e.clientY < rect.top + rect.height / 2;
-                let targetIndex = isBefore ? index : index + 1;
-                if (dragSrcIndex < targetIndex) {
-                    targetIndex -= 1;
-                }
-                if (targetIndex === dragSrcIndex) return;
-
-                // 元のtimeスロットを維持しつつ配列の順番を入れ替え・挿入
-                const paired = currentWaves.map((w, i) => ({
-                    wave: w,
-                    override: currentEnemyOverrides[i] || null
-                }));
-                const timeSlots = paired.map((p) => p.wave.time);
-
-                const [moved] = paired.splice(dragSrcIndex, 1);
-                paired.splice(targetIndex, 0, moved);
-
-                for (let i = 0; i < paired.length; i++) {
-                    paired[i].wave.time = timeSlots[i];
-                }
-
-                currentWaves = paired.map((p) => p.wave);
-                currentEnemyOverrides = paired.map((p) => p.override);
-
-                renderWaveList();
-                syncJsonFromWaves();
-                renderTimeline();
-                setStatus(els.timelineStatus, `✓ 順番を入れ替えて時刻スロットを再割り当てしました`, 'ok');
             });
 
             // ハンドル
@@ -663,7 +627,7 @@
             timeInput.type = 'number';
             timeInput.className = 'tl-time-input';
             timeInput.min = '0';
-            timeInput.step = '0.5';
+            timeInput.step = 'any';
             timeInput.value = wave.time;
             timeInput.addEventListener('keydown', (e) => e.stopPropagation());
             timeInput.addEventListener('mousedown', (e) => e.stopPropagation());
@@ -734,10 +698,123 @@
         });
     }
 
+    function getTimelineDropTarget(clientX, clientY) {
+        const cards = Array.from(els.timelineList.querySelectorAll('.timeline-card'))
+            .filter((card) => Number(card.dataset.index) !== dragSrcIndex);
+        if (cards.length === 0) {
+            return { index: 0, card: null, side: 'top', preserveTime: null };
+        }
+
+        const firstCard = cards[0];
+        const lastCard = cards[cards.length - 1];
+        const firstRect = firstCard.getBoundingClientRect();
+        const lastRect = lastCard.getBoundingClientRect();
+        if (clientY < firstRect.top) {
+            return getTimelineEdgeTarget(firstCard, 'top');
+        }
+        if (clientY > lastRect.bottom) {
+            return getTimelineEdgeTarget(lastCard, 'bottom');
+        }
+
+        let nearestCard = cards[0];
+        let nearestDistance = Infinity;
+        cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            const dx = (clientX - (rect.left + rect.width / 2)) / rect.width;
+            const dy = (clientY - (rect.top + rect.height / 2)) / rect.height;
+            const distance = dx * dx + dy * dy;
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestCard = card;
+            }
+        });
+
+        const targetIndex = Number(nearestCard.dataset.index);
+        const targetWave = currentWaves[targetIndex];
+        const rect = nearestCard.getBoundingClientRect();
+        const rowRect = nearestCard.parentElement.getBoundingClientRect();
+        const isWithinRow = clientY >= rowRect.top && clientY <= rowRect.bottom;
+        const isBefore = isWithinRow
+            ? clientX < rect.left + rect.width / 2
+            : clientY < rect.top + rect.height / 2;
+        return {
+            index: targetIndex + (isBefore ? 0 : 1),
+            card: nearestCard,
+            side: isWithinRow
+                ? (isBefore ? 'left' : 'right')
+                : (isBefore ? 'top' : 'bottom'),
+            preserveTime: isWithinRow ? Number(targetWave.time) : null
+        };
+    }
+
+    function getTimelineEdgeTarget(card, side) {
+        const targetIndex = Number(card.dataset.index);
+        return {
+            index: targetIndex + (side === 'bottom' ? 1 : 0),
+            card: card,
+            side: side,
+            preserveTime: null
+        };
+    }
+
+    function moveWaveToTimelinePosition(insertionIndex, preserveTime, dropY) {
+        const paired = currentWaves.map((wave, index) => ({
+            wave: wave,
+            override: currentEnemyOverrides[index] || null,
+            originalIndex: index
+        }));
+        const [moved] = paired.splice(dragSrcIndex, 1);
+        if (dragSrcIndex < insertionIndex) insertionIndex--;
+        insertionIndex = Math.max(0, Math.min(insertionIndex, paired.length));
+        if (insertionIndex === dragSrcIndex) return false;
+
+        moved.wave.time = preserveTime !== null
+            ? preserveTime
+            : getTimeForTimelineInsertion(paired, insertionIndex, moved.wave.time, dropY);
+        paired.splice(insertionIndex, 0, moved);
+
+        currentWaves = paired.map((item) => item.wave);
+        currentEnemyOverrides = paired.map((item) => item.override);
+        renderWaveList();
+        syncJsonFromWaves();
+        renderTimeline();
+        return true;
+    }
+
+    function getTimeForTimelineInsertion(waves, index, fallbackTime, dropY) {
+        const previous = index > 0 ? waves[index - 1] : null;
+        const next = index < waves.length ? waves[index] : null;
+        const previousTime = previous ? Number(previous.wave.time) : null;
+        const nextTime = next ? Number(next.wave.time) : null;
+        if (previousTime !== null && nextTime !== null) {
+            if (previousTime === nextTime) return previousTime;
+
+            const previousCard = els.timelineList.querySelector(
+                `.timeline-card[data-index="${previous.originalIndex}"]`
+            );
+            const nextCard = els.timelineList.querySelector(
+                `.timeline-card[data-index="${next.originalIndex}"]`
+            );
+            if (previousCard && nextCard) {
+                const previousRect = previousCard.getBoundingClientRect();
+                const nextRect = nextCard.getBoundingClientRect();
+                const previousY = previousRect.top + previousRect.height / 2;
+                const nextY = nextRect.top + nextRect.height / 2;
+                const ratio = Math.max(0, Math.min(1, (dropY - previousY) / (nextY - previousY)));
+                return previousTime + (nextTime - previousTime) * ratio;
+            }
+            return (previousTime + nextTime) / 2;
+        }
+        if (previousTime !== null) return previousTime + 1;
+        if (nextTime !== null) return Math.max(0, nextTime - 1);
+        return Number(fallbackTime) || 0;
+    }
+
     function clearDragOverClasses() {
         els.timelineList.querySelectorAll('.timeline-card').forEach((c) => {
             c.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
         });
+        els.timelineList.classList.remove('drag-over-end');
     }
 
     // ====== タブ3：敵・弾幕サンドボックス ======
