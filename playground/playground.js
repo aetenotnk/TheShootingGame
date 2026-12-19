@@ -804,11 +804,16 @@
         const [moved] = paired.splice(dragSrcIndex, 1);
         if (dragSrcIndex < insertionIndex) insertionIndex--;
         insertionIndex = Math.max(0, Math.min(insertionIndex, paired.length));
-        if (insertionIndex === dragSrcIndex) return false;
 
-        moved.wave.time = preserveTime !== null
-            ? preserveTime
-            : getTimeForTimelineInsertion(paired, insertionIndex, moved.wave.time, dropY);
+        const newTime = getTimeForTimelineInsertion(
+            paired,
+            insertionIndex,
+            moved.wave.time,
+            dropY,
+            preserveTime
+        );
+        if (insertionIndex === dragSrcIndex && newTime === moved.wave.time) return false;
+        moved.wave.time = newTime;
         paired.splice(insertionIndex, 0, moved);
 
         currentWaves = paired.map((item) => item.wave);
@@ -819,7 +824,7 @@
         return true;
     }
 
-    function getTimeForTimelineInsertion(waves, index, fallbackTime, dropY) {
+    function getTimeForTimelineInsertion(waves, index, fallbackTime, dropY, preserveTime) {
         const previous = index > 0 ? waves[index - 1] : null;
         const next = index < waves.length ? waves[index] : null;
         const previousTime = previous ? Number(previous.wave.time) : null;
@@ -843,8 +848,12 @@
             }
             return (previousTime + nextTime) / 2;
         }
-        if (previousTime !== null) return previousTime + 1;
-        if (nextTime !== null) return Math.max(0, nextTime - 1);
+        if (previousTime !== null) {
+            return preserveTime === previousTime ? previousTime : previousTime + 1;
+        }
+        if (nextTime !== null) {
+            return preserveTime === nextTime ? nextTime : Math.max(0, nextTime - 1);
+        }
         return Number(fallbackTime) || 0;
     }
 
