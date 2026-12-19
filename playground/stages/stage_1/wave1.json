@@ -10,7 +10,7 @@
           "x": 200,
           "y": 150
         },
-        "count": 3,
+        "count": 5,
         "spacing": 120
       },
       "movement": {
@@ -65,6 +65,9 @@
       "duration": 1000,
       "interval": 300,
       "stayDuration": 60000
+    },
+    "enemyOverride": {
+      "hp": 5
     }
   }
 ]
