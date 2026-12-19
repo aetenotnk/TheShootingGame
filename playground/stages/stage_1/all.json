@@ -467,6 +467,51 @@
                     "time":  240,
                     "enemyType":  "none",
                     "formation":  {
+                                      "type":  "line",
+                                      "center":  {
+                                                     "x":  200,
+                                                     "y":  150
+                                                 },
+                                      "count":  2,
+                                      "spacing":  60
+                                  },
+                    "movement":  {
+                                     "type":  "straight_line",
+                                     "from":  {
+                                                  "x":  -50,
+                                                  "y":  100
+                                              },
+                                     "duration":  1000,
+                                     "interval":  1000,
+                                     "stayDuration":  4500,
+                                     "moveSpeedX":  100,
+                                     "moveSpeedY":  80
+                                 }
+                },
+       "enemyOverride":  {
+                             "shape":  "triangle_down",
+                             "color":  "#ffffff",
+                             "hp":  3,
+                             "speed":  145,
+                             "radius":  15,
+                             "bulletPattern":  {
+                                                   "type":  "none",
+                                                   "ways":  1,
+                                                   "spreadDeg":  30,
+                                                   "speed":  220,
+                                                   "intervalMs":  1400,
+                                                   "bulletShape":  "circle",
+                                                   "bulletColor":  "#ff5252",
+                                                   "bulletRadius":  5,
+                                                   "angularStepDeg":  18
+                                               }
+                         }
+   },
+   {
+       "wave":  {
+                    "time":  240,
+                    "enemyType":  "none",
+                    "formation":  {
                                       "type":  "circle",
                                       "center":  {
                                                      "x":  200,
@@ -483,7 +528,7 @@
                                               },
                                      "duration":  1000,
                                      "interval":  150,
-                                     "stayDuration":  10000,
+                                     "stayduration":  60000,
                                      "moveSpeedX":  70,
                                      "moveSpeedY":  0
                                  }
@@ -528,7 +573,7 @@
                                               },
                                      "duration":  1000,
                                      "interval":  150,
-                                     "stayDuration":  10000,
+                                     "stayduration":  60000,
                                      "moveSpeedX":  70,
                                      "moveSpeedY":  0
                                  }
@@ -540,7 +585,7 @@
                              "speed":  145,
                              "radius":  15,
                              "bulletPattern":  {
-                                                   "type":  "none",
+                                                   "type":  "aimed",
                                                    "ways":  1,
                                                    "spreadDeg":  30,
                                                    "speed":  220,
@@ -573,7 +618,7 @@
                                               },
                                      "duration":  1000,
                                      "interval":  150,
-                                     "stayDuration":  10000,
+                                     "stayduration":  60000,
                                      "moveSpeedX":  70,
                                      "moveSpeedY":  0
                                  }
@@ -590,6 +635,51 @@
                                                    "spreadDeg":  30,
                                                    "speed":  220,
                                                    "intervalMs":  1400,
+                                                   "bulletShape":  "circle",
+                                                   "bulletColor":  "#ff5252",
+                                                   "bulletRadius":  5,
+                                                   "angularStepDeg":  18
+                                               }
+                         }
+   },
+   {
+       "wave":  {
+                    "time":  242,
+                    "enemyType":  "none",
+                    "formation":  {
+                                      "type":  "line",
+                                      "center":  {
+                                                     "x":  200,
+                                                     "y":  150
+                                                 },
+                                      "count":  1,
+                                      "spacing":  60
+                                  },
+                    "movement":  {
+                                     "type":  "straight_line",
+                                     "from":  {
+                                                  "x":  -50,
+                                                  "y":  100
+                                              },
+                                     "duration":  1000,
+                                     "interval":  500,
+                                     "stayDuration":  4500,
+                                     "moveSpeedX":  100,
+                                     "moveSpeedY":  80
+                                 }
+                },
+       "enemyOverride":  {
+                             "shape":  "triangle_down",
+                             "color":  "#ffffff",
+                             "hp":  3,
+                             "speed":  145,
+                             "radius":  15,
+                             "bulletPattern":  {
+                                                   "type":  "aimed",
+                                                   "ways":  3,
+                                                   "spreadDeg":  30,
+                                                   "speed":  220,
+                                                   "intervalMs":  1000,
                                                    "bulletShape":  "circle",
                                                    "bulletColor":  "#ff5252",
                                                    "bulletRadius":  5,
@@ -618,7 +708,7 @@
                                               },
                                      "duration":  1000,
                                      "interval":  150,
-                                     "stayDuration":  10000,
+                                     "stayduration":  60000,
                                      "moveSpeedX":  70,
                                      "moveSpeedY":  0
                                  }
@@ -627,6 +717,51 @@
                              "shape":  "triangle_down",
                              "color":  "#ffffff",
                              "hp":  10,
+                             "speed":  145,
+                             "radius":  15,
+                             "bulletPattern":  {
+                                                   "type":  "aimed",
+                                                   "ways":  1,
+                                                   "spreadDeg":  30,
+                                                   "speed":  220,
+                                                   "intervalMs":  1400,
+                                                   "bulletShape":  "circle",
+                                                   "bulletColor":  "#ff5252",
+                                                   "bulletRadius":  5,
+                                                   "angularStepDeg":  18
+                                               }
+                         }
+   },
+   {
+       "wave":  {
+                    "time":  243,
+                    "enemyType":  "none",
+                    "formation":  {
+                                      "type":  "line",
+                                      "center":  {
+                                                     "x":  200,
+                                                     "y":  150
+                                                 },
+                                      "count":  2,
+                                      "spacing":  60
+                                  },
+                    "movement":  {
+                                     "type":  "straight_line",
+                                     "from":  {
+                                                  "x":  -50,
+                                                  "y":  100
+                                              },
+                                     "duration":  1000,
+                                     "interval":  1000,
+                                     "stayDuration":  4500,
+                                     "moveSpeedX":  100,
+                                     "moveSpeedY":  80
+                                 }
+                },
+       "enemyOverride":  {
+                             "shape":  "triangle_down",
+                             "color":  "#ffffff",
+                             "hp":  3,
                              "speed":  145,
                              "radius":  15,
                              "bulletPattern":  {
@@ -663,7 +798,7 @@
                                               },
                                      "duration":  1000,
                                      "interval":  150,
-                                     "stayDuration":  10000,
+                                     "stayduration":  60000,
                                      "moveSpeedX":  70,
                                      "moveSpeedY":  0
                                  }
@@ -675,7 +810,7 @@
                              "speed":  145,
                              "radius":  15,
                              "bulletPattern":  {
-                                                   "type":  "none",
+                                                   "type":  "aimed",
                                                    "ways":  1,
                                                    "spreadDeg":  30,
                                                    "speed":  220,
