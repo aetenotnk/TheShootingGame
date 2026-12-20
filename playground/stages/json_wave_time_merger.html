@@ -325,7 +325,7 @@
     }
 
     /**
-     * 配列内の time / wave.time を解析して統計情報を返す
+     * 配列内の time / wave.time / event.time を解析して統計情報を返す
      */
     function analyzeTimes(arrayData) {
       let count = 0;
@@ -347,6 +347,10 @@
         // wave オブジェクト内の time
         if (isPlainObject(item.wave) && isValidNumber(item.wave.time)) {
           record(item.wave.time);
+        }
+        // event オブジェクト内の time
+        if (isPlainObject(item.event) && isValidNumber(item.event.time)) {
+          record(item.event.time);
         }
       }
 
@@ -478,6 +482,11 @@
             // wave.time を更新
             if (isPlainObject(item.wave) && isValidNumber(item.wave.time)) {
               item.wave.time = safeAdd(item.wave.time, offset);
+              totalUpdatedTimes++;
+            }
+            // wave.time を更新
+            if (isPlainObject(item.event) && isValidNumber(item.event.time)) {
+              item.event.time = safeAdd(item.event.time, offset);
               totalUpdatedTimes++;
             }
           }

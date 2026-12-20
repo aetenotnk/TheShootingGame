@@ -1,12 +1,5 @@
 [
   {
-    "event": {
-      "type": "wait",
-      "time": -1,
-      "duration": 5000
-    }
-  },
-  {
     "wave": {
       "time": 0,
       "enemyType": "none",

@@ -463,6 +463,13 @@
     }
   },
   {
+    "event": {
+      "type": "wait",
+      "time": 239,
+      "duration": 3000
+    }
+  },
+  {
     "comment": "Stage1_wave4_boss",
     "wave": {
       "time": 240,
