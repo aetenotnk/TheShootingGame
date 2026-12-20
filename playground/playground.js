@@ -31,6 +31,7 @@
 
         els.waveList = document.getElementById('wave-list');
         els.btnAddWave = document.getElementById('btn-add-wave');
+        els.btnAddWait = document.getElementById('btn-add-wait');
         els.jsonEditor = document.getElementById('json-editor');
         els.btnApplyJson = document.getElementById('btn-apply-json');
         els.btnCopyJson = document.getElementById('btn-copy-json');
@@ -85,6 +86,7 @@
         els.timelineStartTime = document.getElementById('tl-start-time');
         els.btnTlPlay = document.getElementById('btn-tl-play');
         els.btnTlAdd = document.getElementById('btn-tl-add');
+        els.btnTlAddWait = document.getElementById('btn-tl-add-wait');
         els.btnTlReload = document.getElementById('btn-tl-reload');
     }
 
@@ -192,7 +194,7 @@
     // ====== タブ1：ウェーブビルダー & JSON ======
 
     function initWaveEditor() {
-        currentWaves = currentWaves.map((w) => DanmakuEngine.normalizeWave(w));
+        currentWaves = currentWaves.map(normalizeTimelineEntry);
         currentEnemyOverrides = currentWaves.map(() => null);
         renderWaveList();
         syncJsonFromWaves();
@@ -218,6 +220,21 @@
                 }
             });
             currentEnemyOverrides.push({});
+            renderWaveList();
+            syncJsonFromWaves();
+        });
+
+        els.btnAddWait.addEventListener('click', () => {
+            const lastTime = currentWaves.length > 0
+                ? Number(currentWaves[currentWaves.length - 1].time) || 0
+                : -7;
+            currentWaves.push({
+                timelineType: 'event',
+                type: 'wait',
+                time: lastTime + 7,
+                duration: 10000
+            });
+            currentEnemyOverrides.push(null);
             renderWaveList();
             syncJsonFromWaves();
         });
@@ -258,7 +275,7 @@
         });
 
         els.btnResetJson.addEventListener('click', () => {
-            currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map((w) => DanmakuEngine.normalizeWave(w));
+            currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map(normalizeTimelineEntry);
             currentEnemyOverrides = currentWaves.map(() => null);
             renderWaveList();
             syncJsonFromWaves();
@@ -274,16 +291,16 @@
                 const imported = normalizeWaveList(parsed);
                 currentWaves = imported.waves;
                 currentEnemyOverrides = imported.enemyOverrides;
-            } else if (isWaveEntry(parsed)) {
-                currentWaves = [DanmakuEngine.normalizeWave(unwrapWaveEntry(parsed))];
-                currentEnemyOverrides = [parsed.enemyOverride || null];
+            } else if (isWaveEntry(parsed) || isEventEntry(parsed)) {
+                currentWaves = [normalizeTimelineEntry(parsed)];
+                currentEnemyOverrides = [isWaveEntry(parsed) ? parsed.enemyOverride || null : null];
             } else {
-                throw new Error('ルート要素はウェーブ配列 [...] またはウェーブ設定 { wave, enemyOverride? } である必要があります');
+                throw new Error('ルート要素はウェーブ配列 [...]、ウェーブ設定 { wave, enemyOverride? }、またはイベント { event } である必要があります');
             }
             renderWaveList();
             syncJsonFromWaves();
             if (gameScene) playCurrentConfig(startTime);
-            setStatus(els.jsonStatus, `✓ ${currentWaves.length} ウェーブを適用して再生しました`, 'ok');
+            setStatus(els.jsonStatus, `✓ ${currentWaves.length} 件のタイムライン項目を適用して再生しました`, 'ok');
             return true;
         } catch (err) {
             setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
@@ -298,11 +315,35 @@
             typeof value.wave === 'object';
     }
 
+    function isEventEntry(value) {
+        return value &&
+            typeof value === 'object' &&
+            ((value.event && typeof value.event === 'object') || value.type === 'wait');
+    }
+
     function unwrapWaveEntry(item) {
         if (!isWaveEntry(item)) return item;
         return Object.assign({}, item.wave, {
             comment: item.comment !== undefined ? item.comment : item.wave.comment
         });
+    }
+
+    function normalizeTimelineEntry(item) {
+        if (!isEventEntry(item)) {
+            return DanmakuEngine.normalizeWave(unwrapWaveEntry(item));
+        }
+
+        const event = item.event || item;
+        if (event.type !== 'wait') {
+            throw new Error(`未対応のイベントタイプ: ${event.type}`);
+        }
+        return {
+            timelineType: 'event',
+            type: 'wait',
+            time: Number(event.time) || 0,
+            duration: Math.max(0, Number(event.duration) || 0),
+            comment: item.comment !== undefined ? item.comment : event.comment
+        };
     }
 
     function normalizeWaveList(input) {
@@ -320,9 +361,9 @@
         append(input);
 
         return {
-            waves: items.map((item) => DanmakuEngine.normalizeWave(unwrapWaveEntry(item))),
+            waves: items.map(normalizeTimelineEntry),
             enemyOverrides: items.map((item) => (
-                isWaveEntry(item) ? item.enemyOverride || null : null
+                isWaveEntry(item) && !isEventEntry(item) ? item.enemyOverride || null : null
             ))
         };
     }
@@ -331,6 +372,17 @@
         if (!gameScene) return;
         els.chkSandbox.checked = false;
         const wavesWithOverrides = currentWaves.map((wave, index) => {
+            if (wave.timelineType === 'event') {
+                const entry = {
+                    event: {
+                        type: wave.type,
+                        time: wave.time,
+                        duration: wave.duration
+                    }
+                };
+                if (wave.comment !== undefined) entry.comment = wave.comment;
+                return entry;
+            }
             if (!currentEnemyOverrides[index] && wave.comment === undefined) return wave;
             const entry = { wave: wave };
             if (wave.comment !== undefined) entry.comment = wave.comment;
@@ -369,6 +421,37 @@
         currentWaves.forEach((wave, index) => {
             const card = document.createElement('div');
             card.className = 'wave-row';
+
+            if (wave.timelineType === 'event') {
+                const eventTag = document.createElement('div');
+                eventTag.className = 'wave-group-tag';
+                eventTag.textContent = `イベント (${wave.type})`;
+                const eventRow = document.createElement('div');
+                eventRow.className = 'wave-subrow header-row';
+                eventRow.appendChild(createNumberField('時間(秒)', wave.time, { min: 0, step: 0.5 }, (v) => {
+                    wave.time = v;
+                    syncJsonFromWaves();
+                }));
+                eventRow.appendChild(createNumberField('待機時間ms (duration)', wave.duration, { min: 0, step: 100 }, (v) => {
+                    wave.duration = Math.max(0, v);
+                    syncJsonFromWaves();
+                }));
+                const delEventBtn = document.createElement('button');
+                delEventBtn.className = 'btn-remove-wave';
+                delEventBtn.textContent = '×';
+                delEventBtn.title = 'このイベントを削除';
+                delEventBtn.addEventListener('click', () => {
+                    currentWaves.splice(index, 1);
+                    currentEnemyOverrides.splice(index, 1);
+                    renderWaveList();
+                    syncJsonFromWaves();
+                });
+                eventRow.appendChild(delEventBtn);
+                card.appendChild(eventTag);
+                card.appendChild(eventRow);
+                els.waveList.appendChild(card);
+                return;
+            }
 
             // 1行目：基本（時間・敵タイプ・削除）
             const headerRow = document.createElement('div');
@@ -493,6 +576,18 @@
 
     function syncJsonFromWaves() {
         const cleanWaves = currentWaves.map((w, index) => {
+            if (w.timelineType === 'event') {
+                const entry = {
+                    event: {
+                        type: w.type,
+                        time: w.time,
+                        duration: w.duration
+                    }
+                };
+                if (w.comment !== undefined) entry.comment = w.comment;
+                return entry;
+            }
+
             const out = {
                 time: w.time,
                 enemyType: w.enemyType,
@@ -572,6 +667,22 @@
             renderTimeline();
             setStatus(els.timelineStatus, '✓ ウェーブを追加しました', 'ok');
         });
+
+        els.btnTlAddWait.addEventListener('click', () => {
+            const lastTime = currentWaves.length > 0
+                ? Number(currentWaves[currentWaves.length - 1].time) || 0
+                : -7;
+            currentWaves.push({
+                timelineType: 'event',
+                type: 'wait',
+                time: lastTime + 7,
+                duration: 10000
+            });
+            currentEnemyOverrides.push(null);
+            sortAndSyncAll();
+            renderTimeline();
+            setStatus(els.timelineStatus, '✓ waitイベントを追加しました', 'ok');
+        });
     }
 
     function sortAndSyncAll() {
@@ -593,15 +704,11 @@
                 throw new Error('ルート要素は配列 [...] である必要があります');
             }
             const paired = parsed.map((item) => {
-                if (isWaveEntry(item)) {
-                    return {
-                        wave: DanmakuEngine.normalizeWave(unwrapWaveEntry(item)),
-                        override: item.enemyOverride || null
-                    };
-                }
                 return {
-                    wave: DanmakuEngine.normalizeWave(item),
-                    override: null
+                    wave: normalizeTimelineEntry(item),
+                    override: isWaveEntry(item) && !isEventEntry(item)
+                        ? item.enemyOverride || null
+                        : null
                 };
             });
             paired.sort((a, b) => (Number(a.wave.time) || 0) - (Number(b.wave.time) || 0));
@@ -610,7 +717,7 @@
             renderWaveList();
             syncJsonFromWaves();
             renderTimeline();
-            setStatus(els.timelineStatus, `✓ JSONから ${currentWaves.length} 件のウェーブをtime順に読み込みました`, 'ok');
+            setStatus(els.timelineStatus, `✓ JSONから ${currentWaves.length} 件の項目をtime順に読み込みました`, 'ok');
         } catch (err) {
             els.timelineList.innerHTML = '';
             setStatus(els.timelineStatus, `✕ JSONエラー: ${err.message}`, 'err');
@@ -620,7 +727,7 @@
     function renderTimeline() {
         els.timelineList.innerHTML = '';
         if (currentWaves.length === 0) {
-            els.timelineList.innerHTML = '<div class="timeline-hint">ウェーブがありません。「+ 追加」またはJSONから追加してください。</div>';
+            els.timelineList.innerHTML = '<div class="timeline-hint">項目がありません。「+ 追加」またはJSONから追加してください。</div>';
             return;
         }
 
@@ -719,16 +826,21 @@
             const info = document.createElement('div');
             info.className = 'tl-info';
 
+            const isWaitEvent = wave.timelineType === 'event';
             const preset = presets[wave.enemyType] || {};
             const bossPreset = wave.enemyType === 'boss'
                 ? DanmakuEngine.BOSS_PRESETS[wave.bossId]
                 : null;
             const override = currentEnemyOverrides[index];
-            const dotColor = (override && override.color) ||
-                preset.color ||
-                (bossPreset && bossPreset.color) ||
-                '#66bb6a';
-            const enemyLabel = preset.label || (bossPreset && bossPreset.name) || wave.enemyType;
+            const dotColor = isWaitEvent
+                ? '#ffb300'
+                : (override && override.color) ||
+                    preset.color ||
+                    (bossPreset && bossPreset.color) ||
+                    '#66bb6a';
+            const enemyLabel = isWaitEvent
+                ? '待機イベント (wait)'
+                : preset.label || (bossPreset && bossPreset.name) || wave.enemyType;
 
             const titleRow = document.createElement('div');
             titleRow.className = 'tl-title-row';
@@ -742,14 +854,21 @@
 
             const badges = document.createElement('div');
             badges.className = 'tl-badges';
-            const bFormation = document.createElement('span');
-            bFormation.className = 'tl-badge';
-            bFormation.textContent = `隊列: ${wave.formation.type} ×${wave.formation.count}`;
-            const bMovement = document.createElement('span');
-            bMovement.className = 'tl-badge';
-            bMovement.textContent = `動き: ${wave.movement.type}`;
-            badges.appendChild(bFormation);
-            badges.appendChild(bMovement);
+            if (isWaitEvent) {
+                const waitBadge = document.createElement('span');
+                waitBadge.className = 'tl-badge';
+                waitBadge.textContent = `待機: ${wave.duration}ms`;
+                badges.appendChild(waitBadge);
+            } else {
+                const bFormation = document.createElement('span');
+                bFormation.className = 'tl-badge';
+                bFormation.textContent = `隊列: ${wave.formation.type} ×${wave.formation.count}`;
+                const bMovement = document.createElement('span');
+                bMovement.className = 'tl-badge';
+                bMovement.textContent = `動き: ${wave.movement.type}`;
+                badges.appendChild(bFormation);
+                badges.appendChild(bMovement);
+            }
 
             info.appendChild(titleRow);
             info.appendChild(badges);
@@ -758,7 +877,7 @@
             const delBtn = document.createElement('button');
             delBtn.className = 'btn-remove-wave';
             delBtn.textContent = '×';
-            delBtn.title = 'このウェーブを削除';
+            delBtn.title = isWaitEvent ? 'このイベントを削除' : 'このウェーブを削除';
             delBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 currentWaves.splice(index, 1);

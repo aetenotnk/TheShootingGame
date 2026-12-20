@@ -61,7 +61,10 @@
                 <div class="panel-section">
                     <div class="section-header">
                         <h3>ウェーブ一覧ビルダー</h3>
-                        <button id="btn-add-wave" class="btn btn-sm btn-primary">+ ウェーブ追加</button>
+                        <div class="btn-group">
+                            <button id="btn-add-wave" class="btn btn-sm btn-primary">+ ウェーブ追加</button>
+                            <button id="btn-add-wait" class="btn btn-sm btn-secondary">+ wait</button>
+                        </div>
                     </div>
                     <div id="wave-list" class="wave-list"></div>
                 </div>
@@ -97,11 +100,12 @@
                             </label>
                             <button id="btn-tl-play" class="btn btn-sm btn-success">▶ タイムラインで再生</button>
                             <button id="btn-tl-add" class="btn btn-sm btn-primary">+ 追加</button>
+                            <button id="btn-tl-add-wait" class="btn btn-sm btn-secondary">+ wait</button>
                             <button id="btn-tl-reload" class="btn btn-sm btn-secondary">↻ JSONから再読込</button>
                         </div>
                     </div>
                     <div class="timeline-hint">
-                        タイムライン上の任意の位置へドロップできます。同じ時刻の行内は横並び（最大5件）、行と行の間ではドロップ位置に応じて時刻を補間します。開始時間より前のウェーブをスキップし、同時刻のウェーブから再生します。
+                        タイムライン上の任意の位置へドロップできます。同じ時刻の行内は横並び（最大5件）、行と行の間ではドロップ位置に応じて時刻を補間します。開始時間より前の項目はスキップされます。waitイベント中は指定時間だけウェーブ時計が止まります。
                     </div>
                     <div id="timeline-list" class="timeline-list"></div>
                     <div id="timeline-status" class="status-msg"></div>
