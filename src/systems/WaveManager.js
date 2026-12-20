@@ -154,6 +154,8 @@
         return {
             time: Number(w.time) || 0,
             enemyType: w.enemyType || 'scout',
+            bossId: w.bossId,
+            comment: w.comment,
             formation: formation,
             movement: movement,
             bulletPattern: w.bulletPattern,
@@ -170,49 +172,144 @@
             this.scene = scene;
             this.waves = [];
             this.enemyOverrides = [];
+            this.timelineEntries = [];
             this.elapsedSec = 0;
             this.nextWaveIndex = 0;
+            this.nextEntryIndex = 0;
             this.pendingSpawns = [];
+            this.waitRemainingMs = 0;
             this.allWavesTriggered = false;
             this.sandboxMode = false;
+            this.hasTriggeredWave = false;
         }
 
         loadWaves(wavesJson) {
             const list = Array.isArray(wavesJson) ? wavesJson : [];
-            const entries = list.map((item) => {
-                const hasOverride = item && item.wave && item.enemyOverride;
+            this.timelineEntries = list.map((item) => {
+                const event = item && item.event && typeof item.event === 'object'
+                    ? item.event
+                    : (item && item.type === 'wait' ? item : null);
+                if (event) {
+                    if (event.type !== 'wait') {
+                        throw new Error(`Unknown wave event type "${event.type}".`);
+                    }
+                    return {
+                        type: 'wait',
+                        time: Number(event.time) || 0,
+                        durationMs: Math.max(0, Number(event.duration) || 0),
+                        comment: item.comment !== undefined ? item.comment : event.comment
+                    };
+                }
+
+                const hasWave = item && item.wave && typeof item.wave === 'object';
+                const rawWave = hasWave
+                    ? Object.assign({}, item.wave, {
+                        comment: item.comment !== undefined ? item.comment : item.wave.comment
+                    })
+                    : item;
+                const wave = DanmakuEngine.normalizeWave(rawWave);
                 return {
-                    wave: DanmakuEngine.normalizeWave(hasOverride ? item.wave : item),
-                    enemyOverride: hasOverride ? item.enemyOverride : null
+                    type: 'wave',
+                    time: wave.time,
+                    wave: wave,
+                    enemyOverride: hasWave ? item.enemyOverride || null : null
                 };
-            }).sort((a, b) => a.wave.time - b.wave.time);
-            this.waves = entries.map((entry) => entry.wave);
-            this.enemyOverrides = entries.map((entry) => entry.enemyOverride);
+            });
+            this.waves = this.timelineEntries
+                .filter((entry) => entry.type === 'wave')
+                .map((entry) => entry.wave);
+            this.enemyOverrides = this.timelineEntries
+                .filter((entry) => entry.type === 'wave')
+                .map((entry) => entry.enemyOverride);
             this.reset();
         }
 
         reset() {
             this.elapsedSec = 0;
             this.nextWaveIndex = 0;
+            this.nextEntryIndex = 0;
             this.pendingSpawns = [];
-            this.allWavesTriggered = this.waves.length === 0;
+            this.waitRemainingMs = 0;
+            this.allWavesTriggered = this.timelineEntries.length === 0;
+            this.hasTriggeredWave = false;
+        }
+
+        seekTo(timeSec) {
+            this.elapsedSec = Math.max(0, Number(timeSec) || 0);
+            this.nextEntryIndex = 0;
+            this.nextWaveIndex = 0;
+            while (
+                this.nextEntryIndex < this.timelineEntries.length &&
+                this.timelineEntries[this.nextEntryIndex].time < this.elapsedSec
+            ) {
+                if (this.timelineEntries[this.nextEntryIndex].type === 'wave') {
+                    this.nextWaveIndex++;
+                }
+                this.nextEntryIndex++;
+            }
+            this.pendingSpawns = [];
+            this.waitRemainingMs = 0;
+            this.allWavesTriggered = this.nextEntryIndex >= this.timelineEntries.length;
+            this.hasTriggeredWave = false;
         }
 
         update(dtMs) {
-            if (!this.sandboxMode) {
-                this.elapsedSec += dtMs / 1000;
+            const waitElapsedMs = this.sandboxMode ? 0 : Math.min(dtMs, this.waitRemainingMs);
+            this.waitRemainingMs -= waitElapsedMs;
+            const activeDeltaMs = dtMs - waitElapsedMs;
+            if (!this.sandboxMode) this.elapsedSec += activeDeltaMs / 1000;
 
-                while (
-                    this.nextWaveIndex < this.waves.length &&
-                    this.elapsedSec >= this.waves[this.nextWaveIndex].time
-                ) {
-                    const waveIndex = this.nextWaveIndex;
-                    this.queueWave(this.waves[waveIndex], this.enemyOverrides[waveIndex]);
-                    this.nextWaveIndex++;
+            if (
+                !this.sandboxMode &&
+                this.waitRemainingMs === 0 &&
+                this.hasTriggeredWave &&
+                this.nextEntryIndex < this.timelineEntries.length &&
+                this.scene.enemies.length === 0 &&
+                this.scene.waveBosses.length === 0 &&
+                this.pendingSpawns.length === 0
+            ) {
+                const nextEntry = this.timelineEntries[this.nextEntryIndex];
+                const delaySec = Math.max(
+                    0,
+                    Number(DanmakuEngine.CONFIG.STAGE.WAVE_CLEAR_DELAY_MS) || 0
+                ) / 1000;
+                const advanceTo = nextEntry.time - delaySec;
+                if (this.elapsedSec < advanceTo) {
+                    this.elapsedSec = advanceTo;
                 }
+            }
 
-                if (this.nextWaveIndex >= this.waves.length && this.pendingSpawns.length === 0) {
-                    this.allWavesTriggered = true;
+            if (!this.sandboxMode && this.waitRemainingMs === 0) {
+                while (
+                    this.nextEntryIndex < this.timelineEntries.length &&
+                    this.elapsedSec >= this.timelineEntries[this.nextEntryIndex].time
+                ) {
+                    const entry = this.timelineEntries[this.nextEntryIndex];
+                    if (entry.type === 'wait') {
+                        const overrunMs = Math.max(0, (this.elapsedSec - entry.time) * 1000);
+                        this.elapsedSec = entry.time;
+                        this.nextEntryIndex++;
+                        this.waitRemainingMs = Math.max(0, entry.durationMs - overrunMs);
+                        if (this.waitRemainingMs > 0) break;
+                        this.elapsedSec += Math.max(0, overrunMs - entry.durationMs) / 1000;
+                        continue;
+                    }
+
+                    const batchTime = entry.wave.time;
+                    this.queueWave(entry.wave, entry.enemyOverride);
+                    this.nextWaveIndex++;
+                    this.nextEntryIndex++;
+                    this.hasTriggeredWave = true;
+                    while (
+                        this.nextEntryIndex < this.timelineEntries.length &&
+                        this.timelineEntries[this.nextEntryIndex].type === 'wave' &&
+                        this.timelineEntries[this.nextEntryIndex].wave.time === batchTime
+                    ) {
+                        const nextEntry = this.timelineEntries[this.nextEntryIndex];
+                        this.queueWave(nextEntry.wave, nextEntry.enemyOverride);
+                        this.nextWaveIndex++;
+                        this.nextEntryIndex++;
+                    }
                 }
             }
 
@@ -224,6 +321,15 @@
                     this.pendingSpawns.splice(i, 1);
                 }
             }
+
+            if (
+                !this.sandboxMode &&
+                this.nextEntryIndex >= this.timelineEntries.length &&
+                this.waitRemainingMs === 0 &&
+                this.pendingSpawns.length === 0
+            ) {
+                this.allWavesTriggered = true;
+            }
         }
 
         /**
@@ -231,6 +337,14 @@
          */
         queueWave(rawWave, customEnemyOverride) {
             const wave = DanmakuEngine.normalizeWave(rawWave);
+            if (wave.enemyType === 'boss') {
+                if (!wave.bossId) {
+                    throw new Error('Boss wave must define bossId.');
+                }
+                this.scene.spawnBossFromWave(wave.bossId);
+                return;
+            }
+
             const positions = DanmakuEngine.FormationCalculator.computePositions(wave.formation);
 
             const basePreset = DanmakuEngine.ENEMY_PRESETS[wave.enemyType] || DanmakuEngine.ENEMY_PRESETS.scout;
@@ -256,6 +370,8 @@
                     y: wave.movement.from.y,
                     targetX: target.x,
                     targetY: target.y,
+                    orbitCenterX: wave.formation.center.x,
+                    orbitCenterY: wave.formation.center.y,
                     movement: Object.assign({}, wave.movement),
                     phaseOffset: i * 0.65
                 });

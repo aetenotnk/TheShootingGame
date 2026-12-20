@@ -31,6 +31,7 @@
 
         els.waveList = document.getElementById('wave-list');
         els.btnAddWave = document.getElementById('btn-add-wave');
+        els.btnAddWait = document.getElementById('btn-add-wait');
         els.jsonEditor = document.getElementById('json-editor');
         els.btnApplyJson = document.getElementById('btn-apply-json');
         els.btnCopyJson = document.getElementById('btn-copy-json');
@@ -82,8 +83,10 @@
         // タイムライン
         els.timelineList = document.getElementById('timeline-list');
         els.timelineStatus = document.getElementById('timeline-status');
+        els.timelineStartTime = document.getElementById('tl-start-time');
         els.btnTlPlay = document.getElementById('btn-tl-play');
         els.btnTlAdd = document.getElementById('btn-tl-add');
+        els.btnTlAddWait = document.getElementById('btn-tl-add-wait');
         els.btnTlReload = document.getElementById('btn-tl-reload');
     }
 
@@ -191,7 +194,7 @@
     // ====== タブ1：ウェーブビルダー & JSON ======
 
     function initWaveEditor() {
-        currentWaves = currentWaves.map((w) => DanmakuEngine.normalizeWave(w));
+        currentWaves = currentWaves.map(normalizeTimelineEntry);
         currentEnemyOverrides = currentWaves.map(() => null);
         renderWaveList();
         syncJsonFromWaves();
@@ -221,28 +224,22 @@
             syncJsonFromWaves();
         });
 
-        els.btnApplyJson.addEventListener('click', () => {
-            try {
-                const parsed = JSON.parse(els.jsonEditor.value);
-                if (Array.isArray(parsed)) {
-                    const imported = normalizeWaveList(parsed);
-                    currentWaves = imported.waves;
-                    currentEnemyOverrides = imported.enemyOverrides;
-                } else if (isEnemyTestConfig(parsed)) {
-                    currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
-                    currentEnemyOverrides = [parsed.enemyOverride];
-                } else {
-                    throw new Error('ルート要素はウェーブ配列 [...] または敵テスト設定 { wave, enemyOverride } である必要があります');
-                }
-                renderWaveList();
-                syncJsonFromWaves();
-                if (gameScene) playCurrentConfig();
-                const message = `✓ ${currentWaves.length} ウェーブを適用して再生しました`;
-                setStatus(els.jsonStatus, message, 'ok');
-            } catch (err) {
-                setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
-            }
+        els.btnAddWait.addEventListener('click', () => {
+            const lastTime = currentWaves.length > 0
+                ? Number(currentWaves[currentWaves.length - 1].time) || 0
+                : -7;
+            currentWaves.push({
+                timelineType: 'event',
+                type: 'wait',
+                time: lastTime + 7,
+                duration: 10000
+            });
+            currentEnemyOverrides.push(null);
+            renderWaveList();
+            syncJsonFromWaves();
         });
+
+        els.btnApplyJson.addEventListener('click', () => applyJsonConfiguration());
 
         els.btnCopyJson.addEventListener('click', () => {
             navigator.clipboard.writeText(els.jsonEditor.value).then(() => {
@@ -278,7 +275,7 @@
         });
 
         els.btnResetJson.addEventListener('click', () => {
-            currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map((w) => DanmakuEngine.normalizeWave(w));
+            currentWaves = DanmakuEngine.DEFAULT_STAGE_WAVES.map(normalizeTimelineEntry);
             currentEnemyOverrides = currentWaves.map(() => null);
             renderWaveList();
             syncJsonFromWaves();
@@ -287,13 +284,66 @@
         });
     }
 
-    function isEnemyTestConfig(value) {
+    function applyJsonConfiguration(startTime) {
+        try {
+            const parsed = JSON.parse(els.jsonEditor.value);
+            if (Array.isArray(parsed)) {
+                const imported = normalizeWaveList(parsed);
+                currentWaves = imported.waves;
+                currentEnemyOverrides = imported.enemyOverrides;
+            } else if (isWaveEntry(parsed) || isEventEntry(parsed)) {
+                currentWaves = [normalizeTimelineEntry(parsed)];
+                currentEnemyOverrides = [isWaveEntry(parsed) ? parsed.enemyOverride || null : null];
+            } else {
+                throw new Error('ルート要素はウェーブ配列 [...]、ウェーブ設定 { wave, enemyOverride? }、またはイベント { event } である必要があります');
+            }
+            renderWaveList();
+            syncJsonFromWaves();
+            if (gameScene) playCurrentConfig(startTime);
+            setStatus(els.jsonStatus, `✓ ${currentWaves.length} 件のタイムライン項目を適用して再生しました`, 'ok');
+            return true;
+        } catch (err) {
+            setStatus(els.jsonStatus, `✕ JSONエラー: ${err.message}`, 'err');
+            return false;
+        }
+    }
+
+    function isWaveEntry(value) {
         return value &&
             typeof value === 'object' &&
             value.wave &&
-            typeof value.wave === 'object' &&
-            value.enemyOverride &&
-            typeof value.enemyOverride === 'object';
+            typeof value.wave === 'object';
+    }
+
+    function isEventEntry(value) {
+        return value &&
+            typeof value === 'object' &&
+            ((value.event && typeof value.event === 'object') || value.type === 'wait');
+    }
+
+    function unwrapWaveEntry(item) {
+        if (!isWaveEntry(item)) return item;
+        return Object.assign({}, item.wave, {
+            comment: item.comment !== undefined ? item.comment : item.wave.comment
+        });
+    }
+
+    function normalizeTimelineEntry(item) {
+        if (!isEventEntry(item)) {
+            return DanmakuEngine.normalizeWave(unwrapWaveEntry(item));
+        }
+
+        const event = item.event || item;
+        if (event.type !== 'wait') {
+            throw new Error(`未対応のイベントタイプ: ${event.type}`);
+        }
+        return {
+            timelineType: 'event',
+            type: 'wait',
+            time: Number(event.time) || 0,
+            duration: Math.max(0, Number(event.duration) || 0),
+            comment: item.comment !== undefined ? item.comment : event.comment
+        };
     }
 
     function normalizeWaveList(input) {
@@ -311,24 +361,37 @@
         append(input);
 
         return {
-            waves: items.map((item) => DanmakuEngine.normalizeWave(
-                isEnemyTestConfig(item) ? item.wave : item
-            )),
+            waves: items.map(normalizeTimelineEntry),
             enemyOverrides: items.map((item) => (
-                isEnemyTestConfig(item) ? item.enemyOverride : null
+                isWaveEntry(item) && !isEventEntry(item) ? item.enemyOverride || null : null
             ))
         };
     }
 
-    function playCurrentConfig() {
+    function playCurrentConfig(startTime) {
         if (!gameScene) return;
         els.chkSandbox.checked = false;
-        const wavesWithOverrides = currentWaves.map((wave, index) => (
-            currentEnemyOverrides[index]
-                ? { wave: wave, enemyOverride: currentEnemyOverrides[index] }
-                : wave
-        ));
-        gameScene.loadStageWaves(wavesWithOverrides, true);
+        const wavesWithOverrides = currentWaves.map((wave, index) => {
+            if (wave.timelineType === 'event') {
+                const entry = {
+                    event: {
+                        type: wave.type,
+                        time: wave.time,
+                        duration: wave.duration
+                    }
+                };
+                if (wave.comment !== undefined) entry.comment = wave.comment;
+                return entry;
+            }
+            if (!currentEnemyOverrides[index] && wave.comment === undefined) return wave;
+            const entry = { wave: wave };
+            if (wave.comment !== undefined) entry.comment = wave.comment;
+            if (currentEnemyOverrides[index]) {
+                entry.enemyOverride = currentEnemyOverrides[index];
+            }
+            return entry;
+        });
+        gameScene.loadStageWaves(wavesWithOverrides, true, startTime);
     }
 
     function renderWaveList() {
@@ -338,6 +401,14 @@
             value: k,
             label: DanmakuEngine.ENEMY_PRESETS[k].label
         }));
+        enemyOptions.push({ value: 'boss', label: 'ボス' });
+        const bossOptions = Object.keys(DanmakuEngine.BOSS_PRESETS).map((id) => ({
+            value: id,
+            label: DanmakuEngine.BOSS_PRESETS[id].name
+        }));
+        const defaultBossId = DanmakuEngine.BOSS_PRESETS.stage1_mini_boss
+            ? 'stage1_mini_boss'
+            : bossOptions[0].value;
         const formationOptions = DanmakuEngine.FORMATION_TYPES.map((f) => ({
             value: f.key,
             label: f.label
@@ -351,6 +422,37 @@
             const card = document.createElement('div');
             card.className = 'wave-row';
 
+            if (wave.timelineType === 'event') {
+                const eventTag = document.createElement('div');
+                eventTag.className = 'wave-group-tag';
+                eventTag.textContent = `イベント (${wave.type})`;
+                const eventRow = document.createElement('div');
+                eventRow.className = 'wave-subrow header-row';
+                eventRow.appendChild(createNumberField('時間(秒)', wave.time, { min: 0, step: 0.5 }, (v) => {
+                    wave.time = v;
+                    syncJsonFromWaves();
+                }));
+                eventRow.appendChild(createNumberField('待機時間ms (duration)', wave.duration, { min: 0, step: 100 }, (v) => {
+                    wave.duration = Math.max(0, v);
+                    syncJsonFromWaves();
+                }));
+                const delEventBtn = document.createElement('button');
+                delEventBtn.className = 'btn-remove-wave';
+                delEventBtn.textContent = '×';
+                delEventBtn.title = 'このイベントを削除';
+                delEventBtn.addEventListener('click', () => {
+                    currentWaves.splice(index, 1);
+                    currentEnemyOverrides.splice(index, 1);
+                    renderWaveList();
+                    syncJsonFromWaves();
+                });
+                eventRow.appendChild(delEventBtn);
+                card.appendChild(eventTag);
+                card.appendChild(eventRow);
+                els.waveList.appendChild(card);
+                return;
+            }
+
             // 1行目：基本（時間・敵タイプ・削除）
             const headerRow = document.createElement('div');
             headerRow.className = 'wave-subrow header-row';
@@ -362,8 +464,19 @@
 
             headerRow.appendChild(createSelectField('敵タイプ (enemyType)', enemyOptions, wave.enemyType, (v) => {
                 wave.enemyType = v;
+                if (v === 'boss' && !wave.bossId) {
+                    wave.bossId = defaultBossId;
+                }
+                renderWaveList();
                 syncJsonFromWaves();
             }));
+            if (wave.enemyType === 'boss') {
+                wave.bossId = wave.bossId || defaultBossId;
+                headerRow.appendChild(createSelectField('ボスID (bossId)', bossOptions, wave.bossId, (v) => {
+                    wave.bossId = v;
+                    syncJsonFromWaves();
+                }));
+            }
 
             const delBtn = document.createElement('button');
             delBtn.className = 'btn-remove-wave';
@@ -441,7 +554,7 @@
                     syncJsonFromWaves();
                 }
             ));
-            mRow.appendChild(createNumberField('X速度 px/s', wave.movement.moveSpeedX || 0, { min: -500, max: 500 }, (v) => {
+            mRow.appendChild(createNumberField('X速度 px/s・角速度 deg/s', wave.movement.moveSpeedX || 0, { min: -500, max: 500 }, (v) => {
                 wave.movement.moveSpeedX = v;
                 syncJsonFromWaves();
             }));
@@ -451,28 +564,49 @@
             }));
 
             card.appendChild(headerRow);
-            card.appendChild(fTag);
-            card.appendChild(fRow);
-            card.appendChild(mTag);
-            card.appendChild(mRow);
+            if (wave.enemyType !== 'boss') {
+                card.appendChild(fTag);
+                card.appendChild(fRow);
+                card.appendChild(mTag);
+                card.appendChild(mRow);
+            }
             els.waveList.appendChild(card);
         });
     }
 
     function syncJsonFromWaves() {
         const cleanWaves = currentWaves.map((w, index) => {
+            if (w.timelineType === 'event') {
+                const entry = {
+                    event: {
+                        type: w.type,
+                        time: w.time,
+                        duration: w.duration
+                    }
+                };
+                if (w.comment !== undefined) entry.comment = w.comment;
+                return entry;
+            }
+
             const out = {
                 time: w.time,
                 enemyType: w.enemyType,
                 formation: w.formation,
                 movement: w.movement
             };
+            if (w.enemyType === 'boss' && w.bossId) out.bossId = w.bossId;
             if (w.bulletPattern) out.bulletPattern = w.bulletPattern;
             if (w.hp !== undefined) out.hp = w.hp;
             if (w.speed !== undefined) out.speed = w.speed;
-            return currentEnemyOverrides[index]
-                ? { wave: out, enemyOverride: currentEnemyOverrides[index] }
-                : out;
+            if (currentEnemyOverrides[index] || w.comment !== undefined) {
+                const entry = { wave: out };
+                if (w.comment !== undefined) entry.comment = w.comment;
+                if (currentEnemyOverrides[index]) {
+                    entry.enemyOverride = currentEnemyOverrides[index];
+                }
+                return entry;
+            }
+            return out;
         });
         els.jsonEditor.value = JSON.stringify(cleanWaves, null, 2);
     }
@@ -482,9 +616,36 @@
     let dragSrcIndex = null;
 
     function initTimelineEditor() {
+        els.timelineList.addEventListener('dragover', (e) => {
+            if (dragSrcIndex === null) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            clearDragOverClasses();
+            const target = getTimelineDropTarget(e.clientX, e.clientY);
+            if (target.card) {
+                target.card.classList.add(`drag-over-${target.side}`);
+            } else {
+                els.timelineList.classList.add('drag-over-end');
+            }
+        });
+
+        els.timelineList.addEventListener('drop', (e) => {
+            if (dragSrcIndex === null) return;
+            e.preventDefault();
+            const target = getTimelineDropTarget(e.clientX, e.clientY);
+            clearDragOverClasses();
+            if (moveWaveToTimelinePosition(target.index, target.preserveTime, e.clientY)) {
+                setStatus(els.timelineStatus, '✓ ドロップ位置に合わせて順序と時間を調整しました', 'ok');
+            }
+        });
+
         els.btnTlPlay.addEventListener('click', () => {
-            els.btnApplyJson.click();
-            setStatus(els.timelineStatus, `✓ ${currentWaves.length} ウェーブで再生を開始しました`, 'ok');
+            const startTime = Math.max(0, Number(els.timelineStartTime.value) || 0);
+            if (applyJsonConfiguration(startTime)) {
+                setStatus(els.timelineStatus, `✓ ${startTime}秒からタイムラインを再生します`, 'ok');
+            } else {
+                setStatus(els.timelineStatus, '✕ JSONを適用できませんでした', 'err');
+            }
         });
 
         els.btnTlReload.addEventListener('click', () => {
@@ -505,6 +666,22 @@
             sortAndSyncAll();
             renderTimeline();
             setStatus(els.timelineStatus, '✓ ウェーブを追加しました', 'ok');
+        });
+
+        els.btnTlAddWait.addEventListener('click', () => {
+            const lastTime = currentWaves.length > 0
+                ? Number(currentWaves[currentWaves.length - 1].time) || 0
+                : -7;
+            currentWaves.push({
+                timelineType: 'event',
+                type: 'wait',
+                time: lastTime + 7,
+                duration: 10000
+            });
+            currentEnemyOverrides.push(null);
+            sortAndSyncAll();
+            renderTimeline();
+            setStatus(els.timelineStatus, '✓ waitイベントを追加しました', 'ok');
         });
     }
 
@@ -527,15 +704,11 @@
                 throw new Error('ルート要素は配列 [...] である必要があります');
             }
             const paired = parsed.map((item) => {
-                if (item && item.wave) {
-                    return {
-                        wave: DanmakuEngine.normalizeWave(item.wave),
-                        override: item.enemyOverride || null
-                    };
-                }
                 return {
-                    wave: DanmakuEngine.normalizeWave(item),
-                    override: null
+                    wave: normalizeTimelineEntry(item),
+                    override: isWaveEntry(item) && !isEventEntry(item)
+                        ? item.enemyOverride || null
+                        : null
                 };
             });
             paired.sort((a, b) => (Number(a.wave.time) || 0) - (Number(b.wave.time) || 0));
@@ -544,7 +717,7 @@
             renderWaveList();
             syncJsonFromWaves();
             renderTimeline();
-            setStatus(els.timelineStatus, `✓ JSONから ${currentWaves.length} 件のウェーブをtime順に読み込みました`, 'ok');
+            setStatus(els.timelineStatus, `✓ JSONから ${currentWaves.length} 件の項目をtime順に読み込みました`, 'ok');
         } catch (err) {
             els.timelineList.innerHTML = '';
             setStatus(els.timelineStatus, `✕ JSONエラー: ${err.message}`, 'err');
@@ -554,19 +727,60 @@
     function renderTimeline() {
         els.timelineList.innerHTML = '';
         if (currentWaves.length === 0) {
-            els.timelineList.innerHTML = '<div class="timeline-hint">ウェーブがありません。「+ 追加」またはJSONから追加してください。</div>';
+            els.timelineList.innerHTML = '<div class="timeline-hint">項目がありません。「+ 追加」またはJSONから追加してください。</div>';
             return;
         }
 
         const presets = DanmakuEngine.ENEMY_PRESETS;
+        let currentRow = null;
+        let currentRowCards = null;
+        let previousTime = null;
+        let cardsInRow = 0;
 
         currentWaves.forEach((wave, index) => {
+            const waveTime = Number(wave.time) || 0;
+            if (!currentRow || waveTime !== previousTime || cardsInRow === 5) {
+                currentRow = document.createElement('div');
+                currentRow.className = 'timeline-row';
+                els.timelineList.appendChild(currentRow);
+                const rowTimeControl = document.createElement('label');
+                rowTimeControl.className = 'tl-row-time';
+                rowTimeControl.textContent = '行時間';
+                const rowTimeInput = document.createElement('input');
+                rowTimeInput.type = 'number';
+                rowTimeInput.min = '0';
+                rowTimeInput.step = 'any';
+                rowTimeInput.value = waveTime;
+                const rowElement = currentRow;
+                rowTimeInput.addEventListener('keydown', (e) => e.stopPropagation());
+                rowTimeInput.addEventListener('mousedown', (e) => e.stopPropagation());
+                rowTimeInput.addEventListener('change', () => {
+                    const newTime = Math.max(0, Number(rowTimeInput.value) || 0);
+                    rowElement.querySelectorAll('.timeline-card').forEach((rowCard) => {
+                        const rowIndex = Number(rowCard.dataset.index);
+                        currentWaves[rowIndex].time = newTime;
+                    });
+                    sortAndSyncAll();
+                    renderTimeline();
+                });
+                const rowTimeUnit = document.createElement('span');
+                rowTimeUnit.textContent = 's';
+                rowTimeControl.appendChild(rowTimeInput);
+                rowTimeControl.appendChild(rowTimeUnit);
+                currentRow.appendChild(rowTimeControl);
+
+                currentRowCards = document.createElement('div');
+                currentRowCards.className = 'timeline-row-cards';
+                currentRow.appendChild(currentRowCards);
+                previousTime = waveTime;
+                cardsInRow = 0;
+            }
+
             const card = document.createElement('div');
             card.className = 'timeline-card';
             card.draggable = true;
             card.dataset.index = String(index);
 
-            // ドラッグ＆ドロップ（入れ替え・任意位置挿入）
             card.addEventListener('dragstart', (e) => {
                 dragSrcIndex = index;
                 card.classList.add('dragging');
@@ -578,56 +792,6 @@
                 dragSrcIndex = null;
                 card.classList.remove('dragging');
                 clearDragOverClasses();
-            });
-
-            card.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                if (dragSrcIndex === null || dragSrcIndex === index) return;
-                e.dataTransfer.dropEffect = 'move';
-                const rect = card.getBoundingClientRect();
-                const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
-                clearDragOverClasses();
-                card.classList.add(isTopHalf ? 'drag-over-top' : 'drag-over-bottom');
-            });
-
-            card.addEventListener('dragleave', () => {
-                card.classList.remove('drag-over-top', 'drag-over-bottom');
-            });
-
-            card.addEventListener('drop', (e) => {
-                e.preventDefault();
-                clearDragOverClasses();
-                if (dragSrcIndex === null || dragSrcIndex === index) return;
-
-                const rect = card.getBoundingClientRect();
-                const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
-                let targetIndex = isTopHalf ? index : index + 1;
-                if (dragSrcIndex < targetIndex) {
-                    targetIndex -= 1;
-                }
-                if (targetIndex === dragSrcIndex) return;
-
-                // 元のtimeスロットを維持しつつ配列の順番を入れ替え・挿入
-                const paired = currentWaves.map((w, i) => ({
-                    wave: w,
-                    override: currentEnemyOverrides[i] || null
-                }));
-                const timeSlots = paired.map((p) => p.wave.time);
-
-                const [moved] = paired.splice(dragSrcIndex, 1);
-                paired.splice(targetIndex, 0, moved);
-
-                for (let i = 0; i < paired.length; i++) {
-                    paired[i].wave.time = timeSlots[i];
-                }
-
-                currentWaves = paired.map((p) => p.wave);
-                currentEnemyOverrides = paired.map((p) => p.override);
-
-                renderWaveList();
-                syncJsonFromWaves();
-                renderTimeline();
-                setStatus(els.timelineStatus, `✓ 順番を入れ替えて時刻スロットを再割り当てしました`, 'ok');
             });
 
             // ハンドル
@@ -643,7 +807,7 @@
             timeInput.type = 'number';
             timeInput.className = 'tl-time-input';
             timeInput.min = '0';
-            timeInput.step = '0.5';
+            timeInput.step = 'any';
             timeInput.value = wave.time;
             timeInput.addEventListener('keydown', (e) => e.stopPropagation());
             timeInput.addEventListener('mousedown', (e) => e.stopPropagation());
@@ -662,10 +826,21 @@
             const info = document.createElement('div');
             info.className = 'tl-info';
 
+            const isWaitEvent = wave.timelineType === 'event';
             const preset = presets[wave.enemyType] || {};
+            const bossPreset = wave.enemyType === 'boss'
+                ? DanmakuEngine.BOSS_PRESETS[wave.bossId]
+                : null;
             const override = currentEnemyOverrides[index];
-            const dotColor = (override && override.color) || preset.color || '#66bb6a';
-            const enemyLabel = preset.label || wave.enemyType;
+            const dotColor = isWaitEvent
+                ? '#ffb300'
+                : (override && override.color) ||
+                    preset.color ||
+                    (bossPreset && bossPreset.color) ||
+                    '#66bb6a';
+            const enemyLabel = isWaitEvent
+                ? '待機イベント (wait)'
+                : preset.label || (bossPreset && bossPreset.name) || wave.enemyType;
 
             const titleRow = document.createElement('div');
             titleRow.className = 'tl-title-row';
@@ -679,14 +854,21 @@
 
             const badges = document.createElement('div');
             badges.className = 'tl-badges';
-            const bFormation = document.createElement('span');
-            bFormation.className = 'tl-badge';
-            bFormation.textContent = `隊列: ${wave.formation.type} ×${wave.formation.count}`;
-            const bMovement = document.createElement('span');
-            bMovement.className = 'tl-badge';
-            bMovement.textContent = `動き: ${wave.movement.type}`;
-            badges.appendChild(bFormation);
-            badges.appendChild(bMovement);
+            if (isWaitEvent) {
+                const waitBadge = document.createElement('span');
+                waitBadge.className = 'tl-badge';
+                waitBadge.textContent = `待機: ${wave.duration}ms`;
+                badges.appendChild(waitBadge);
+            } else {
+                const bFormation = document.createElement('span');
+                bFormation.className = 'tl-badge';
+                bFormation.textContent = `隊列: ${wave.formation.type} ×${wave.formation.count}`;
+                const bMovement = document.createElement('span');
+                bMovement.className = 'tl-badge';
+                bMovement.textContent = `動き: ${wave.movement.type}`;
+                badges.appendChild(bFormation);
+                badges.appendChild(bMovement);
+            }
 
             info.appendChild(titleRow);
             info.appendChild(badges);
@@ -695,7 +877,7 @@
             const delBtn = document.createElement('button');
             delBtn.className = 'btn-remove-wave';
             delBtn.textContent = '×';
-            delBtn.title = 'このウェーブを削除';
+            delBtn.title = isWaitEvent ? 'このイベントを削除' : 'このウェーブを削除';
             delBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 currentWaves.splice(index, 1);
@@ -709,14 +891,137 @@
             card.appendChild(timeBox);
             card.appendChild(info);
             card.appendChild(delBtn);
-            els.timelineList.appendChild(card);
+            currentRowCards.appendChild(card);
+            cardsInRow++;
         });
+    }
+
+    function getTimelineDropTarget(clientX, clientY) {
+        const cards = Array.from(els.timelineList.querySelectorAll('.timeline-card'))
+            .filter((card) => Number(card.dataset.index) !== dragSrcIndex);
+        if (cards.length === 0) {
+            return { index: 0, card: null, side: 'top', preserveTime: null };
+        }
+
+        const firstCard = cards[0];
+        const lastCard = cards[cards.length - 1];
+        const firstRect = firstCard.getBoundingClientRect();
+        const lastRect = lastCard.getBoundingClientRect();
+        if (clientY < firstRect.top) {
+            return getTimelineEdgeTarget(firstCard, 'top');
+        }
+        if (clientY > lastRect.bottom) {
+            return getTimelineEdgeTarget(lastCard, 'bottom');
+        }
+
+        let nearestCard = cards[0];
+        let nearestDistance = Infinity;
+        cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            const dx = (clientX - (rect.left + rect.width / 2)) / rect.width;
+            const dy = (clientY - (rect.top + rect.height / 2)) / rect.height;
+            const distance = dx * dx + dy * dy;
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestCard = card;
+            }
+        });
+
+        const targetIndex = Number(nearestCard.dataset.index);
+        const targetWave = currentWaves[targetIndex];
+        const rect = nearestCard.getBoundingClientRect();
+        const rowRect = nearestCard.parentElement.getBoundingClientRect();
+        const isWithinRow = clientY >= rowRect.top && clientY <= rowRect.bottom;
+        const isBefore = isWithinRow
+            ? clientX < rect.left + rect.width / 2
+            : clientY < rect.top + rect.height / 2;
+        return {
+            index: targetIndex + (isBefore ? 0 : 1),
+            card: nearestCard,
+            side: isWithinRow
+                ? (isBefore ? 'left' : 'right')
+                : (isBefore ? 'top' : 'bottom'),
+            preserveTime: isWithinRow ? Number(targetWave.time) : null
+        };
+    }
+
+    function getTimelineEdgeTarget(card, side) {
+        const targetIndex = Number(card.dataset.index);
+        return {
+            index: targetIndex + (side === 'bottom' ? 1 : 0),
+            card: card,
+            side: side,
+            preserveTime: null
+        };
+    }
+
+    function moveWaveToTimelinePosition(insertionIndex, preserveTime, dropY) {
+        const paired = currentWaves.map((wave, index) => ({
+            wave: wave,
+            override: currentEnemyOverrides[index] || null,
+            originalIndex: index
+        }));
+        const [moved] = paired.splice(dragSrcIndex, 1);
+        if (dragSrcIndex < insertionIndex) insertionIndex--;
+        insertionIndex = Math.max(0, Math.min(insertionIndex, paired.length));
+
+        const newTime = getTimeForTimelineInsertion(
+            paired,
+            insertionIndex,
+            moved.wave.time,
+            dropY,
+            preserveTime
+        );
+        if (insertionIndex === dragSrcIndex && newTime === moved.wave.time) return false;
+        moved.wave.time = newTime;
+        paired.splice(insertionIndex, 0, moved);
+
+        currentWaves = paired.map((item) => item.wave);
+        currentEnemyOverrides = paired.map((item) => item.override);
+        renderWaveList();
+        syncJsonFromWaves();
+        renderTimeline();
+        return true;
+    }
+
+    function getTimeForTimelineInsertion(waves, index, fallbackTime, dropY, preserveTime) {
+        const previous = index > 0 ? waves[index - 1] : null;
+        const next = index < waves.length ? waves[index] : null;
+        const previousTime = previous ? Number(previous.wave.time) : null;
+        const nextTime = next ? Number(next.wave.time) : null;
+        if (previousTime !== null && nextTime !== null) {
+            if (previousTime === nextTime) return previousTime;
+
+            const previousCard = els.timelineList.querySelector(
+                `.timeline-card[data-index="${previous.originalIndex}"]`
+            );
+            const nextCard = els.timelineList.querySelector(
+                `.timeline-card[data-index="${next.originalIndex}"]`
+            );
+            if (previousCard && nextCard) {
+                const previousRect = previousCard.getBoundingClientRect();
+                const nextRect = nextCard.getBoundingClientRect();
+                const previousY = previousRect.top + previousRect.height / 2;
+                const nextY = nextRect.top + nextRect.height / 2;
+                const ratio = Math.max(0, Math.min(1, (dropY - previousY) / (nextY - previousY)));
+                return previousTime + (nextTime - previousTime) * ratio;
+            }
+            return (previousTime + nextTime) / 2;
+        }
+        if (previousTime !== null) {
+            return preserveTime === previousTime ? previousTime : previousTime + 1;
+        }
+        if (nextTime !== null) {
+            return preserveTime === nextTime ? nextTime : Math.max(0, nextTime - 1);
+        }
+        return Number(fallbackTime) || 0;
     }
 
     function clearDragOverClasses() {
         els.timelineList.querySelectorAll('.timeline-card').forEach((c) => {
-            c.classList.remove('drag-over-top', 'drag-over-bottom');
+            c.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
         });
+        els.timelineList.classList.remove('drag-over-end');
     }
 
     // ====== タブ3：敵・弾幕サンドボックス ======

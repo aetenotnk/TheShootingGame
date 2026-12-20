@@ -27,7 +27,11 @@
             ENEMY_MAX: 1000
         },
         STAGE: {
-            BOSS_WARNING_DELAY_MS: 2000
+            BOSS_WARNING_DELAY_MS: 2000,
+            WAVE_CLEAR_DELAY_MS: 1000
+        },
+        BOSS: {
+            INVINCIBLE_MS_ON_PHASE_CHANGED: 1000
         }
     };
 })(window);

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Wave Time Merger</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* スクロールバーのスタイル */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-xl font-bold text-white flex items-center gap-2">
+          <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+          </svg>
+          JSON Wave Time Merger
+        </h1>
+        <p class="text-xs text-slate-400 mt-0.5">
+          複数JSONの <code class="text-indigo-300 font-mono-code">time</code> / <code class="text-indigo-300 font-mono-code">wave.time</code> を更新して1つの配列に結合します
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700">
+          インデント: 2スペース
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700">
+          構造維持・非破壊処理
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- 通知・エラーメッセージエリア -->
+    <div id="alertContainer" class="hidden space-y-2"></div>
+
+    <!-- 1. ファイル読み込みエリア -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+      <div
+        id="dropZone"
+        class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-8 text-center transition-colors cursor-pointer bg-slate-950/50"
+      >
+        <input id="fileInput" type="file" accept=".json,application/json" multiple class="hidden">
+        <div class="flex flex-col items-center justify-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm sm:text-base font-medium text-slate-200">
+              JSONファイルをここにドラッグ＆ドロップ
+            </p>
+            <p class="text-xs text-slate-400 mt-1">
+              またはクリックして複数ファイルを選択（追加読み込み対応）
+            </p>
+          </div>
+          <button
+            type="button"
+            id="selectFilesBtn"
+            class="mt-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors shadow"
+          >
+            ファイルを選択
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ファイル一覧とオフセット設定 -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <h2 class="text-base font-semibold text-white">読み込みファイル一覧</h2>
+          <span id="fileCountBadge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            0 件
+          </span>
+        </div>
+
+        <!-- 一括操作ツールバー -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg p-1 gap-1">
+            <label for="stepInput" class="text-xs text-slate-400 pl-2 whitespace-nowrap">連番ステップ:</label>
+            <input
+              id="stepInput"
+              type="number"
+              step="any"
+              value="60"
+              class="w-20 bg-slate-900 text-white text-xs px-2 py-1 rounded border border-slate-700 focus:outline-none focus:border-indigo-500 font-mono-code"
+            >
+            <button
+              type="button"
+              id="applyStepBtn"
+              class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded transition-colors whitespace-nowrap"
+              title="1つ目=0, 2つ目=ステップ, 3つ目=ステップ×2... のように一括設定します"
+            >
+              連番オフセット適用
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="resetOffsetsBtn"
+            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg border border-slate-700 transition-colors"
+          >
+            オフセットを0にリセット
+          </button>
+
+          <button
+            type="button"
+            id="clearAllBtn"
+            class="px-3 py-1.5 bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs font-medium rounded-lg border border-rose-800/60 transition-colors"
+          >
+            すべて削除
+          </button>
+        </div>
+      </div>
+
+      <!-- テーブル -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-xs text-slate-400 border-b border-slate-800">
+              <th class="py-2.5 px-3 font-medium w-24">順番</th>
+              <th class="py-2.5 px-3 font-medium">ファイル名</th>
+              <th class="py-2.5 px-3 font-medium text-right whitespace-nowrap">要素数</th>
+              <th class="py-2.5 px-3 font-medium whitespace-nowrap">検出 time (最小〜最大)</th>
+              <th class="py-2.5 px-3 font-medium w-44 whitespace-nowrap">time 加算オフセット</th>
+              <th class="py-2.5 px-3 font-medium whitespace-nowrap">更新後の範囲</th>
+              <th class="py-2.5 px-3 font-medium text-right w-16">削除</th>
+            </tr>
+          </thead>
+          <tbody id="fileListBody" class="divide-y divide-slate-800/70 text-sm">
+            <tr>
+              <td colspan="7" class="py-10 text-center text-slate-500 text-sm">
+                まだファイルが読み込まれていません。上のエリアから JSON ファイルを追加してください。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. 出力とプレビュー -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-base font-semibold text-white">出力・結合結果</h2>
+          <span id="totalItemsBadge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            総要素数: 0
+          </span>
+          <span id="updatedTimesBadge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            更新 time 件数: 0
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-2">
+            <label for="outputFileName" class="text-xs text-slate-400 whitespace-nowrap">出力名:</label>
+            <input
+              id="outputFileName"
+              type="text"
+              value="all.json"
+              class="w-32 bg-transparent text-white text-sm focus:outline-none font-mono-code"
+            >
+          </div>
+
+          <button
+            type="button"
+            id="copyBtn"
+            disabled
+            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-100 text-sm font-medium rounded-lg border border-slate-700 transition-colors flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            クリップボードにコピー
+          </button>
+
+          <button
+            type="button"
+            id="downloadBtn"
+            disabled
+            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors shadow flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span id="downloadBtnText">all.json をダウンロード</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- プレビュー折りたたみ -->
+      <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950">
+        <button
+          type="button"
+          id="togglePreviewBtn"
+          class="w-full px-4 py-2.5 bg-slate-800/60 hover:bg-slate-800 flex items-center justify-between text-xs font-medium text-slate-300 transition-colors"
+        >
+          <span>結合結果プレビュー（JSON）</span>
+          <span id="previewToggleIcon">▼ 表示を折りたたむ</span>
+        </button>
+        <div id="previewWrapper" class="p-4 max-h-96 overflow-auto">
+          <pre id="previewCode" class="text-xs text-slate-300 font-mono-code whitespace-pre">[]</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- トースト通知 -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-medium shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"
+  ></div>
+
+  <script>
+    /**
+     * 状態管理
+     * files: Array<{
+     *   id: string,
+     *   name: string,
+     *   data: Array<any>,       // 読み込み時の元配列（非破壊で保持）
+     *   offset: number,         // time加算オフセット
+     *   timeCount: number,      // 検出されたtimeの個数
+     *   minTime: number | null, // 元のtime最小値
+     *   maxTime: number | null  // 元のtime最大値
+     * }>
+     */
+    const state = {
+      files: [],
+      mergedJsonString: '[]',
+      previewOpen: true
+    };
+
+    // DOM要素の参照
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const selectFilesBtn = document.getElementById('selectFilesBtn');
+    const fileListBody = document.getElementById('fileListBody');
+    const fileCountBadge = document.getElementById('fileCountBadge');
+    const totalItemsBadge = document.getElementById('totalItemsBadge');
+    const updatedTimesBadge = document.getElementById('updatedTimesBadge');
+    const stepInput = document.getElementById('stepInput');
+    const applyStepBtn = document.getElementById('applyStepBtn');
+    const resetOffsetsBtn = document.getElementById('resetOffsetsBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const outputFileName = document.getElementById('outputFileName');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const downloadBtnText = document.getElementById('downloadBtnText');
+    const previewCode = document.getElementById('previewCode');
+    const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+    const previewWrapper = document.getElementById('previewWrapper');
+    const previewToggleIcon = document.getElementById('previewToggleIcon');
+    const alertContainer = document.getElementById('alertContainer');
+    const toast = document.getElementById('toast');
+
+    let toastTimer = null;
+
+    /**
+     * 浮動小数点誤差を防ぐための加算処理
+     * 例: 0.15 + 0.1 -> 0.25
+     */
+    function safeAdd(val, offset) {
+      return Number((val + offset).toFixed(10));
+    }
+
+    /**
+     * ディープコピー（structuredCloneが使えない環境向けフォールバック付き）
+     */
+    function deepClone(obj) {
+      if (typeof structuredClone === 'function') {
+        return structuredClone(obj);
+      }
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    /**
+     * 数値判定（NaNやInfinityを除外）
+     */
+    function isValidNumber(value) {
+      return typeof value === 'number' && Number.isFinite(value);
+    }
+
+    /**
+     * オブジェクト判定（null・配列を除外）
+     */
+    function isPlainObject(value) {
+      return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    /**
+     * 配列内の time / wave.time / event.time を解析して統計情報を返す
+     */
+    function analyzeTimes(arrayData) {
+      let count = 0;
+      let min = null;
+      let max = null;
+
+      const record = (t) => {
+        count++;
+        if (min === null || t < min) min = t;
+        if (max === null || t > max) max = t;
+      };
+
+      for (const item of arrayData) {
+        if (!isPlainObject(item)) continue;
+        // トップレベルの time
+        if (isValidNumber(item.time)) {
+          record(item.time);
+        }
+        // wave オブジェクト内の time
+        if (isPlainObject(item.wave) && isValidNumber(item.wave.time)) {
+          record(item.wave.time);
+        }
+        // event オブジェクト内の time
+        if (isPlainObject(item.event) && isValidNumber(item.event.time)) {
+          record(item.event.time);
+        }
+      }
+
+      return { count, min, max };
+    }
+
+    /**
+     * エラーメッセージを表示
+     */
+    function showError(message) {
+      alertContainer.classList.remove('hidden');
+      const div = document.createElement('div');
+      div.className = 'flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-rose-950/80 border border-rose-700 text-rose-200 text-sm';
+      div.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" class="text-rose-400 hover:text-white font-bold leading-none" aria-label="閉じる">×</button>
+      `;
+      div.querySelector('button').addEventListener('click', () => {
+        div.remove();
+        if (alertContainer.children.length === 0) {
+          alertContainer.classList.add('hidden');
+        }
+      });
+      alertContainer.appendChild(div);
+    }
+
+    /**
+     * エラー表示をクリア
+     */
+    function clearErrors() {
+      alertContainer.innerHTML = '';
+      alertContainer.classList.add('hidden');
+    }
+
+    /**
+     * トースト通知を表示
+     */
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    /**
+     * HTMLエスケープ
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * 複数ファイルを読み込んで state に追加
+     */
+    async function handleFiles(fileList) {
+      clearErrors();
+      const files = Array.from(fileList);
+      if (files.length === 0) return;
+
+      let addedCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          let parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch (parseErr) {
+            showError(`「${file.name}」のJSON解析に失敗しました: ${parseErr.message}`);
+            continue;
+          }
+
+          if (!Array.isArray(parsed)) {
+            showError(`「${file.name}」は配列形式 ([...]) ではないため読み込めません。`);
+            continue;
+          }
+
+          const stats = analyzeTimes(parsed);
+          state.files.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+            name: file.name,
+            data: parsed,
+            offset: 0,
+            timeCount: stats.count,
+            minTime: stats.min,
+            maxTime: stats.max
+          });
+          addedCount++;
+        } catch (err) {
+          showError(`「${file.name}」の読み込み中にエラーが発生しました: ${err.message}`);
+        }
+      }
+
+      if (addedCount > 0) {
+        showToast(`${addedCount} 件のファイルを読み込みました`);
+        render();
+      }
+    }
+
+    /**
+     * 結合結果を計算し、プレビューと統計を更新
+     */
+    function buildMergedOutput() {
+      const mergedArray = [];
+      let totalUpdatedTimes = 0;
+
+      for (const fileEntry of state.files) {
+        const offset = isValidNumber(fileEntry.offset) ? fileEntry.offset : 0;
+
+        for (const rawItem of fileEntry.data) {
+          // 元データを破壊せずディープコピー
+          const item = deepClone(rawItem);
+
+          if (isPlainObject(item)) {
+            // トップレベルの time を更新
+            if (isValidNumber(item.time)) {
+              item.time = safeAdd(item.time, offset);
+              totalUpdatedTimes++;
+            }
+            // wave.time を更新
+            if (isPlainObject(item.wave) && isValidNumber(item.wave.time)) {
+              item.wave.time = safeAdd(item.wave.time, offset);
+              totalUpdatedTimes++;
+            }
+            // wave.time を更新
+            if (isPlainObject(item.event) && isValidNumber(item.event.time)) {
+              item.event.time = safeAdd(item.event.time, offset);
+              totalUpdatedTimes++;
+            }
+          }
+
+          mergedArray.push(item);
+        }
+      }
+
+      // インデント2スペースで整形
+      state.mergedJsonString = JSON.stringify(mergedArray, null, 2);
+
+      totalItemsBadge.textContent = `総要素数: ${mergedArray.length}`;
+      updatedTimesBadge.textContent = `更新 time 件数: ${totalUpdatedTimes}`;
+      previewCode.textContent = state.mergedJsonString;
+
+      const hasFiles = state.files.length > 0;
+      copyBtn.disabled = !hasFiles;
+      downloadBtn.disabled = !hasFiles;
+    }
+
+    /**
+     * ファイル一覧テーブルと出力を再描画
+     */
+    function render() {
+      fileCountBadge.textContent = `${state.files.length} 件`;
+
+      if (state.files.length === 0) {
+        fileListBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-500 text-sm">
+              まだファイルが読み込まれていません。上のエリアから JSON ファイルを追加してください。
+            </td>
+          </tr>
+        `;
+        buildMergedOutput();
+        return;
+      }
+
+      fileListBody.innerHTML = '';
+
+      state.files.forEach((fileEntry, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition-colors';
+
+        const rangeText = fileEntry.timeCount > 0
+          ? `${fileEntry.timeCount}件 (${fileEntry.minTime} 〜 ${fileEntry.maxTime})`
+          : '0件';
+
+        const offsetVal = isValidNumber(fileEntry.offset) ? fileEntry.offset : 0;
+        const updatedRangeText = fileEntry.timeCount > 0
+          ? `${safeAdd(fileEntry.minTime, offsetVal)} 〜 ${safeAdd(fileEntry.maxTime, offsetVal)}`
+          : '-';
+
+        tr.innerHTML = `
+          <td class="py-3 px-3 whitespace-nowrap">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-mono-code text-slate-400 w-5 text-center">${index + 1}</span>
+              <button
+                type="button"
+                data-action="up"
+                data-index="${index}"
+                ${index === 0 ? 'disabled' : ''}
+                class="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 border border-slate-700"
+                title="上へ移動"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-action="down"
+                data-index="${index}"
+                ${index === state.files.length - 1 ? 'disabled' : ''}
+                class="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 border border-slate-700"
+                title="下へ移動"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+          <td class="py-3 px-3 font-medium text-slate-200 max-w-xs truncate" title="${escapeHtml(fileEntry.name)}">
+            ${escapeHtml(fileEntry.name)}
+          </td>
+          <td class="py-3 px-3 text-right font-mono-code text-slate-300">
+            ${fileEntry.data.length}
+          </td>
+          <td class="py-3 px-3 font-mono-code text-xs text-slate-300 whitespace-nowrap">
+            ${rangeText}
+          </td>
+          <td class="py-3 px-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-slate-500 font-mono-code">+</span>
+              <input
+                type="number"
+                step="any"
+                data-action="offset"
+                data-index="${index}"
+                value="${offsetVal}"
+                class="w-28 bg-slate-950 text-white text-sm px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-500 font-mono-code"
+              >
+            </div>
+          </td>
+          <td class="py-3 px-3 font-mono-code text-xs ${offsetVal !== 0 ? 'text-emerald-400 font-medium' : 'text-slate-400'} whitespace-nowrap" data-updated-range="${index}">
+            ${updatedRangeText}
+          </td>
+          <td class="py-3 px-3 text-right">
+            <button
+              type="button"
+              data-action="remove"
+              data-index="${index}"
+              class="p-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 transition-colors"
+              title="削除"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </button>
+          </td>
+        `;
+
+        fileListBody.appendChild(tr);
+      });
+
+      buildMergedOutput();
+    }
+
+    // --- イベントリスナー設定 ---
+
+    // ファイル選択ボタン・ドロップゾーン
+    selectFilesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    dropZone.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    // ドラッグ＆ドロップ
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    // テーブル内の操作（イベント委譲）
+    fileListBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const index = Number(btn.dataset.index);
+
+      if (action === 'up' && index > 0) {
+        const temp = state.files[index - 1];
+        state.files[index - 1] = state.files[index];
+        state.files[index] = temp;
+        render();
+      } else if (action === 'down' && index < state.files.length - 1) {
+        const temp = state.files[index + 1];
+        state.files[index + 1] = state.files[index];
+        state.files[index] = temp;
+        render();
+      } else if (action === 'remove') {
+        state.files.splice(index, 1);
+        render();
+      }
+    });
+
+    // オフセット入力のリアルタイム更新
+    fileListBody.addEventListener('input', (e) => {
+      const input = e.target;
+      if (input.dataset.action !== 'offset') return;
+      const index = Number(input.dataset.index);
+      const val = parseFloat(input.value);
+      const offsetVal = Number.isFinite(val) ? val : 0;
+      state.files[index].offset = offsetVal;
+
+      // フォーカスを失わないよう該当行の「更新後の範囲」とプレビューのみ更新
+      const entry = state.files[index];
+      const cell = fileListBody.querySelector(`[data-updated-range="${index}"]`);
+      if (cell) {
+        cell.textContent = entry.timeCount > 0
+          ? `${safeAdd(entry.minTime, offsetVal)} 〜 ${safeAdd(entry.maxTime, offsetVal)}`
+          : '-';
+        cell.className = `py-3 px-3 font-mono-code text-xs ${offsetVal !== 0 ? 'text-emerald-400 font-medium' : 'text-slate-400'} whitespace-nowrap`;
+      }
+      buildMergedOutput();
+    });
+
+    // 連番オフセット一括適用
+    applyStepBtn.addEventListener('click', () => {
+      if (state.files.length === 0) return;
+      const step = parseFloat(stepInput.value);
+      if (!Number.isFinite(step)) {
+        showError('連番ステップには有効な数値を入力してください。');
+        return;
+      }
+      state.files.forEach((f, idx) => {
+        f.offset = safeAdd(0, idx * step);
+      });
+      render();
+      showToast(`連番オフセット（ステップ: ${step}）を適用しました`);
+    });
+
+    // 全ファイルのオフセットを0にリセット
+    resetOffsetsBtn.addEventListener('click', () => {
+      if (state.files.length === 0) return;
+      state.files.forEach(f => { f.offset = 0; });
+      render();
+      showToast('オフセットを 0 にリセットしました');
+    });
+
+    // すべて削除
+    clearAllBtn.addEventListener('click', () => {
+      state.files = [];
+      clearErrors();
+      render();
+    });
+
+    // 出力ファイル名の変更をダウンロードボタンのラベルに反映
+    outputFileName.addEventListener('input', () => {
+      const name = outputFileName.value.trim() || 'all.json';
+      downloadBtnText.textContent = `${name} をダウンロード`;
+    });
+
+    // クリップボードにコピー
+    copyBtn.addEventListener('click', () => {
+      const textarea = document.createElement('textarea');
+      textarea.value = state.mergedJsonString;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('クリップボードにコピーしました');
+      } catch (err) {
+        showError('クリップボードへのコピーに失敗しました。');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    // ダウンロード
+    downloadBtn.addEventListener('click', () => {
+      let fileName = outputFileName.value.trim() || 'all.json';
+      if (!fileName.toLowerCase().endsWith('.json')) {
+        fileName += '.json';
+      }
+      const blob = new Blob([state.mergedJsonString], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${fileName} をダウンロードしました`);
+    });
+
+    // プレビュー折りたたみ
+    togglePreviewBtn.addEventListener('click', () => {
+      state.previewOpen = !state.previewOpen;
+      if (state.previewOpen) {
+        previewWrapper.classList.remove('hidden');
+        previewToggleIcon.textContent = '▼ 表示を折りたたむ';
+      } else {
+        previewWrapper.classList.add('hidden');
+        previewToggleIcon.textContent = '▶ 表示を展開する';
+      }
+    });
+  </script>
+</body>
+</html>

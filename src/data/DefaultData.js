@@ -160,44 +160,28 @@
     };
 
     /**
-     * ボス定義（複数フェーズ）
+     * ボスの表示情報とフェーズごとのHP。行動は個別のボスクラスで定義する
      */
     DanmakuEngine.BOSS_PRESETS = {
         stage1_boss: {
+            id: 'stage1_boss',
             name: 'CRIMSON CORE MK-I',
             shape: 'boss_core',
             color: '#ff1744',
             accentColor: '#ff9100',
             radius: 40,
-            maxHp: 220,
             score: 5000,
-            phases: [
-                {
-                    hpThresholdRatio: 1.0,
-                    moveSpeed: 95,
-                    patterns: [
-                        { patternKey: 'spread_5way', intervalMs: 1100 },
-                        { patternKey: 'aimed_3way', intervalMs: 1700 }
-                    ]
-                },
-                {
-                    hpThresholdRatio: 0.65,
-                    moveSpeed: 130,
-                    patterns: [
-                        { patternKey: 'radial_12', intervalMs: 1200 },
-                        { patternKey: 'spiral_stream', intervalMs: 180 }
-                    ]
-                },
-                {
-                    hpThresholdRatio: 0.3,
-                    moveSpeed: 155,
-                    patterns: [
-                        { patternKey: 'spiral_stream', intervalMs: 140 },
-                        { patternKey: 'aimed_3way', intervalMs: 950 },
-                        { patternKey: 'random_burst', intervalMs: 1400 }
-                    ]
-                }
-            ]
+            phaseHp: [100, 150, 200, 300]
+        },
+        stage1_mini_boss: {
+            id: 'stage1_mini_boss',
+            name: 'ステージ1中ボス',
+            shape: 'boss_core',
+            color: '#1741ff',
+            accentColor: '#a200ff',
+            radius: 40,
+            score: 10000,
+            phaseHp: [300]
         }
     };
 
@@ -217,6 +201,7 @@
      */
     DanmakuEngine.MOVEMENT_TYPES = [
         { key: 'enter', label: '入場して留まる (enter)' },
+        { key: 'orbit', label: '陣形中心の円運動 (orbit)' },
         { key: 'straight_line', label: '直線移動 (straight_line)' },
         { key: 'enter_and_leave', label: '入場・滞在後に退場 (enter_and_leave)' },
         { key: 'enter_and_descend', label: '入場・滞在後に降下 (enter_and_descend)' },

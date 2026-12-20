@@ -14,6 +14,8 @@
     <script defer src="../src/entities/Player.js"></script>
     <script defer src="../src/entities/Enemy.js"></script>
     <script defer src="../src/entities/Boss.js"></script>
+    <script defer src="../src/entities/bosses/Stage1Boss.js"></script>
+    <script defer src="../src/entities/bosses/Stage1MiniBoss.js"></script>
     <script defer src="../src/systems/WaveManager.js"></script>
     <script defer src="../src/scenes/GameScene.js"></script>
     <!-- Playground UI -->
@@ -59,7 +61,10 @@
                 <div class="panel-section">
                     <div class="section-header">
                         <h3>ウェーブ一覧ビルダー</h3>
-                        <button id="btn-add-wave" class="btn btn-sm btn-primary">+ ウェーブ追加</button>
+                        <div class="btn-group">
+                            <button id="btn-add-wave" class="btn btn-sm btn-primary">+ ウェーブ追加</button>
+                            <button id="btn-add-wait" class="btn btn-sm btn-secondary">+ wait</button>
+                        </div>
                     </div>
                     <div id="wave-list" class="wave-list"></div>
                 </div>
@@ -89,13 +94,18 @@
                     <div class="section-header">
                         <h3>タイムライン (time順 / ドラッグで入れ替え・挿入)</h3>
                         <div class="btn-group">
+                            <label class="timeline-start-time">
+                                開始時間(s)
+                                <input type="number" id="tl-start-time" min="0" step="any" value="0">
+                            </label>
                             <button id="btn-tl-play" class="btn btn-sm btn-success">▶ タイムラインで再生</button>
                             <button id="btn-tl-add" class="btn btn-sm btn-primary">+ 追加</button>
+                            <button id="btn-tl-add-wait" class="btn btn-sm btn-secondary">+ wait</button>
                             <button id="btn-tl-reload" class="btn btn-sm btn-secondary">↻ JSONから再読込</button>
                         </div>
                     </div>
                     <div class="timeline-hint">
-                        カードをドラッグして上下の挿入ラインにドロップすると順番を入れ替え・挿入し、時刻スロットを再割り当てします。
+                        タイムライン上の任意の位置へドロップできます。同じ時刻の行内は横並び（最大5件）、行と行の間ではドロップ位置に応じて時刻を補間します。開始時間より前の項目はスキップされます。waitイベント中は指定時間だけウェーブ時計が止まります。
                     </div>
                     <div id="timeline-list" class="timeline-list"></div>
                     <div id="timeline-status" class="status-msg"></div>
@@ -202,7 +212,7 @@
                             <input type="number" id="sb-stay-duration" min="0" max="15000" step="100" value="4500">
                         </label>
                         <label>
-                            X速度 px/s (moveSpeedX)
+                            X速度 px/s・角速度 deg/s (moveSpeedX)
                             <input type="number" id="sb-move-speed-x" min="-500" max="500" value="0">
                         </label>
                         <label>

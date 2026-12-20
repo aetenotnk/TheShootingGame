@@ -4,25 +4,32 @@
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
     /**
-     * ステージボス
-     * 登場演出後、HPに応じたフェーズ切り替えで複合弾幕を展開する
+     * ボス共通の登場、HP、フェーズ移行、描画を管理する基底クラス
      */
     DanmakuEngine.Boss = class Boss {
         constructor(scene, preset) {
             this.scene = scene;
             this.preset = preset;
-            const cfg = DanmakuEngine.CONFIG;
 
             this.name = preset.name || 'STAGE BOSS';
             this.shape = preset.shape || 'boss_core';
             this.color = preset.color || '#ff1744';
             this.accentColor = preset.accentColor || '#ff9100';
             this.radius = preset.radius || 40;
-            this.maxHp = preset.maxHp || 200;
-            this.hp = this.maxHp;
             this.score = preset.score || 5000;
-            this.phases = preset.phases || [];
+            this.phaseHp = preset.phaseHp;
+            if (
+                !Array.isArray(this.phaseHp) ||
+                this.phaseHp.length === 0 ||
+                this.phaseHp.some((hp) => !Number.isFinite(hp) || hp <= 0)
+            ) {
+                throw new Error(`Boss "${preset.id}" must define positive phaseHp values.`);
+            }
 
+            this.maxHp = this.phaseHp.reduce((total, hp) => total + hp, 0);
+            this.hp = this.maxHp;
+
+            const cfg = DanmakuEngine.CONFIG;
             this.x = cfg.WIDTH / 2;
             this.y = -60;
             this.targetY = 135;
@@ -30,31 +37,26 @@
             this.active = true;
 
             this.ageMs = 0;
-            this.moveDir = 1;
             this.hitFlashMs = 0;
             this.currentPhaseIndex = 0;
-            this.patternTimers = [];
-            this.bulletStates = [];
-            this._initPhase(0);
-        }
 
-        _initPhase(index) {
-            this.currentPhaseIndex = index;
-            const phase = this.phases[index];
-            this.patternTimers = [];
-            this.bulletStates = [];
-            if (phase && phase.patterns) {
-                for (let i = 0; i < phase.patterns.length; i++) {
-                    this.patternTimers.push(0);
-                    this.bulletStates.push({ spiralAngle: 0, radialOffset: 0 });
-                }
-            }
+            this.moveData = {
+                pattern: "move_horizontal",
+                speed: 90,
+                dir: 1
+            };
+            this.attackTimers = {};
+            this.bulletStates = {};
+            this.invincibleCounter = 0;
         }
 
         update(dtMs, bulletManager, playerPos) {
             if (!this.active) return;
 
             this.ageMs += dtMs;
+            if(this.invincibleCounter > 0){
+                this.invincibleCounter -= dtMs;
+            }
             const dtSec = dtMs / 1000;
 
             if (this.hitFlashMs > 0) {
@@ -71,52 +73,132 @@
                 return;
             }
 
-            // フェーズチェック
-            const hpRatio = this.hp / this.maxHp;
-            let nextPhase = 0;
-            for (let i = 0; i < this.phases.length; i++) {
-                if (hpRatio <= this.phases[i].hpThresholdRatio) {
-                    nextPhase = i;
-                }
-            }
-            if (nextPhase !== this.currentPhaseIndex) {
-                this._initPhase(nextPhase);
+            const nextPhaseIndex = this._getPhaseIndex();
+            if (nextPhaseIndex !== this.currentPhaseIndex) {
+                const previousPhaseIndex = this.currentPhaseIndex;
+                this.currentPhaseIndex = nextPhaseIndex;
+                this.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
+                console.log(DanmakuEngine.CONFIG);
+                this.invincibleCounter = DanmakuEngine.CONFIG.BOSS.INVINCIBLE_MS_ON_PHASE_CHANGED;
                 bulletManager.clearEnemyBullets();
             }
 
-            const phase = this.phases[this.currentPhaseIndex];
-            const moveSpeed = phase ? (phase.moveSpeed || 95) : 95;
+            this.updatePhase(dtMs, bulletManager, playerPos);
+        }
 
-            // 左右浮遊移動
-            const margin = 75;
-            const maxX = DanmakuEngine.CONFIG.WIDTH - margin;
-            this.x += this.moveDir * moveSpeed * dtSec;
-            if (this.x >= maxX) {
-                this.x = maxX;
-                this.moveDir = -1;
-            } else if (this.x <= margin) {
-                this.x = margin;
-                this.moveDir = 1;
-            }
-            this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
-
-            // フェーズ弾幕の発射
-            if (phase && phase.patterns) {
-                for (let i = 0; i < phase.patterns.length; i++) {
-                    const entry = phase.patterns[i];
-                    const pat = DanmakuEngine.BULLET_PATTERNS[entry.patternKey];
-                    if (!pat) continue;
-                    const interval = entry.intervalMs || pat.intervalMs || 1000;
-                    this.patternTimers[i] += dtMs;
-                    if (this.patternTimers[i] >= interval) {
-                        this.patternTimers[i] -= interval;
-                        bulletManager.firePattern(this.x, this.y + 12, pat, playerPos, this.bulletStates[i]);
-                    }
+        _getPhaseIndex() {
+            let remainingHp = this.maxHp;
+            for (let i = 0; i < this.phaseHp.length; i++) {
+                remainingHp -= this.phaseHp[i];
+                if (this.hp > remainingHp) {
+                    return i;
                 }
+            }
+            return this.phaseHp.length - 1;
+        }
+
+        onPhaseChanged() {
+            this.attackTimers = {};
+            this.bulletStates = {};
+        }
+
+        updatePhase() {
+            throw new Error(`Boss "${this.preset.id}" must implement updatePhase().`);
+        }
+
+        _firePattern(key, patternKey, intervalMs, dtMs, bulletManager, playerPos) {
+            const pattern = DanmakuEngine.BULLET_PATTERNS[patternKey];
+            if (!pattern) {
+                throw new Error(`Unknown boss bullet pattern "${patternKey}".`);
+            }
+
+            const timer = (this.attackTimers[key] || 0) + dtMs;
+            if (timer >= intervalMs) {
+                this.attackTimers[key] = timer - intervalMs;
+                if (!this.bulletStates[key]) {
+                    this.bulletStates[key] = { spiralAngle: 0, radialOffset: 0 };
+                }
+                bulletManager.firePattern(
+                    this.x,
+                    this.y + 12,
+                    pattern,
+                    playerPos,
+                    this.bulletStates[key]
+                );
+            } else {
+                this.attackTimers[key] = timer;
             }
         }
 
+        move(dtSec){
+            switch(this.moveData.pattern){
+                case "move_horizontal":
+                    this._moveHorizontally(dtSec);
+                    break;
+                case "move_target_pos":
+                    this._moveTargetPos(dtSec);
+                    break;
+                default:
+                    throw new Error(`Move pattern ${this.moveData.pattern} is not defined.`);
+            }
+        }
+
+        setMoveData(moveData){
+            this.moveData = { ...moveData };
+        }
+
+        changeSpeed(speed){
+            this.moveData.speed = speed;
+        }
+
+        _moveHorizontally(dtSec) {
+            const margin = 75;
+            const maxX = DanmakuEngine.CONFIG.WIDTH - margin;
+            this.x += this.moveData.dir * this.moveData.speed * dtSec;
+            if (this.x >= maxX) {
+                this.x = maxX;
+                this.moveData.dir = -1;
+            } else if (this.x <= margin) {
+                this.x = margin;
+                this.moveData.dir = 1;
+            }
+            this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
+        }
+
+        _getOtherSideRandomPos(){
+            const stageWidth = DanmakuEngine.CONFIG.WIDTH,
+                margin = 60,
+                halfWidth = stageWidth / 2,
+                x = this.x < halfWidth
+                ? DanmakuEngine.CONFIG.WIDTH / 2 + Math.random() * (halfWidth - margin)
+                : margin + Math.random() * (halfWidth - margin),
+                y = 100 + Math.random() * 150; // [100 ~ 250)
+
+            return { x: x, y: y };
+        }
+
+        _moveTargetPos(dtSec){
+            if(!this.moveData.targetX || !this.moveData.targetY){
+                throw new Error("Target positon is nothing.");
+            }
+            if(!this.moveData.duration){
+                throw new Error("Move duration is nothing.");
+            }
+
+            if(!this.moveData.elapsed){
+                this.moveData.elapsed = 0;
+            }
+            const t = Math.min(this.moveData.elapsed / this.moveData.duration, 1);
+            const e = Phaser.Math.Easing.Sine.InOut(t);
+
+            this.x = Phaser.Math.Linear(this.moveData.startX, this.moveData.targetX, e);
+            this.y = Phaser.Math.Linear(this.moveData.startY, this.moveData.targetY, e);
+            this.moveData.elapsed += dtSec;
+            this.moveData.isEnd = t >= 1;
+        }
+
         takeDamage(amount) {
+            if(this.invincibleCounter > 0) return false;
             if (this.entering) return false; // 登場中無敵
             this.hp -= amount;
             this.hitFlashMs = 55;

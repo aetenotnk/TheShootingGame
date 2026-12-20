@@ -27,7 +27,7 @@
     "enemyOverride": {
       "shape": "triangle_down",
       "color": "#dcff2e",
-      "hp": 3,
+      "hp": 20,
       "speed": 145,
       "radius": 15,
       "bulletPattern": {
@@ -68,7 +68,9 @@
         "stayDuration": 10000
       }
     },
-    "enemyOverride": {}
+      "enemyOverride": {
+        "hp": 5
+    }
   },
   {
     "comment": "Stage1_wave4",
@@ -95,7 +97,9 @@
         "stayDuration": 10000
       }
     },
-    "enemyOverride": {}
+    "enemyOverride": {
+      "hp": 5
+    }
   },
   {
     "comment": "Stage1_wave4",
@@ -122,6 +126,23 @@
         "stayDuration": 10000
       }
     },
-    "enemyOverride": {}
+    "enemyOverride": {
+      "hp": 20
+    }
+  },
+  {
+    "event": {
+      "type": "wait",
+      "time": 59,
+      "duration": 5000
+    }
+  },
+  {
+    "comment": "Stage1_wave4_boss",
+    "wave": {
+      "time": 60,
+      "enemyType": "boss",
+      "bossId": "stage1_mini_boss"
+    }
   }
 ]
