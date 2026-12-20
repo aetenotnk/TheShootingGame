@@ -80,7 +80,7 @@
                 else if(this.state == "move"){
                     if(this.moveData.isEnd){
                         this.state = "stay";
-                        this.stayDuration = 3;
+                        this.stayDuration = 1;
                     }
                 }
             }
