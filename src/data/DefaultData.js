@@ -171,7 +171,7 @@
             accentColor: '#ff9100',
             radius: 40,
             score: 5000,
-            phaseHp: [100, 100, 200, 300]
+            phaseHp: [100, 150, 200, 300]
         },
         stage1_mini_boss: {
             id: 'stage1_mini_boss',

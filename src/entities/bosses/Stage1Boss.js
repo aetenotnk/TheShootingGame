@@ -41,7 +41,7 @@
                     spread: {
                         elapsedMs: 0,
                         counter: 5,
-                        interval: 250,
+                        interval: 125,
                         enemyX: 0,
                         enemyY: 0,
                     },

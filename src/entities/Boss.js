@@ -47,12 +47,16 @@
             };
             this.attackTimers = {};
             this.bulletStates = {};
+            this.invincibleCounter = 0;
         }
 
         update(dtMs, bulletManager, playerPos) {
             if (!this.active) return;
 
             this.ageMs += dtMs;
+            if(this.invincibleCounter > 0){
+                this.invincibleCounter -= dtMs;
+            }
             const dtSec = dtMs / 1000;
 
             if (this.hitFlashMs > 0) {
@@ -74,6 +78,8 @@
                 const previousPhaseIndex = this.currentPhaseIndex;
                 this.currentPhaseIndex = nextPhaseIndex;
                 this.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
+                console.log(DanmakuEngine.CONFIG);
+                this.invincibleCounter = DanmakuEngine.CONFIG.BOSS.INVINCIBLE_MS_ON_PHASE_CHANGED;
                 bulletManager.clearEnemyBullets();
             }
 
@@ -192,6 +198,7 @@
         }
 
         takeDamage(amount) {
+            if(this.invincibleCounter > 0) return false;
             if (this.entering) return false; // 登場中無敵
             this.hp -= amount;
             this.hitFlashMs = 55;
