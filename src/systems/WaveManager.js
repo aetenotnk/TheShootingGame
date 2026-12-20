@@ -154,6 +154,8 @@
         return {
             time: Number(w.time) || 0,
             enemyType: w.enemyType || 'scout',
+            bossId: w.bossId,
+            comment: w.comment,
             formation: formation,
             movement: movement,
             bulletPattern: w.bulletPattern,
@@ -181,10 +183,15 @@
         loadWaves(wavesJson) {
             const list = Array.isArray(wavesJson) ? wavesJson : [];
             const entries = list.map((item) => {
-                const hasOverride = item && item.wave && item.enemyOverride;
+                const hasWave = item && item.wave && typeof item.wave === 'object';
+                const rawWave = hasWave
+                    ? Object.assign({}, item.wave, {
+                        comment: item.comment !== undefined ? item.comment : item.wave.comment
+                    })
+                    : item;
                 return {
-                    wave: DanmakuEngine.normalizeWave(hasOverride ? item.wave : item),
-                    enemyOverride: hasOverride ? item.enemyOverride : null
+                    wave: DanmakuEngine.normalizeWave(rawWave),
+                    enemyOverride: hasWave ? item.enemyOverride || null : null
                 };
             });
             this.waves = entries.map((entry) => entry.wave);
@@ -222,6 +229,7 @@
                 this.hasTriggeredWave &&
                 this.nextWaveIndex < this.waves.length &&
                 this.scene.enemies.length === 0 &&
+                this.scene.waveBosses.length === 0 &&
                 this.pendingSpawns.length === 0
             ) {
                 const nextWave = this.waves[this.nextWaveIndex];
@@ -280,6 +288,14 @@
          */
         queueWave(rawWave, customEnemyOverride) {
             const wave = DanmakuEngine.normalizeWave(rawWave);
+            if (wave.enemyType === 'boss') {
+                if (!wave.bossId) {
+                    throw new Error('Boss wave must define bossId.');
+                }
+                this.scene.spawnBossFromWave(wave.bossId);
+                return;
+            }
+
             const positions = DanmakuEngine.FormationCalculator.computePositions(wave.formation);
 
             const basePreset = DanmakuEngine.ENEMY_PRESETS[wave.enemyType] || DanmakuEngine.ENEMY_PRESETS.scout;

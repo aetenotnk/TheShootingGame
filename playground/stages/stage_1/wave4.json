@@ -129,5 +129,13 @@
     "enemyOverride": {
       "hp": 20
     }
+  },
+  {
+    "comment": "Stage1_wave4_boss",
+    "wave": {
+      "time": 60,
+      "enemyType": "boss",
+      "bossId": "stage1_mini_boss"
+    }
   }
 ]

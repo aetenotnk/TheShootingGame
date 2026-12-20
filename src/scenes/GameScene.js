@@ -22,6 +22,7 @@
             this.grazeCount = 0;
             this.warningTimerMs = 0;
             this.enemies = [];
+            this.waveBosses = [];
             this.particles = [];
             this.boss = null;
 
@@ -138,7 +139,8 @@
                 if (
                     !this.waveManager.sandboxMode &&
                     this.waveManager.allWavesTriggered &&
-                    this.enemies.length === 0
+                    this.enemies.length === 0 &&
+                    this.waveBosses.length === 0
                 ) {
                     this._startBossWarning();
                 }
@@ -152,6 +154,14 @@
                 }
             } else if (this.gameState === 'boss' && this.boss) {
                 this.boss.update(dtMs, this.bulletManager, this.player);
+            }
+
+            for (let i = this.waveBosses.length - 1; i >= 0; i--) {
+                const boss = this.waveBosses[i];
+                boss.update(dtMs, this.bulletManager, this.player);
+                if (!boss.active) {
+                    this.waveBosses.splice(i, 1);
+                }
             }
 
             // 雑魚敵更新
@@ -168,6 +178,9 @@
 
             if (this.boss && this.boss.active) {
                 this.boss.render(this.enemyGraphics);
+            }
+            for (let i = 0; i < this.waveBosses.length; i++) {
+                this.waveBosses[i].render(this.enemyGraphics);
             }
 
             // 弾幕更新＆描画
@@ -266,6 +279,26 @@
                     }
                 }
 
+                if (!hit) {
+                    for (let j = this.waveBosses.length - 1; j >= 0; j--) {
+                        const boss = this.waveBosses[j];
+                        if (!boss.active) continue;
+                        const dx = b.x - boss.x;
+                        const dy = b.y - boss.y;
+                        const r = boss.radius + b.radius;
+                        if (dx * dx + dy * dy <= r * r) {
+                            b.active = false;
+                            hit = true;
+                            const defeated = boss.takeDamage(b.damage);
+                            this.score += 10;
+                            if (defeated) {
+                                this._onWaveBossDefeated(j);
+                            }
+                            break;
+                        }
+                    }
+                }
+
                 if (!hit && this.boss && this.boss.active) {
                     const dx = b.x - this.boss.x;
                     const dy = b.y - this.boss.y;
@@ -305,6 +338,7 @@
             }
 
             // 3. 敵本体 vs 自機
+            let hitByBody = false;
             for (let j = 0; j < this.enemies.length; j++) {
                 const e = this.enemies[j];
                 if (!e.active) continue;
@@ -312,11 +346,28 @@
                 const dy = e.y - py;
                 const r = pHitR + e.radius * 0.75;
                 if (dx * dx + dy * dy <= r * r) {
+                    hitByBody = true;
                     if (this.player.takeDamage()) {
                         this._spawnParticles(px, py, '#ff5252', 16);
                         this.bulletManager.clearEnemyBullets();
                     }
                     break;
+                }
+            }
+            if (!hitByBody) {
+                for (let j = 0; j < this.waveBosses.length; j++) {
+                    const boss = this.waveBosses[j];
+                    if (!boss.active) continue;
+                    const dx = boss.x - px;
+                    const dy = boss.y - py;
+                    const r = pHitR + boss.radius * 0.75;
+                    if (dx * dx + dy * dy <= r * r) {
+                        if (this.player.takeDamage()) {
+                            this._spawnParticles(px, py, '#ff5252', 16);
+                            this.bulletManager.clearEnemyBullets();
+                        }
+                        break;
+                    }
                 }
             }
         }
@@ -339,6 +390,12 @@
                     this.enemies.splice(i, 1);
                 }
             }
+            for (let i = this.waveBosses.length - 1; i >= 0; i--) {
+                const boss = this.waveBosses[i];
+                if (boss.takeDamage(25)) {
+                    this._onWaveBossDefeated(i);
+                }
+            }
             if (this.boss && this.boss.active) {
                 if (this.boss.takeDamage(25)) {
                     this._onBossDefeated();
@@ -355,15 +412,38 @@
 
         _spawnBoss() {
             this.gameState = 'boss';
-            const preset = DanmakuEngine.BOSS_PRESETS.stage1_mini_boss;
+            const bossId = 'stage1_mini_boss';
+            this.boss = this._createBossInstance(bossId);
+            this.bossBarBg.setVisible(true);
+            this.bossBarFill.setVisible(true);
+            this.bossNameText.setText(this.boss.name).setVisible(true);
+        }
+
+        _createBossInstance(bossId) {
+            const preset = DanmakuEngine.BOSS_PRESETS[bossId];
+            if (!preset) {
+                throw new Error(`Unknown boss preset "${bossId}".`);
+            }
             const BossClass = DanmakuEngine.BOSS_CLASSES[preset.id];
             if (!BossClass) {
                 throw new Error(`No boss class registered for "${preset.id}".`);
             }
-            this.boss = new BossClass(this, preset);
-            this.bossBarBg.setVisible(true);
-            this.bossBarFill.setVisible(true);
-            this.bossNameText.setText(this.boss.name).setVisible(true);
+            return new BossClass(this, preset);
+        }
+
+        spawnBossFromWave(bossId) {
+            const boss = this._createBossInstance(bossId);
+            this.waveBosses.push(boss);
+            return boss;
+        }
+
+        _onWaveBossDefeated(index) {
+            const boss = this.waveBosses[index];
+            this.waveBosses.splice(index, 1);
+            this.score += boss.score;
+            this.bulletManager.clearEnemyBullets();
+            this._spawnParticles(boss.x, boss.y, '#ff9100', 45);
+            this._spawnParticles(boss.x, boss.y, '#ffffff', 25);
         }
 
         _onBossDefeated() {
@@ -402,10 +482,13 @@
                 this.waveText.setText(`TIME ${this.waveManager.elapsedSec.toFixed(1)}s\nWAVE ${cur}/${total}`);
             }
 
-            if (this.boss && this.boss.active) {
+            const displayedBoss = this.boss || this.waveBosses[0];
+            if (displayedBoss && displayedBoss.active) {
+                this.bossBarBg.setVisible(true);
+                this.bossBarFill.setVisible(true);
                 const barW = this.width - 40;
                 const barH = 8;
-                const ratio = Phaser.Math.Clamp(this.boss.hp / this.boss.maxHp, 0, 1);
+                const ratio = Phaser.Math.Clamp(displayedBoss.hp / displayedBoss.maxHp, 0, 1);
 
                 this.bossBarBg.clear();
                 this.bossBarBg.fillStyle(0x263238, 0.85);
@@ -414,6 +497,11 @@
                 this.bossBarFill.clear();
                 this.bossBarFill.fillStyle(0xff1744, 1);
                 this.bossBarFill.fillRect(20, 48, barW * ratio, barH);
+                this.bossNameText.setText(displayedBoss.name).setVisible(true);
+            } else {
+                this.bossBarBg.setVisible(false);
+                this.bossBarFill.setVisible(false);
+                this.bossNameText.setVisible(false);
             }
         }
 
@@ -438,6 +526,7 @@
 
         restartStage(keepSandbox) {
             this.enemies = [];
+            this.waveBosses = [];
             this.particles = [];
             this.boss = null;
             this.score = 0;
@@ -472,6 +561,7 @@
 
         skipToBoss() {
             this.enemies = [];
+            this.waveBosses = [];
             this.waveManager.pendingSpawns = [];
             this.bulletManager.clearEnemyBullets();
             this._startBossWarning();
@@ -488,7 +578,7 @@
             return {
                 state: this.gameState,
                 elapsedSec: this.waveManager.elapsedSec,
-                enemies: this.enemies.length + (this.boss ? 1 : 0),
+                enemies: this.enemies.length + this.waveBosses.length + (this.boss ? 1 : 0),
                 playerBullets: counts.player,
                 enemyBullets: counts.enemy,
                 fps: Math.round(this.game.loop.actualFps || 0),

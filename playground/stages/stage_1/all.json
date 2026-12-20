@@ -463,6 +463,14 @@
                          }
    },
    {
+       "comment":  "Stage1_wave4_boss",
+       "wave":  {
+                    "time":  240,
+                    "enemyType":  "boss",
+                    "bossId":  "stage1_mini_boss"
+                }
+   },
+   {
        "wave":  {
                     "time":  240,
                     "enemyType":  "none",

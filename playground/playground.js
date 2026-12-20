@@ -274,11 +274,11 @@
                 const imported = normalizeWaveList(parsed);
                 currentWaves = imported.waves;
                 currentEnemyOverrides = imported.enemyOverrides;
-            } else if (isEnemyTestConfig(parsed)) {
-                currentWaves = [DanmakuEngine.normalizeWave(parsed.wave)];
-                currentEnemyOverrides = [parsed.enemyOverride];
+            } else if (isWaveEntry(parsed)) {
+                currentWaves = [DanmakuEngine.normalizeWave(unwrapWaveEntry(parsed))];
+                currentEnemyOverrides = [parsed.enemyOverride || null];
             } else {
-                throw new Error('ルート要素はウェーブ配列 [...] または敵テスト設定 { wave, enemyOverride } である必要があります');
+                throw new Error('ルート要素はウェーブ配列 [...] またはウェーブ設定 { wave, enemyOverride? } である必要があります');
             }
             renderWaveList();
             syncJsonFromWaves();
@@ -291,13 +291,18 @@
         }
     }
 
-    function isEnemyTestConfig(value) {
+    function isWaveEntry(value) {
         return value &&
             typeof value === 'object' &&
             value.wave &&
-            typeof value.wave === 'object' &&
-            value.enemyOverride &&
-            typeof value.enemyOverride === 'object';
+            typeof value.wave === 'object';
+    }
+
+    function unwrapWaveEntry(item) {
+        if (!isWaveEntry(item)) return item;
+        return Object.assign({}, item.wave, {
+            comment: item.comment !== undefined ? item.comment : item.wave.comment
+        });
     }
 
     function normalizeWaveList(input) {
@@ -315,11 +320,9 @@
         append(input);
 
         return {
-            waves: items.map((item) => DanmakuEngine.normalizeWave(
-                isEnemyTestConfig(item) ? item.wave : item
-            )),
+            waves: items.map((item) => DanmakuEngine.normalizeWave(unwrapWaveEntry(item))),
             enemyOverrides: items.map((item) => (
-                isEnemyTestConfig(item) ? item.enemyOverride : null
+                isWaveEntry(item) ? item.enemyOverride || null : null
             ))
         };
     }
@@ -327,11 +330,15 @@
     function playCurrentConfig(startTime) {
         if (!gameScene) return;
         els.chkSandbox.checked = false;
-        const wavesWithOverrides = currentWaves.map((wave, index) => (
-            currentEnemyOverrides[index]
-                ? { wave: wave, enemyOverride: currentEnemyOverrides[index] }
-                : wave
-        ));
+        const wavesWithOverrides = currentWaves.map((wave, index) => {
+            if (!currentEnemyOverrides[index] && wave.comment === undefined) return wave;
+            const entry = { wave: wave };
+            if (wave.comment !== undefined) entry.comment = wave.comment;
+            if (currentEnemyOverrides[index]) {
+                entry.enemyOverride = currentEnemyOverrides[index];
+            }
+            return entry;
+        });
         gameScene.loadStageWaves(wavesWithOverrides, true, startTime);
     }
 
@@ -342,6 +349,14 @@
             value: k,
             label: DanmakuEngine.ENEMY_PRESETS[k].label
         }));
+        enemyOptions.push({ value: 'boss', label: 'ボス' });
+        const bossOptions = Object.keys(DanmakuEngine.BOSS_PRESETS).map((id) => ({
+            value: id,
+            label: DanmakuEngine.BOSS_PRESETS[id].name
+        }));
+        const defaultBossId = DanmakuEngine.BOSS_PRESETS.stage1_mini_boss
+            ? 'stage1_mini_boss'
+            : bossOptions[0].value;
         const formationOptions = DanmakuEngine.FORMATION_TYPES.map((f) => ({
             value: f.key,
             label: f.label
@@ -366,8 +381,19 @@
 
             headerRow.appendChild(createSelectField('敵タイプ (enemyType)', enemyOptions, wave.enemyType, (v) => {
                 wave.enemyType = v;
+                if (v === 'boss' && !wave.bossId) {
+                    wave.bossId = defaultBossId;
+                }
+                renderWaveList();
                 syncJsonFromWaves();
             }));
+            if (wave.enemyType === 'boss') {
+                wave.bossId = wave.bossId || defaultBossId;
+                headerRow.appendChild(createSelectField('ボスID (bossId)', bossOptions, wave.bossId, (v) => {
+                    wave.bossId = v;
+                    syncJsonFromWaves();
+                }));
+            }
 
             const delBtn = document.createElement('button');
             delBtn.className = 'btn-remove-wave';
@@ -455,10 +481,12 @@
             }));
 
             card.appendChild(headerRow);
-            card.appendChild(fTag);
-            card.appendChild(fRow);
-            card.appendChild(mTag);
-            card.appendChild(mRow);
+            if (wave.enemyType !== 'boss') {
+                card.appendChild(fTag);
+                card.appendChild(fRow);
+                card.appendChild(mTag);
+                card.appendChild(mRow);
+            }
             els.waveList.appendChild(card);
         });
     }
@@ -471,12 +499,19 @@
                 formation: w.formation,
                 movement: w.movement
             };
+            if (w.enemyType === 'boss' && w.bossId) out.bossId = w.bossId;
             if (w.bulletPattern) out.bulletPattern = w.bulletPattern;
             if (w.hp !== undefined) out.hp = w.hp;
             if (w.speed !== undefined) out.speed = w.speed;
-            return currentEnemyOverrides[index]
-                ? { wave: out, enemyOverride: currentEnemyOverrides[index] }
-                : out;
+            if (currentEnemyOverrides[index] || w.comment !== undefined) {
+                const entry = { wave: out };
+                if (w.comment !== undefined) entry.comment = w.comment;
+                if (currentEnemyOverrides[index]) {
+                    entry.enemyOverride = currentEnemyOverrides[index];
+                }
+                return entry;
+            }
+            return out;
         });
         els.jsonEditor.value = JSON.stringify(cleanWaves, null, 2);
     }
@@ -558,9 +593,9 @@
                 throw new Error('ルート要素は配列 [...] である必要があります');
             }
             const paired = parsed.map((item) => {
-                if (item && item.wave) {
+                if (isWaveEntry(item)) {
                     return {
-                        wave: DanmakuEngine.normalizeWave(item.wave),
+                        wave: DanmakuEngine.normalizeWave(unwrapWaveEntry(item)),
                         override: item.enemyOverride || null
                     };
                 }
@@ -685,9 +720,15 @@
             info.className = 'tl-info';
 
             const preset = presets[wave.enemyType] || {};
+            const bossPreset = wave.enemyType === 'boss'
+                ? DanmakuEngine.BOSS_PRESETS[wave.bossId]
+                : null;
             const override = currentEnemyOverrides[index];
-            const dotColor = (override && override.color) || preset.color || '#66bb6a';
-            const enemyLabel = preset.label || wave.enemyType;
+            const dotColor = (override && override.color) ||
+                preset.color ||
+                (bossPreset && bossPreset.color) ||
+                '#66bb6a';
+            const enemyLabel = preset.label || (bossPreset && bossPreset.name) || wave.enemyType;
 
             const titleRow = document.createElement('div');
             titleRow.className = 'tl-title-row';

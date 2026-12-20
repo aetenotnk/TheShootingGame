@@ -180,8 +180,8 @@
             color: '#1741ff',
             accentColor: '#a200ff',
             radius: 40,
-            score: 1000000,
-            phaseHp: [1000000]
+            score: 10000,
+            phaseHp: [300]
         }
     };
 
