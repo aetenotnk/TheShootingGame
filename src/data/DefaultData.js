@@ -160,44 +160,18 @@
     };
 
     /**
-     * ボス定義（複数フェーズ）
+     * ボスの表示情報とフェーズごとのHP。行動は個別のボスクラスで定義する
      */
     DanmakuEngine.BOSS_PRESETS = {
         stage1_boss: {
+            id: 'stage1_boss',
             name: 'CRIMSON CORE MK-I',
             shape: 'boss_core',
             color: '#ff1744',
             accentColor: '#ff9100',
             radius: 40,
-            maxHp: 220,
             score: 5000,
-            phases: [
-                {
-                    hpThresholdRatio: 1.0,
-                    moveSpeed: 95,
-                    patterns: [
-                        { patternKey: 'spread_5way', intervalMs: 1100 },
-                        { patternKey: 'aimed_3way', intervalMs: 1700 }
-                    ]
-                },
-                {
-                    hpThresholdRatio: 0.65,
-                    moveSpeed: 130,
-                    patterns: [
-                        { patternKey: 'radial_12', intervalMs: 1200 },
-                        { patternKey: 'spiral_stream', intervalMs: 180 }
-                    ]
-                },
-                {
-                    hpThresholdRatio: 0.3,
-                    moveSpeed: 155,
-                    patterns: [
-                        { patternKey: 'spiral_stream', intervalMs: 140 },
-                        { patternKey: 'aimed_3way', intervalMs: 950 },
-                        { patternKey: 'random_burst', intervalMs: 1400 }
-                    ]
-                }
-            ]
+            phaseHp: [100, 100, 200, 300]
         }
     };
 

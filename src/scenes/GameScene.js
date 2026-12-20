@@ -356,7 +356,11 @@
         _spawnBoss() {
             this.gameState = 'boss';
             const preset = DanmakuEngine.BOSS_PRESETS.stage1_boss;
-            this.boss = new DanmakuEngine.Boss(this, preset);
+            const BossClass = DanmakuEngine.BOSS_CLASSES[preset.id];
+            if (!BossClass) {
+                throw new Error(`No boss class registered for "${preset.id}".`);
+            }
+            this.boss = new BossClass(this, preset);
             this.bossBarBg.setVisible(true);
             this.bossBarFill.setVisible(true);
             this.bossNameText.setText(this.boss.name).setVisible(true);
