@@ -46,7 +46,7 @@
   },
   {
     "wave": {
-      "time": 5,
+      "time": 1,
       "enemyType": "scout",
       "formation": {
         "type": "circle",
@@ -69,11 +69,17 @@
         "moveSpeedX": 45
       }
     },
-    "enemyOverride": {}
+    "enemyOverride": {
+      "hp": 10,
+      "bulletPattern": {
+        "speed": 120,
+        "intervalMs": 2000
+      }
+    }
   },
   {
     "wave": {
-      "time": 5,
+      "time": 1,
       "enemyType": "scout",
       "formation": {
         "type": "circle",
@@ -96,6 +102,12 @@
         "moveSpeedX": 45
       }
     },
-    "enemyOverride": {}
+    "enemyOverride": {
+      "hp": 10,
+      "bulletPattern": {
+        "speed": 120,
+        "intervalMs": 2000
+      }
+    }
   }
 ]
