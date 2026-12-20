@@ -31,22 +31,9 @@
             }
 
             const moveSpeeds = [95, 130, 155, 180];
-            this._moveHorizontally(moveSpeeds[this.currentPhaseIndex], dtSec);
+            this.changeSpeed(moveSpeeds[this.currentPhaseIndex]);
+            this.move(dtSec);
             update.call(this, dtMs, bulletManager, playerPos);
-        }
-
-        _moveHorizontally(moveSpeed, dtSec) {
-            const margin = 75;
-            const maxX = DanmakuEngine.CONFIG.WIDTH - margin;
-            this.x += this.moveDir * moveSpeed * dtSec;
-            if (this.x >= maxX) {
-                this.x = maxX;
-                this.moveDir = -1;
-            } else if (this.x <= margin) {
-                this.x = margin;
-                this.moveDir = 1;
-            }
-            this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
         }
 
         _updatePhaseOne(dtMs, bulletManager, playerPos) {

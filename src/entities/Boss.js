@@ -39,6 +39,12 @@
             this.ageMs = 0;
             this.hitFlashMs = 0;
             this.currentPhaseIndex = 0;
+
+            this.moveData = {
+                pattern: "move_horizontal",
+                speed: 90,
+                dir: 1
+            };
         }
 
         update(dtMs, bulletManager, playerPos) {
@@ -111,6 +117,38 @@
             } else {
                 this.attackTimers[key] = timer;
             }
+        }
+
+        move(dtSec){
+            switch(this.moveData.pattern){
+                case "move_horizontal":
+                    this._moveHorizontally(dtSec);
+                    break;
+                default:
+                    throw new Error(`Move pattern ${this.moveData.pattern} is not defined.`);
+            }
+        }
+
+        setMoveData(moveData){
+            this.moveData = { ...moveData };
+        }
+
+        changeSpeed(speed){
+            this.moveData.speed = speed;
+        }
+
+        _moveHorizontally(dtSec) {
+            const margin = 75;
+            const maxX = DanmakuEngine.CONFIG.WIDTH - margin;
+            this.x += this.moveData.dir * this.moveData.speed * dtSec;
+            if (this.x >= maxX) {
+                this.x = maxX;
+                this.moveData.dir = -1;
+            } else if (this.x <= margin) {
+                this.x = margin;
+                this.moveData.dir = 1;
+            }
+            this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
         }
 
         takeDamage(amount) {
