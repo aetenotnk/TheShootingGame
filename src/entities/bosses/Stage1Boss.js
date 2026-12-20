@@ -7,14 +7,26 @@
     DanmakuEngine.BOSS_CLASSES.stage1_boss = class Stage1Boss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
             super(scene, preset);
-            this.moveDir = 1;
-            this.attackTimers = {};
-            this.bulletStates = {};
-        }
 
-        onPhaseChanged() {
-            this.attackTimers = {};
-            this.bulletStates = {};
+            this.attackList = [
+                // Phase1のデータ
+                {
+                    aimed: {
+                        elapsedMs: 0,
+                        counter: 0,
+                        interval: 100,
+                        enemyX: 0,
+                        enemyY: 0,
+                        playerX: 0,
+                        playerY: 0
+                    },
+                    common: {
+                        elapsedMs: 0,
+                        interval: 1200,
+                        isFirst: true
+                    }
+                }
+            ];
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
@@ -37,8 +49,40 @@
         }
 
         _updatePhaseOne(dtMs, bulletManager, playerPos) {
-            this._firePattern('spread', 'spread_5way', 1100, dtMs, bulletManager, playerPos);
-            this._firePattern('aimed', 'aimed_3way', 1700, dtMs, bulletManager, playerPos);
+            const attackData = this.attackList[0];
+
+            attackData.common.elapsedMs += dtMs;
+            attackData.aimed.elapsedMs += dtMs;
+
+            if(attackData.common.isFirst || attackData.common.elapsedMs >= attackData.common.interval){
+                attackData.common.elapsedMs = 0;
+                attackData.common.isFirst = false;
+                attackData.aimed.counter = 5;
+                attackData.aimed.elapsedMs = attackData.aimed.interval;
+                attackData.aimed.enemyX = this.x;
+                attackData.aimed.enemyY = this.y;
+                attackData.aimed.playerX = playerPos.x;
+                attackData.aimed.playerY = playerPos.y;
+            }
+            if(attackData.aimed.elapsedMs >= attackData.aimed.interval && attackData.aimed.counter > 0){
+                bulletManager.firePattern(
+                    attackData.aimed.enemyX,
+                    attackData.aimed.enemyY + 12,
+                    {
+                        "type": "aimed",
+                        "ways": 3,
+                        "spreadDeg": 60,
+                        "speed": 220,
+                        "bulletShape": "circle",
+                        "bulletColor": "#ff5252",
+                        "bulletRadius": 5
+                    },
+                    { x: attackData.aimed.playerX, y: attackData.aimed.playerY },
+                );
+
+                attackData.aimed.elapsedMs = 0;
+                attackData.aimed.counter--;
+            }
         }
 
         _updatePhaseTwo(dtMs, bulletManager, playerPos) {

@@ -412,7 +412,7 @@
 
         _spawnBoss() {
             this.gameState = 'boss';
-            const bossId = 'stage1_mini_boss';
+            const bossId = 'stage1_boss';
             this.boss = this._createBossInstance(bossId);
             this.bossBarBg.setVisible(true);
             this.bossBarFill.setVisible(true);

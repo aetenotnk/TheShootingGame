@@ -45,6 +45,8 @@
                 speed: 90,
                 dir: 1
             };
+            this.attackTimers = {};
+            this.bulletStates = {};
         }
 
         update(dtMs, bulletManager, playerPos) {
@@ -89,7 +91,10 @@
             return this.phaseHp.length - 1;
         }
 
-        onPhaseChanged() {}
+        onPhaseChanged() {
+            this.attackTimers = {};
+            this.bulletStates = {};
+        }
 
         updatePhase() {
             throw new Error(`Boss "${this.preset.id}" must implement updatePhase().`);
