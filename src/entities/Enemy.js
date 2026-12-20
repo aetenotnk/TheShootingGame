@@ -104,7 +104,7 @@
                 this.y += this.speed * 1.1 * dtSec;
             }
         },
-        zigzag_descent({ tNorm, eased, dtSec }) {
+        zigzag_descent({ duration, tNorm, eased, dtSec }) {
             if (tNorm < 1) {
                 this.x = this.startX + (this.targetX - this.startX) * eased;
                 this.y = this.startY + (this.targetY - this.startY) * eased;
@@ -114,7 +114,7 @@
                 this.x = this.targetX + Math.sin(zt * 2.8 + this.phaseOffset) * 60;
             }
         },
-        left_right_sweep({ tNorm, eased, dtSec }) {
+        left_right_sweep({ duration, tNorm, eased, dtSec }) {
             if (tNorm < 1) {
                 this.x = this.startX + (this.targetX - this.startX) * eased;
                 this.y = this.startY + (this.targetY - this.startY) * eased;

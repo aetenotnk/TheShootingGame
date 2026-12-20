@@ -19,7 +19,7 @@
 
             switch (this.state) {
                 case "stay":
-                    this.stay(dtSec);
+                    this.stay(dtSec, bulletManager);
                     break;
                 case "move":
                     this.move(dtSec);
@@ -29,7 +29,7 @@
             }
         }
 
-        stay(dtSec) {
+        stay(dtSec, bulletManager, playerPos) {
             if (this.stayDuration <= 0) {
                 const target = this._getOtherSideRandomPos();
                 this.setMoveData({
@@ -41,6 +41,14 @@
                     duration: 1
                 });
                 this.state = "move";
+                bulletManager.firePattern(
+                    this.x,
+                    this.y + 12,
+                    {
+                        "type": "aimed"
+                    },
+                    playerPos,
+                );
                 return;
             }
 
