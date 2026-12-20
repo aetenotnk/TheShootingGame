@@ -89,6 +89,30 @@
             throw new Error(`Boss "${this.preset.id}" must implement updatePhase().`);
         }
 
+        _firePattern(key, patternKey, intervalMs, dtMs, bulletManager, playerPos) {
+            const pattern = DanmakuEngine.BULLET_PATTERNS[patternKey];
+            if (!pattern) {
+                throw new Error(`Unknown boss bullet pattern "${patternKey}".`);
+            }
+
+            const timer = (this.attackTimers[key] || 0) + dtMs;
+            if (timer >= intervalMs) {
+                this.attackTimers[key] = timer - intervalMs;
+                if (!this.bulletStates[key]) {
+                    this.bulletStates[key] = { spiralAngle: 0, radialOffset: 0 };
+                }
+                bulletManager.firePattern(
+                    this.x,
+                    this.y + 12,
+                    pattern,
+                    playerPos,
+                    this.bulletStates[key]
+                );
+            } else {
+                this.attackTimers[key] = timer;
+            }
+        }
+
         takeDamage(amount) {
             if (this.entering) return false; // 登場中無敵
             this.hp -= amount;

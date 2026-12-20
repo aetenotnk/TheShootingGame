@@ -49,30 +49,6 @@
             this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
         }
 
-        _firePattern(key, patternKey, intervalMs, dtMs, bulletManager, playerPos) {
-            const pattern = DanmakuEngine.BULLET_PATTERNS[patternKey];
-            if (!pattern) {
-                throw new Error(`Unknown boss bullet pattern "${patternKey}".`);
-            }
-
-            const timer = (this.attackTimers[key] || 0) + dtMs;
-            if (timer >= intervalMs) {
-                this.attackTimers[key] = timer - intervalMs;
-                if (!this.bulletStates[key]) {
-                    this.bulletStates[key] = { spiralAngle: 0, radialOffset: 0 };
-                }
-                bulletManager.firePattern(
-                    this.x,
-                    this.y + 12,
-                    pattern,
-                    playerPos,
-                    this.bulletStates[key]
-                );
-            } else {
-                this.attackTimers[key] = timer;
-            }
-        }
-
         _updatePhaseOne(dtMs, bulletManager, playerPos) {
             this._firePattern('spread', 'spread_5way', 1100, dtMs, bulletManager, playerPos);
             this._firePattern('aimed', 'aimed_3way', 1700, dtMs, bulletManager, playerPos);
