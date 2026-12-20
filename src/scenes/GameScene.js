@@ -355,7 +355,7 @@
 
         _spawnBoss() {
             this.gameState = 'boss';
-            const preset = DanmakuEngine.BOSS_PRESETS.stage1_boss;
+            const preset = DanmakuEngine.BOSS_PRESETS.stage1_mini_boss;
             const BossClass = DanmakuEngine.BOSS_CLASSES[preset.id];
             if (!BossClass) {
                 throw new Error(`No boss class registered for "${preset.id}".`);

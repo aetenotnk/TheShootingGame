@@ -124,6 +124,9 @@
                 case "move_horizontal":
                     this._moveHorizontally(dtSec);
                     break;
+                case "move_target_pos":
+                    this._moveTargetPos(dtSec);
+                    break;
                 default:
                     throw new Error(`Move pattern ${this.moveData.pattern} is not defined.`);
             }
@@ -149,6 +152,38 @@
                 this.moveData.dir = 1;
             }
             this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
+        }
+
+        _getOtherSideRandomPos(){
+            const stageWidth = DanmakuEngine.CONFIG.WIDTH,
+                margin = 60,
+                halfWidth = stageWidth / 2,
+                x = this.x < halfWidth
+                ? DanmakuEngine.CONFIG.WIDTH / 2 + Math.random() * (halfWidth - margin)
+                : margin + Math.random() * (halfWidth - margin),
+                y = 100 + Math.random() * 150; // [100 ~ 250)
+
+            return { x: x, y: y };
+        }
+
+        _moveTargetPos(dtSec){
+            if(!this.moveData.targetX || !this.moveData.targetY){
+                throw new Error("Target positon is nothing.");
+            }
+            if(!this.moveData.duration){
+                throw new Error("Move duration is nothing.");
+            }
+
+            if(!this.moveData.elapsed){
+                this.moveData.elapsed = 0;
+            }
+            const t = Math.min(this.moveData.elapsed / this.moveData.duration, 1);
+            const e = Phaser.Math.Easing.Sine.InOut(t);
+
+            this.x = Phaser.Math.Linear(this.moveData.startX, this.moveData.targetX, e);
+            this.y = Phaser.Math.Linear(this.moveData.startY, this.moveData.targetY, e);
+            this.moveData.elapsed += dtSec;
+            this.moveData.isEnd = t >= 1;
         }
 
         takeDamage(amount) {

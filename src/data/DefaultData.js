@@ -172,6 +172,16 @@
             radius: 40,
             score: 5000,
             phaseHp: [100, 100, 200, 300]
+        },
+        stage1_mini_boss: {
+            id: 'stage1_mini_boss',
+            name: 'ステージ1中ボス',
+            shape: 'boss_core',
+            color: '#1741ff',
+            accentColor: '#a200ff',
+            radius: 40,
+            score: 1000000,
+            phaseHp: [1000000]
         }
     };
 
