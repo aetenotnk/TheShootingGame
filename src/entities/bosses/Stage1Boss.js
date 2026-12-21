@@ -59,7 +59,7 @@
                         deltaX: 50,
                         dir: 1,
                         elapsedMs: 0,
-                        interval: 50,
+                        interval: 100,
                         isFirst: true,
                         bulletList: []
                     },
@@ -272,7 +272,7 @@
                 common.counter = ++common.counter % 2;
                 common.isFirst = false;
                 random.dir = common.counter == 1 ? 1 : -1;
-                random.spawnX = random.dir ? 0 : DanmakuEngine.CONFIG.WIDTH;
+                random.spawnX = random.dir == 1 ? 0 : DanmakuEngine.CONFIG.WIDTH;
                 random.counter = 9999;
                 random.elapsedMs = random.interval;
 
