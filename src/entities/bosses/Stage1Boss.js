@@ -67,7 +67,7 @@
                 },
                 {
                     random: new BossTimer(100),
-                    common: new BossTimer(1200)
+                    common: new BossTimer(2000)
                 }
             ];
             this.phaseTimers[0].aimed.start();
@@ -278,28 +278,27 @@
                 common.counter = ++common.counter % 2;
                 random.dir = common.counter == 1 ? 1 : -1;
                 random.spawnX = random.dir == 1 ? 0 : DanmakuEngine.CONFIG.WIDTH;
-                random.counter = 9999;
-
-                random.bulletList.forEach(b => {
-                    const speed = 100;
-                    const angle = Math.random() * Math.PI * 2;
-                    const vx = Math.cos(angle) * speed;
-                    const vy = Math.sin(angle) * speed;
-
-                    b.vx = vx;
-                    b.vy = vy;
-                });
+                random.counter = DanmakuEngine.CONFIG.WIDTH / random.deltaX;
 
                 random.bulletList = [];
             }
-            if (timers.random.update(commonTriggered ? 0 : dtMs) && random.counter > 0 &&
-                (random.dir == 1 && random.spawnX < DanmakuEngine.CONFIG.WIDTH ||
-                    random.dir == -1 && random.spawnX > 0)
-            ) {
+            if (timers.random.update(commonTriggered ? 0 : dtMs) && random.counter > 0){
                 this._fireBulletPhaseThree(bulletManager);
 
                 random.spawnX += random.deltaX * random.dir;
                 random.counter--;
+
+                if(random.counter === 0){
+                    random.bulletList.forEach(b => {
+                        const speed = 150;
+                        const angle = Math.random() * Math.PI * 2;
+                        const vx = Math.cos(angle) * speed;
+                        const vy = Math.sin(angle) * speed;
+
+                        b.vx = vx;
+                        b.vy = vy;
+                    });
+                }
             }
         }
 
