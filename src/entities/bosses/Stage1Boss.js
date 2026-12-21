@@ -51,17 +51,44 @@
                         isFirst: true,
                         counter: 0
                     }
+                },
+                // Phase3
+                {
+                    random: {
+                        spawnX: 0,
+                        dir: 1,
+                        elapsedMs: 300,
+                        interval: 300,
+                        isFirst: true,
+                    },
+                    common: {
+                        counter: 0,
+                        elapsedMs: 0,
+                        interval: 1200,
+                        isFirst: true,
+                    }
                 }
             ];
             this.state = "stay";
             this.stayDuration = 3;
         }
 
-        onPhaseChanged(prePhaseIndex, nextPhaseIndex){
+        onPhaseChanged(prePhaseIndex, nextPhaseIndex) {
 
             // Phase2
-            if(nextPhaseIndex == 1){
+            if (nextPhaseIndex == 1) {
                 this._setNextRandomPos();
+            }
+            else if (nextPhaseIndex == 2) {
+                this.state = "move";
+                this.setMoveData({
+                    pattern: "move_target_pos",
+                    targetX: DanmakuEngine.CONFIG.WIDTH / 2,
+                    targetY: 150,
+                    startX: this.x,
+                    startY: this.y,
+                    duration: 1
+                });
             }
         }
 
@@ -69,24 +96,33 @@
             super.move(dtSec);
 
             // フェーズ2
-            if(this.currentPhaseIndex == 1){
-                if(this.state == "stay"){
+            if (this.currentPhaseIndex == 1) {
+                if (this.state == "stay") {
                     this.stayDuration -= dtSec;
 
-                    if(this.stayDuration <= 0){
+                    if (this.stayDuration <= 0) {
                         this._setNextRandomPos();
                     }
                 }
-                else if(this.state == "move"){
-                    if(this.moveData.isEnd){
+                else if (this.state == "move") {
+                    if (this.moveData.isEnd) {
                         this.state = "stay";
                         this.stayDuration = 1;
                     }
                 }
             }
+            else if (this.currentPhaseIndex == 2) {
+                if (this.moveData.isEnd) {
+                    this.setMoveData({
+                        pattern: "move_horizontal",
+                        speed: 120,
+                        dir: 1
+                    });
+                }
+            }
         }
 
-        _setNextRandomPos(){
+        _setNextRandomPos() {
             const target = this._getOtherSideRandomPos();
             this.setMoveData({
                 pattern: "move_target_pos",
@@ -124,7 +160,7 @@
             attackData.common.elapsedMs += dtMs;
             attackData.aimed.elapsedMs += dtMs;
 
-            if(attackData.common.isFirst || attackData.common.elapsedMs >= attackData.common.interval){
+            if (attackData.common.isFirst || attackData.common.elapsedMs >= attackData.common.interval) {
                 attackData.common.elapsedMs = 0;
                 attackData.common.isFirst = false;
                 attackData.aimed.counter = 5;
@@ -134,7 +170,7 @@
                 attackData.aimed.playerX = playerPos.x;
                 attackData.aimed.playerY = playerPos.y;
             }
-            if(attackData.aimed.elapsedMs >= attackData.aimed.interval && attackData.aimed.counter > 0){
+            if (attackData.aimed.elapsedMs >= attackData.aimed.interval && attackData.aimed.counter > 0) {
                 bulletManager.firePattern(
                     attackData.aimed.enemyX,
                     attackData.aimed.enemyY + 12,
@@ -165,25 +201,25 @@
             common.elapsedMs += dtMs;
             curtain.elapsedMs += dtMs;
             curtain.startX += 100 * (dtMs / 1000) * curtain.dir;
-            if(curtain.startX < 0 || curtain.startX > width) curtain.dir *= -1;
+            if (curtain.startX < 0 || curtain.startX > width) curtain.dir *= -1;
             curtain.startX = Math.max(0, Math.min(curtain.startX, width));
             spread.elapsedMs += dtMs;
 
-            if(common.isFirst || common.elapsedMs >= common.interval){
+            if (common.isFirst || common.elapsedMs >= common.interval) {
                 common.elapsedMs = 0;
                 common.isFirst = false;
                 common.counter = ++common.counter % 2;
                 curtain.counter = 10;
                 curtain.elapsedMs = curtain.interval;
                 curtain.bulletList = [];
-                if(common.counter == 1){
+                if (common.counter == 1) {
                     spread.counter = 5;
                     spread.enemyX = this.x;
                     spread.enemyY = this.y;
                     spread.elapsedMs = spread.interval;
                 }
             }
-            if(curtain.elapsedMs >= curtain.interval && curtain.counter > 0){
+            if (curtain.elapsedMs >= curtain.interval && curtain.counter > 0) {
                 const bullet = bulletManager.spawnEnemyBullet(
                     curtain.startX,
                     curtain.startY,
@@ -200,11 +236,11 @@
                 curtain.elapsedMs = 0;
                 curtain.counter--;
 
-                if(curtain.counter == 0){
+                if (curtain.counter == 0) {
                     curtain.bulletList.forEach(b => b.vy = curtain.speed);
                 }
             }
-            if(spread.elapsedMs >= spread.interval && spread.counter > 0){
+            if (spread.elapsedMs >= spread.interval && spread.counter > 0) {
                 bulletManager.firePattern(
                     spread.enemyX,
                     spread.enemyY + 12,
@@ -222,9 +258,53 @@
         }
 
         _updatePhaseThree(dtMs, bulletManager, playerPos) {
-            this._firePattern('spiral', 'spiral_stream', 140, dtMs, bulletManager, playerPos);
-            this._firePattern('aimed', 'aimed_3way', 950, dtMs, bulletManager, playerPos);
-            this._firePattern('burst', 'random_burst', 1400, dtMs, bulletManager, playerPos);
+            const attackData = this.attackList[2],
+                random = attackData.random,
+                common = attackData.common;
+
+            common.elapsedMs += dtMs;
+
+            if (common.isFirst || common.elapsedMs >= common.interval) {
+                common.elapsedMs = 0;
+                common.isFirst = false;
+            }
+            if (curtain.elapsedMs >= curtain.interval && curtain.counter > 0) {
+                this._fireBulletPhaseThree(bulletManager);
+
+                curtain.bulletList.push(bullet);
+                curtain.elapsedMs = 0;
+                curtain.counter--;
+            }
+        }
+
+        _fireBulletPhaseThree(bulletManager) {
+            const colors = [
+                "#FF5252", // レッド
+                "#FF9800", // オレンジ
+                "#FFEB3B", // イエロー
+                "#4CAF50", // グリーン
+                "#00BCD4", // シアン
+                "#2196F3", // ブルー
+                "#9C27B0", // パープル
+                "#E91E63"  // ピンク
+            ];
+            const speed = 200;
+            for (let i = 0; i < 5; i++) {
+                const xRnd = -30 + Math.random() * 60;
+                const yRnd = -30 + Math.random() * 60;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                bulletManager.spawnEnemyBullet(
+                    this.x + xRnd,
+                    150 + yRnd,
+                    0,
+                    0,
+                    {
+                        color: color,
+                        radius: 8,
+                        shape: "circle"
+                    }
+                );
+            }
         }
 
         _updatePhaseFour(dtMs, bulletManager, playerPos) {
