@@ -69,7 +69,7 @@
     },
     "enemyOverride": {
       "hp": 5,
-      "image": "mouse_grey"
+      "image": "mouse_white"
     }
   }
 ]

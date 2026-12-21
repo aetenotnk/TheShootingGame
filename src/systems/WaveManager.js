@@ -212,7 +212,7 @@
                     type: 'wave',
                     time: wave.time,
                     wave: wave,
-                    enemyOverride: hasWave ? item.enemyOverride || null : null
+                    enemyOverride: item && item.enemyOverride || null
                 };
             });
             this.waves = this.timelineEntries
