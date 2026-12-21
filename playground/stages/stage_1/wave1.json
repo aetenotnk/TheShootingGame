@@ -39,7 +39,8 @@
         "bulletShape": "circle",
         "bulletColor": "#ff5252",
         "bulletRadius": 5,
-        "angularStepDeg": 18
+        "angularStepDeg": 18,
+        "image": "mouse_grey"
       }
     }
   },
@@ -67,7 +68,8 @@
       "stayDuration": 60000
     },
     "enemyOverride": {
-      "hp": 5
+      "hp": 5,
+      "image": "mouse_white"
     }
   }
 ]

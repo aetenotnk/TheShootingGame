@@ -206,6 +206,15 @@
             this.score = config.score || 100;
 
             this.bulletPattern = config.bulletPattern || null;
+            this.image = config.image || (this.bulletPattern && this.bulletPattern.image) || null;
+            if (this.image && !scene.textures.exists(this.image)) {
+                throw new Error(`Unknown enemy image key: ${this.image}`);
+            }
+            this.sprite = this.image
+                ? scene.add.image(this.x, this.y, this.image)
+                    .setDisplaySize(this.radius * 2, this.radius * 2)
+                    .setDepth(20)
+                : null;
             this.phaseOffset = config.phaseOffset || 0;
 
             this.ageMs = 0;
@@ -272,6 +281,16 @@
 
         render(graphics) {
             if (!this.active) return;
+            if (this.sprite) {
+                this.sprite.setPosition(this.x, this.y);
+                if (this.hitFlashMs > 0) {
+                    this.sprite.setTintFill(0xffffff);
+                } else {
+                    this.sprite.clearTint();
+                }
+                return;
+            }
+
             const drawColor = this.hitFlashMs > 0 ? '#ffffff' : this.color;
             DanmakuEngine.ShapeRenderer.drawShape(
                 graphics,
@@ -285,6 +304,13 @@
                     strokeWidth: 1.5
                 }
             );
+        }
+
+        destroy() {
+            if (this.sprite) {
+                this.sprite.destroy();
+                this.sprite = null;
+            }
         }
     };
 })(window);

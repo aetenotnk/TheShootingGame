@@ -98,7 +98,7 @@
             height: cfg.HEIGHT,
             parent: 'game-container',
             backgroundColor: cfg.BACKGROUND_COLOR,
-            scene: [DanmakuEngine.GameScene],
+            scene: [DanmakuEngine.BootScene, DanmakuEngine.GameScene],
             scale: {
                 mode: Phaser.Scale.FIT,
                 autoCenter: Phaser.Scale.CENTER_BOTH
@@ -291,11 +291,13 @@
                 const imported = normalizeWaveList(parsed);
                 currentWaves = imported.waves;
                 currentEnemyOverrides = imported.enemyOverrides;
-            } else if (isWaveEntry(parsed) || isEventEntry(parsed)) {
+            } else if (isWaveEntry(parsed) || isDirectWaveEntry(parsed) || isEventEntry(parsed)) {
                 currentWaves = [normalizeTimelineEntry(parsed)];
-                currentEnemyOverrides = [isWaveEntry(parsed) ? parsed.enemyOverride || null : null];
+                currentEnemyOverrides = [
+                    !isEventEntry(parsed) ? parsed.enemyOverride || null : null
+                ];
             } else {
-                throw new Error('ルート要素はウェーブ配列 [...]、ウェーブ設定 { wave, enemyOverride? }、またはイベント { event } である必要があります');
+                throw new Error('ルート要素はウェーブ配列 [...]、ウェーブ設定 { wave, enemyOverride? }、旧形式ウェーブ、またはイベント { event } である必要があります');
             }
             renderWaveList();
             syncJsonFromWaves();
@@ -313,6 +315,16 @@
             typeof value === 'object' &&
             value.wave &&
             typeof value.wave === 'object';
+    }
+
+    function isDirectWaveEntry(value) {
+        return value &&
+            typeof value === 'object' &&
+            !Array.isArray(value) &&
+            !isWaveEntry(value) &&
+            !isEventEntry(value) &&
+            ['time', 'enemyType', 'formation', 'movement', 'pattern']
+                .some((key) => Object.prototype.hasOwnProperty.call(value, key));
     }
 
     function isEventEntry(value) {
@@ -363,7 +375,7 @@
         return {
             waves: items.map(normalizeTimelineEntry),
             enemyOverrides: items.map((item) => (
-                isWaveEntry(item) && !isEventEntry(item) ? item.enemyOverride || null : null
+                item && !isEventEntry(item) ? item.enemyOverride || null : null
             ))
         };
     }
@@ -706,7 +718,7 @@
             const paired = parsed.map((item) => {
                 return {
                     wave: normalizeTimelineEntry(item),
-                    override: isWaveEntry(item) && !isEventEntry(item)
+                    override: item && !isEventEntry(item)
                         ? item.enemyOverride || null
                         : null
                 };

@@ -80,6 +80,7 @@
             b.shape = opts.shape || 'circle';
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
+            b.delayMs = opts.delay || 0;
             return b;
         }
 
@@ -90,9 +91,10 @@
          * @param {object} pattern 弾幕パターンオブジェクト
          * @param {object} target {x, y} 自機位置
          * @param {object} state 発射元固有の状態（spiral角度など）
+         * @returns {Array} 生成した弾リスト
          */
         firePattern(x, y, pattern, target, state) {
-            if (!pattern) return;
+            if (!pattern) return [];
             const ways = Math.max(1, pattern.ways || 1);
             const speed = pattern.speed || 180;
             const bulletOpts = {
@@ -100,6 +102,7 @@
                 color: pattern.bulletColor || '#ff5252',
                 shape: pattern.bulletShape || 'circle'
             };
+            const bulletList = [];
 
             const type = pattern.type || 'aimed';
 
@@ -107,15 +110,15 @@
                 const baseAngle = target
                     ? Math.atan2(target.y - y, target.x - x)
                     : Math.PI / 2;
-                this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 0, speed, bulletOpts);
+                bulletList.push(...this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 0, speed, bulletOpts));
             } else if (type === 'spread') {
                 const baseAngle = Phaser.Math.DegToRad(pattern.baseAngleDeg !== undefined ? pattern.baseAngleDeg : 90);
-                this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 60, speed, bulletOpts);
+                bulletList.push(...this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 60, speed, bulletOpts));
             } else if (type === 'radial') {
                 const offset = state && state.radialOffset ? state.radialOffset : 0;
                 for (let i = 0; i < ways; i++) {
                     const angle = offset + (i * Math.PI * 2) / ways;
-                    this.spawnEnemyBullet(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, bulletOpts);
+                    bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, bulletOpts));
                 }
                 if (state) {
                     state.radialOffset = (offset + 0.15) % (Math.PI * 2);
@@ -124,7 +127,7 @@
                 const curAngle = state && state.spiralAngle !== undefined ? state.spiralAngle : 0;
                 for (let i = 0; i < ways; i++) {
                     const angle = curAngle + (i * Math.PI * 2) / ways;
-                    this.spawnEnemyBullet(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, bulletOpts);
+                    bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, bulletOpts));
                 }
                 if (state) {
                     const step = Phaser.Math.DegToRad(pattern.angularStepDeg !== undefined ? pattern.angularStepDeg : 18);
@@ -136,23 +139,27 @@
                 for (let i = 0; i < ways; i++) {
                     const angle = Math.random() * Math.PI * 2;
                     const s = minS + Math.random() * (maxS - minS);
-                    this.spawnEnemyBullet(x, y, Math.cos(angle) * s, Math.sin(angle) * s, bulletOpts);
+                    bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(angle) * s, Math.sin(angle) * s, bulletOpts));
                 }
             }
+
+            return bulletList;
         }
 
         _spawnFan(x, y, centerAngle, ways, spreadDeg, speed, bulletOpts) {
             if (ways === 1) {
-                this.spawnEnemyBullet(x, y, Math.cos(centerAngle) * speed, Math.sin(centerAngle) * speed, bulletOpts);
-                return;
+                return [this.spawnEnemyBullet(x, y, Math.cos(centerAngle) * speed, Math.sin(centerAngle) * speed, bulletOpts)]
             }
             const spreadRad = Phaser.Math.DegToRad(spreadDeg || 30);
             const start = centerAngle - spreadRad / 2;
             const step = spreadRad / (ways - 1);
+            const bulletList = [];
             for (let i = 0; i < ways; i++) {
                 const a = start + step * i;
-                this.spawnEnemyBullet(x, y, Math.cos(a) * speed, Math.sin(a) * speed, bulletOpts);
+                bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(a) * speed, Math.sin(a) * speed, bulletOpts));
             }
+
+            return bulletList;
         }
 
         update(dtSec) {
@@ -164,9 +171,14 @@
         _updatePool(pool, dtSec, margin) {
             const w = this.width;
             const h = this.height;
+            const dtMs = dtSec * 1000;
             for (let i = 0; i < pool.length; i++) {
                 const b = pool[i];
                 if (!b.active) continue;
+                if(b.delayMs > 0){
+                    b.delayMs -= dtMs;
+                    continue;
+                }
                 b.x += b.vx * dtSec;
                 b.y += b.vy * dtSec;
                 if (b.x < -margin || b.x > w + margin || b.y < -margin || b.y > h + margin) {
