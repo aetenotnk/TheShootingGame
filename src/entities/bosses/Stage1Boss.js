@@ -49,6 +49,23 @@
                     common: {
                         counter: 0
                     }
+                },
+                // Phase4
+                {
+                    random: {
+                        spawnX: 0,
+                        deltaX: 50,
+                        dir: 1,
+                        bulletList: []
+                    },
+                    spread: {
+                        counter: 5,
+                        enemyX: 0,
+                        enemyY: 0,
+                    },
+                    common: {
+                        counter: 0
+                    }
                 }
             ];
             const BossTimer = DanmakuEngine.BossTimer;
@@ -67,6 +84,11 @@
                 },
                 {
                     random: new BossTimer(100),
+                    common: new BossTimer(2000)
+                },
+                {
+                    random: new BossTimer(100),
+                    spread: new BossTimer(125),
                     common: new BossTimer(2000)
                 }
             ];
@@ -283,7 +305,7 @@
                 random.bulletList = [];
             }
             if (timers.random.update(commonTriggered ? 0 : dtMs) && random.counter > 0){
-                this._fireBulletPhaseThree(bulletManager);
+                this._fireBulletRandom(bulletManager, random, 5);
 
                 random.spawnX += random.deltaX * random.dir;
                 random.counter--;
@@ -302,7 +324,7 @@
             }
         }
 
-        _fireBulletPhaseThree(bulletManager) {
+        _fireBulletRandom(bulletManager, random, count) {
             const colors = [
                 "#FF5252", // レッド
                 "#FF9800", // オレンジ
@@ -313,9 +335,8 @@
                 "#9C27B0", // パープル
                 "#E91E63"  // ピンク
             ];
-            const random = this.attackList[2].random;
 
-            for (let i = 0; i < 5; i++) {
+            for (let i = 0; i < count; i++) {
                 const xRnd = -30 + Math.random() * 60;
                 const yRnd = -30 + Math.random() * 60;
                 const color = colors[Math.floor(Math.random() * colors.length)];
@@ -337,9 +358,66 @@
         }
 
         _updatePhaseFour(dtMs, bulletManager, playerPos) {
-            this._firePattern('spiral', 'spiral_stream', 100, dtMs, bulletManager, playerPos);
-            this._firePattern('aimed', 'aimed_3way', 700, dtMs, bulletManager, playerPos);
-            this._firePattern('burst', 'random_burst', 900, dtMs, bulletManager, playerPos);
+            const attackData = this.attackList[3];
+            const random = attackData.random;
+            const spread = attackData.spread;
+            const common = attackData.common;
+            const timers = this.phaseTimers[3],
+                commonTriggered = timers.common.update(dtMs);
+
+            if (commonTriggered) {
+                common.counter = ++common.counter % 2;
+                random.dir = common.counter == 1 ? 1 : -1;
+                random.spawnX = random.dir == 1 ? 0 : DanmakuEngine.CONFIG.WIDTH;
+                random.counter = DanmakuEngine.CONFIG.WIDTH / random.deltaX;
+                random.bulletList = [];
+                spread.counter = 5;
+                spread.enemyX = this.x;
+                spread.enemyY = this.y;
+                timers.spread.reset({ immediate: true });
+            }
+            if (timers.random.update(commonTriggered ? 0 : dtMs) && random.counter > 0){
+                this._fireBulletRandom(bulletManager, random, 5);
+
+                random.spawnX += random.deltaX * random.dir;
+                random.counter--;
+
+                if(random.counter === 0){
+                    random.bulletList.forEach(b => {
+                        const speed = 150;
+                        const angle = Math.random() * Math.PI * 2;
+                        const vx = Math.cos(angle) * speed;
+                        const vy = Math.sin(angle) * speed;
+
+                        b.vx = vx;
+                        b.vy = vy;
+                    });
+                }
+            }
+            if (timers.spread.update(commonTriggered ? 0 : dtMs) && spread.counter > 0) {
+                const bulletList = bulletManager.firePattern(
+                        spread.enemyX,
+                        spread.enemyY + 12,
+                        {
+                            "type": "aimed",
+                            "ways": 3,
+                            "spreadDeg": 30,
+                            "speed": 250,
+                            "bulletRadius": 5
+                        },
+                        { x: playerPos.x, y: playerPos.y }
+                    );
+
+                bulletList.forEach(b => {
+                    const angle = (-1 + Math.random() * 2) * Math.PI / 180;
+                    const vx = b.vx;
+                    const vy = b.vy;
+
+                    b.vx = vx * Math.cos(angle) - vy * Math.sin(angle);
+                    b.vy = vx * Math.sin(angle) + vy * Math.cos(angle);
+                });
+                spread.counter--;
+            }
         }
     };
 })(window);
