@@ -170,6 +170,7 @@
                 const enemy = this.enemies[i];
                 enemy.update(dtMs, this.bulletManager, this.player);
                 if (!enemy.active) {
+                    enemy.destroy();
                     this.enemies.splice(i, 1);
                 } else {
                     enemy.render(this.enemyGraphics);
@@ -273,6 +274,7 @@
                         if (killed) {
                             this.score += e.score;
                             this._spawnParticles(e.x, e.y, e.color, 12);
+                            e.destroy();
                             this.enemies.splice(j, 1);
                         }
                         break;
@@ -387,6 +389,7 @@
                 if (e.takeDamage(12)) {
                     this.score += e.score;
                     this._spawnParticles(e.x, e.y, e.color, 10);
+                    e.destroy();
                     this.enemies.splice(i, 1);
                 }
             }
@@ -525,7 +528,7 @@
         }
 
         restartStage(keepSandbox) {
-            this.enemies = [];
+            this._clearEnemies();
             this.waveBosses = [];
             this.particles = [];
             this.boss = null;
@@ -560,11 +563,18 @@
         }
 
         skipToBoss() {
-            this.enemies = [];
+            this._clearEnemies();
             this.waveBosses = [];
             this.waveManager.pendingSpawns = [];
             this.bulletManager.clearEnemyBullets();
             this._startBossWarning();
+        }
+
+        _clearEnemies() {
+            for (let i = 0; i < this.enemies.length; i++) {
+                this.enemies[i].destroy();
+            }
+            this.enemies = [];
         }
 
         setDebugOptions(opts) {

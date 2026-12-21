@@ -16,6 +16,11 @@
                     `../assets/character/player/frame_${frame}.png`
                 );
             }
+
+            ['mouse_white', 'mouse_brown', 'mouse_grey', 'mouse_red', 'mouse_green', 'mouse_rainbow']
+                .forEach((key) => {
+                    this.load.image(key, `../assets/character/enemy/stage1/${key}.png`);
+                });
         }
 
         create() {
