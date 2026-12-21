@@ -56,10 +56,12 @@
                 {
                     random: {
                         spawnX: 0,
+                        deltaX: 50,
                         dir: 1,
-                        elapsedMs: 300,
-                        interval: 300,
+                        elapsedMs: 0,
+                        interval: 50,
                         isFirst: true,
+                        bulletList: []
                     },
                     common: {
                         counter: 0,
@@ -258,22 +260,43 @@
         }
 
         _updatePhaseThree(dtMs, bulletManager, playerPos) {
-            const attackData = this.attackList[2],
-                random = attackData.random,
-                common = attackData.common;
+            const attackData = this.attackList[2];
+            const random = attackData.random;
+            const common = attackData.common;
 
+            random.elapsedMs += dtMs;
             common.elapsedMs += dtMs;
 
             if (common.isFirst || common.elapsedMs >= common.interval) {
                 common.elapsedMs = 0;
+                common.counter = ++common.counter % 2;
                 common.isFirst = false;
+                random.dir = common.counter == 1 ? 1 : -1;
+                random.spawnX = random.dir ? 0 : DanmakuEngine.CONFIG.WIDTH;
+                random.counter = 9999;
+                random.elapsedMs = random.interval;
+
+                random.bulletList.forEach(b => {
+                    const speed = 100;
+                    const angle = Math.random() * Math.PI * 2;
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed;
+
+                    b.vx = vx;
+                    b.vy = vy;
+                });
+
+                random.bulletList = [];
             }
-            if (curtain.elapsedMs >= curtain.interval && curtain.counter > 0) {
+            if (random.elapsedMs >= random.interval && random.counter > 0 &&
+                (random.dir == 1 && random.spawnX < DanmakuEngine.CONFIG.WIDTH ||
+                    random.dir == -1 && random.spawnX > 0)
+            ) {
                 this._fireBulletPhaseThree(bulletManager);
 
-                curtain.bulletList.push(bullet);
-                curtain.elapsedMs = 0;
-                curtain.counter--;
+                random.spawnX += random.deltaX * random.dir;
+                random.elapsedMs = 0;
+                random.counter--;
             }
         }
 
@@ -288,22 +311,25 @@
                 "#9C27B0", // パープル
                 "#E91E63"  // ピンク
             ];
-            const speed = 200;
+            const random = this.attackList[2].random;
+
             for (let i = 0; i < 5; i++) {
                 const xRnd = -30 + Math.random() * 60;
                 const yRnd = -30 + Math.random() * 60;
                 const color = colors[Math.floor(Math.random() * colors.length)];
-                bulletManager.spawnEnemyBullet(
-                    this.x + xRnd,
-                    150 + yRnd,
-                    0,
-                    0,
-                    {
-                        color: color,
-                        radius: 8,
-                        shape: "circle"
-                    }
-                );
+                const bullet = bulletManager.spawnEnemyBullet(
+                        random.spawnX + xRnd,
+                        150 + yRnd,
+                        0,
+                        0,
+                        {
+                            color: color,
+                            radius: 8,
+                            shape: "circle"
+                        }
+                    );
+
+                random.bulletList.push(bullet);
             }
         }
 
