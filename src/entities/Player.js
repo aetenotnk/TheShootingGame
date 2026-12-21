@@ -26,7 +26,11 @@
             this.showHitboxAlways = false;
             this.isFocused = false;
 
-            this.graphics = scene.add.graphics().setDepth(30);
+            this.sprite = scene.add.sprite(this.x, this.y, 'player-frame-000')
+                .setDisplaySize(40, 40)
+                .setDepth(30)
+                .play('player-flight');
+            this.graphics = scene.add.graphics().setDepth(31);
 
             this._setupInput();
         }
@@ -86,6 +90,7 @@
         update(dtMs) {
             if (!this.alive) {
                 this.graphics.clear();
+                this.sprite.setVisible(false);
                 return;
             }
 
@@ -165,19 +170,12 @@
 
             // 無敵時間中の点滅
             if (this.invincibleTimer > 0 && Math.floor(this.invincibleTimer / 70) % 2 === 0) {
+                this.sprite.setVisible(false);
                 return;
             }
-
-            // 機体本体（図形：将来画像に差し替え予定）
-            DanmakuEngine.ShapeRenderer.drawShape(g, 'triangle_up', this.x, this.y, 16, '#29b6f6', {
-                strokeColor: '#e1f5fe',
-                strokeWidth: 2
-            });
-
-            // 左右ウィング装飾
-            g.fillStyle(0x0288d1, 0.9);
-            g.fillTriangle(this.x - 16, this.y + 12, this.x - 6, this.y, this.x - 6, this.y + 14);
-            g.fillTriangle(this.x + 16, this.y + 12, this.x + 6, this.y, this.x + 6, this.y + 14);
+            this.sprite
+                .setPosition(this.x, this.y)
+                .setVisible(true);
 
             // 当たり判定コア（低速時またはデバッグ設定時に強調表示）
             if (this.isFocused || this.showHitboxAlways) {
@@ -192,6 +190,7 @@
         }
 
         destroy() {
+            this.sprite.destroy();
             this.graphics.destroy();
         }
     };

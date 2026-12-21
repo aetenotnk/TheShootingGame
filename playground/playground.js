@@ -98,7 +98,7 @@
             height: cfg.HEIGHT,
             parent: 'game-container',
             backgroundColor: cfg.BACKGROUND_COLOR,
-            scene: [DanmakuEngine.GameScene],
+            scene: [DanmakuEngine.BootScene, DanmakuEngine.GameScene],
             scale: {
                 mode: Phaser.Scale.FIT,
                 autoCenter: Phaser.Scale.CENTER_BOTH
