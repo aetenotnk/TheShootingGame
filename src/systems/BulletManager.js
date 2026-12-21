@@ -80,6 +80,7 @@
             b.shape = opts.shape || 'circle';
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
+            b.delayMs = opts.delay || 0;
             return b;
         }
 
@@ -164,9 +165,14 @@
         _updatePool(pool, dtSec, margin) {
             const w = this.width;
             const h = this.height;
+            const dtMs = dtSec * 1000;
             for (let i = 0; i < pool.length; i++) {
                 const b = pool[i];
                 if (!b.active) continue;
+                if(b.delayMs > 0){
+                    b.delayMs -= dtMs;
+                    continue;
+                }
                 b.x += b.vx * dtSec;
                 b.y += b.vy * dtSec;
                 if (b.x < -margin || b.x > w + margin || b.y < -margin || b.y > h + margin) {

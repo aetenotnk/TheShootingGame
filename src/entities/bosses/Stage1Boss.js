@@ -327,7 +327,8 @@
                         {
                             color: color,
                             radius: 8,
-                            shape: "circle"
+                            shape: "circle",
+                            delay: 30 * i
                         }
                     );
 
