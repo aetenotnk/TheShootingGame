@@ -112,9 +112,20 @@
                 throw new Error(`Unknown boss bullet pattern "${patternKey}".`);
             }
 
-            const timer = (this.attackTimers[key] || 0) + dtMs;
-            if (timer >= intervalMs) {
-                this.attackTimers[key] = timer - intervalMs;
+            const BossTimer = DanmakuEngine.BossTimer;
+            if (typeof BossTimer !== 'function') {
+                throw new Error('BossTimer must be loaded before using boss attack timers.');
+            }
+            let timer = this.attackTimers[key];
+            if (!timer) {
+                timer = new BossTimer(intervalMs);
+                timer.start();
+                this.attackTimers[key] = timer;
+            } else if (timer.intervalMs !== intervalMs) {
+                throw new Error(`Boss attack timer "${key}" cannot change its interval.`);
+            }
+
+            if (timer.update(dtMs, 'preserve')) {
                 if (!this.bulletStates[key]) {
                     this.bulletStates[key] = { spiralAngle: 0, radialOffset: 0 };
                 }
@@ -125,8 +136,6 @@
                     playerPos,
                     this.bulletStates[key]
                 );
-            } else {
-                this.attackTimers[key] = timer;
             }
         }
 

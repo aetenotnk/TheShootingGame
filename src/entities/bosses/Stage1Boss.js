@@ -12,26 +12,17 @@
                 // Phase1のデータ
                 {
                     aimed: {
-                        elapsedMs: 0,
                         counter: 0,
-                        interval: 100,
                         enemyX: 0,
                         enemyY: 0,
                         playerX: 0,
                         playerY: 0
-                    },
-                    common: {
-                        elapsedMs: 0,
-                        interval: 1200,
-                        isFirst: true
                     }
                 },
                 // Phase2のデータ
                 {
                     curtain: {
-                        elapsedMs: 0,
                         counter: 0,
-                        interval: 100,
                         speed: 200,
                         startX: 200,
                         startY: 150,
@@ -39,16 +30,11 @@
                         dir: 1
                     },
                     spread: {
-                        elapsedMs: 0,
                         counter: 5,
-                        interval: 125,
                         enemyX: 0,
                         enemyY: 0,
                     },
                     common: {
-                        elapsedMs: 0,
-                        interval: 1200,
-                        isFirst: true,
                         counter: 0
                     }
                 },
@@ -58,24 +44,51 @@
                         spawnX: 0,
                         deltaX: 50,
                         dir: 1,
-                        elapsedMs: 0,
-                        interval: 100,
-                        isFirst: true,
                         bulletList: []
                     },
                     common: {
-                        counter: 0,
-                        elapsedMs: 0,
-                        interval: 1200,
-                        isFirst: true,
+                        counter: 0
                     }
                 }
             ];
+            const BossTimer = DanmakuEngine.BossTimer;
+            if (typeof BossTimer !== 'function') {
+                throw new Error('BossTimer must be loaded before Stage1Boss.');
+            }
+            this.phaseTimers = [
+                {
+                    aimed: new BossTimer(100),
+                    common: new BossTimer(1200)
+                },
+                {
+                    curtain: new BossTimer(100),
+                    spread: new BossTimer(125),
+                    common: new BossTimer(1200)
+                },
+                {
+                    random: new BossTimer(100),
+                    common: new BossTimer(1200)
+                }
+            ];
+            this.phaseTimers[0].aimed.start();
+            this.phaseTimers[0].common.start({ immediate: true });
             this.state = "stay";
             this.stayDuration = 3;
         }
 
         onPhaseChanged(prePhaseIndex, nextPhaseIndex) {
+            super.onPhaseChanged(prePhaseIndex, nextPhaseIndex);
+
+            const previousTimers = this.phaseTimers[prePhaseIndex];
+            if (previousTimers) {
+                Object.keys(previousTimers).forEach(key => previousTimers[key].stop());
+            }
+            const nextTimers = this.phaseTimers[nextPhaseIndex];
+            if (nextTimers) {
+                Object.keys(nextTimers).forEach(key => {
+                    nextTimers[key].start({ immediate: key === 'common' });
+                });
+            }
 
             // Phase2
             if (nextPhaseIndex == 1) {
@@ -157,22 +170,19 @@
         }
 
         _updatePhaseOne(dtMs, bulletManager, playerPos) {
-            const attackData = this.attackList[0];
+            const attackData = this.attackList[0],
+                timers = this.phaseTimers[0],
+                commonTriggered = timers.common.update(dtMs);
 
-            attackData.common.elapsedMs += dtMs;
-            attackData.aimed.elapsedMs += dtMs;
-
-            if (attackData.common.isFirst || attackData.common.elapsedMs >= attackData.common.interval) {
-                attackData.common.elapsedMs = 0;
-                attackData.common.isFirst = false;
+            if (commonTriggered) {
                 attackData.aimed.counter = 5;
-                attackData.aimed.elapsedMs = attackData.aimed.interval;
                 attackData.aimed.enemyX = this.x;
                 attackData.aimed.enemyY = this.y;
                 attackData.aimed.playerX = playerPos.x;
                 attackData.aimed.playerY = playerPos.y;
+                timers.aimed.reset({ immediate: true });
             }
-            if (attackData.aimed.elapsedMs >= attackData.aimed.interval && attackData.aimed.counter > 0) {
+            if (timers.aimed.update(commonTriggered ? 0 : dtMs) && attackData.aimed.counter > 0) {
                 bulletManager.firePattern(
                     attackData.aimed.enemyX,
                     attackData.aimed.enemyY + 12,
@@ -188,7 +198,6 @@
                     { x: attackData.aimed.playerX, y: attackData.aimed.playerY },
                 );
 
-                attackData.aimed.elapsedMs = 0;
                 attackData.aimed.counter--;
             }
         }
@@ -199,29 +208,30 @@
                 curtain = attackData.curtain,
                 spread = attackData.spread,
                 width = DanmakuEngine.CONFIG.WIDTH;
+            const timers = this.phaseTimers[1],
+                commonTriggered = timers.common.update(dtMs);
 
-            common.elapsedMs += dtMs;
-            curtain.elapsedMs += dtMs;
             curtain.startX += 100 * (dtMs / 1000) * curtain.dir;
             if (curtain.startX < 0 || curtain.startX > width) curtain.dir *= -1;
             curtain.startX = Math.max(0, Math.min(curtain.startX, width));
-            spread.elapsedMs += dtMs;
 
-            if (common.isFirst || common.elapsedMs >= common.interval) {
-                common.elapsedMs = 0;
-                common.isFirst = false;
+            let curtainWasReset = false,
+                spreadWasReset = false;
+            if (commonTriggered) {
                 common.counter = ++common.counter % 2;
                 curtain.counter = 10;
-                curtain.elapsedMs = curtain.interval;
+                timers.curtain.reset({ immediate: true });
+                curtainWasReset = true;
                 curtain.bulletList = [];
                 if (common.counter == 1) {
                     spread.counter = 5;
                     spread.enemyX = this.x;
                     spread.enemyY = this.y;
-                    spread.elapsedMs = spread.interval;
+                    timers.spread.reset({ immediate: true });
+                    spreadWasReset = true;
                 }
             }
-            if (curtain.elapsedMs >= curtain.interval && curtain.counter > 0) {
+            if (timers.curtain.update(curtainWasReset ? 0 : dtMs) && curtain.counter > 0) {
                 const bullet = bulletManager.spawnEnemyBullet(
                     curtain.startX,
                     curtain.startY,
@@ -235,14 +245,13 @@
                 );
 
                 curtain.bulletList.push(bullet);
-                curtain.elapsedMs = 0;
                 curtain.counter--;
 
                 if (curtain.counter == 0) {
                     curtain.bulletList.forEach(b => b.vy = curtain.speed);
                 }
             }
-            if (spread.elapsedMs >= spread.interval && spread.counter > 0) {
+            if (timers.spread.update(spreadWasReset ? 0 : dtMs) && spread.counter > 0) {
                 bulletManager.firePattern(
                     spread.enemyX,
                     spread.enemyY + 12,
@@ -254,7 +263,6 @@
                         "bulletRadius": 5
                     }
                 );
-                spread.elapsedMs = 0;
                 spread.counter--;
             }
         }
@@ -263,18 +271,14 @@
             const attackData = this.attackList[2];
             const random = attackData.random;
             const common = attackData.common;
+            const timers = this.phaseTimers[2],
+                commonTriggered = timers.common.update(dtMs);
 
-            random.elapsedMs += dtMs;
-            common.elapsedMs += dtMs;
-
-            if (common.isFirst || common.elapsedMs >= common.interval) {
-                common.elapsedMs = 0;
+            if (commonTriggered) {
                 common.counter = ++common.counter % 2;
-                common.isFirst = false;
                 random.dir = common.counter == 1 ? 1 : -1;
                 random.spawnX = random.dir == 1 ? 0 : DanmakuEngine.CONFIG.WIDTH;
                 random.counter = 9999;
-                random.elapsedMs = random.interval;
 
                 random.bulletList.forEach(b => {
                     const speed = 100;
@@ -288,14 +292,13 @@
 
                 random.bulletList = [];
             }
-            if (random.elapsedMs >= random.interval && random.counter > 0 &&
+            if (timers.random.update(commonTriggered ? 0 : dtMs) && random.counter > 0 &&
                 (random.dir == 1 && random.spawnX < DanmakuEngine.CONFIG.WIDTH ||
                     random.dir == -1 && random.spawnX > 0)
             ) {
                 this._fireBulletPhaseThree(bulletManager);
 
                 random.spawnX += random.deltaX * random.dir;
-                random.elapsedMs = 0;
                 random.counter--;
             }
         }
