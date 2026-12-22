@@ -284,7 +284,8 @@
             if (this.sprite) {
                 this.sprite.setPosition(this.x, this.y);
                 if (this.hitFlashMs > 0) {
-                    this.sprite.setTintFill(0xffffff);
+                    this.sprite.setTint(0xf0e0e0);
+                    this.sprite.setTintMode(Phaser.TintModes.FILL);
                 } else {
                     this.sprite.clearTint();
                 }
