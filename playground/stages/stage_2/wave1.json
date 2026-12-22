@@ -217,7 +217,35 @@
           "y": 150
         },
         "count": 5,
-        "spacing": 60
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          },
+          "2": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          }
+        }
       },
       "movement": {
         "type": "straight_line",
