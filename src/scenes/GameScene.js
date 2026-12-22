@@ -454,7 +454,6 @@
             const bx = this.boss.x;
             const by = this.boss.y;
             this.score += this.boss.score;
-            this.boss = null;
             this.bossBarBg.setVisible(false);
             this.bossBarFill.setVisible(false);
             this.bossNameText.setVisible(false);
