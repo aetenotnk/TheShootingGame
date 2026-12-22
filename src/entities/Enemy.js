@@ -261,7 +261,7 @@
         _updateMovement(dtMs, dtSec) {
             const mType = this.movement.type || 'enter';
             const duration = Math.max(100, Number(this.movement.duration) || 1000);
-            const stayDuration = Math.max(0, Number(this.movement.stayDuration) || 4500);
+            const stayDuration = Math.max(0, DanmakuEngine.toNumberOrDefault(this.movement.stayDuration, 4500));
             const tNorm = Math.min(1, this.ageMs / duration);
             const eased = easeOutCubic(tNorm);
             const context = { dtMs, dtSec, duration, stayDuration, tNorm, eased };

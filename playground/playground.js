@@ -1185,7 +1185,7 @@
                 },
                 duration: Math.max(100, Number(els.sbDuration.value) || 1000),
                 interval: Math.max(0, Number(els.sbInterval.value) || 150),
-                stayDuration: Math.max(0, Number(els.sbStayDuration.value) || 4500),
+                stayDuration: Math.max(0, DanmakuEngine.toNumberOrDefault(els.sbStayDuration.value, 4500)),
                 moveSpeedX: Number(els.sbMoveSpeedX.value) || 0,
                 moveSpeedY: Number(els.sbMoveSpeedY.value) || 0
             }
