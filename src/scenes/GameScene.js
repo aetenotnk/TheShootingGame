@@ -530,9 +530,7 @@
 
         restartStage(keepSandbox) {
             this._clearEnemies();
-            this.waveBosses = [];
             this.particles = [];
-            this.boss = null;
             this.score = 0;
             this.grazeCount = 0;
             this.bulletManager.clearAll();
@@ -565,7 +563,6 @@
 
         skipToBoss() {
             this._clearEnemies();
-            this.waveBosses = [];
             this.waveManager.pendingSpawns = [];
             this.bulletManager.clearEnemyBullets();
             this._startBossWarning();
@@ -575,7 +572,14 @@
             for (let i = 0; i < this.enemies.length; i++) {
                 this.enemies[i].destroy();
             }
+            this.waveBosses.forEach(b => b.destroy());
+            if(this.boss){
+                this.boss.destroy();
+            }
+
             this.enemies = [];
+            this.waveBosses = [];
+            this.boss = null;
         }
 
         setDebugOptions(opts) {
