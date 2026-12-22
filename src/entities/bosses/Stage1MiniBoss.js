@@ -6,7 +6,7 @@
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage1_mini_boss = class Stage1MiniBoss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, preset);
+            super(scene, {...preset, image: "mouse_mini_boss"});
             this.state = "stay";
             this.stayDuration = 0; // 止まってる時間(秒)
             this.attackList = {
@@ -103,7 +103,7 @@
                         "spreadDeg": 30,
                         "speed": 220,
                         "bulletShape": "circle",
-                        "bulletColor": "#ff5252",
+                        "bulletColor": "#52ebff",
                         "bulletRadius": 5
                     },
                     { x: this.attackList.aimed.playerX, y: this.attackList.aimed.playerY },

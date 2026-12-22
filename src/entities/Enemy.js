@@ -215,6 +215,7 @@
                     .setDisplaySize(this.radius * 2, this.radius * 2)
                     .setDepth(20)
                 : null;
+            this.faceDir = "left";
             this.phaseOffset = config.phaseOffset || 0;
 
             this.ageMs = 0;
@@ -248,7 +249,7 @@
             }
 
             // 弾幕発射（画面内にいる間）
-            if (this.bulletPattern && this.y > 10 && this.y < cfg.HEIGHT * 0.8) {
+            if (this.bulletPattern && this.y > 10 && this.y) {
                 this.fireTimerMs += dtMs;
                 const interval = this.bulletPattern.intervalMs || 1400;
                 if (this.fireTimerMs >= interval) {
@@ -261,12 +262,14 @@
         _updateMovement(dtMs, dtSec) {
             const mType = this.movement.type || 'enter';
             const duration = Math.max(100, Number(this.movement.duration) || 1000);
-            const stayDuration = Math.max(0, Number(this.movement.stayDuration) || 4500);
+            const stayDuration = Math.max(0, DanmakuEngine.toNumberOrDefault(this.movement.stayDuration, 4500));
             const tNorm = Math.min(1, this.ageMs / duration);
             const eased = easeOutCubic(tNorm);
             const context = { dtMs, dtSec, duration, stayDuration, tNorm, eased };
             const handler = MOVEMENT_HANDLERS[mType] || MOVEMENT_HANDLERS.default;
+            const x = this.x;
             handler.call(this, context);
+            this.faceDir = (this.x - x) <= 0 ? "left" : "right";
         }
 
         takeDamage(amount) {
@@ -284,10 +287,12 @@
             if (this.sprite) {
                 this.sprite.setPosition(this.x, this.y);
                 if (this.hitFlashMs > 0) {
-                    this.sprite.setTintFill(0xffffff);
+                    this.sprite.setTint(0xf0e0e0);
+                    this.sprite.setTintMode(Phaser.TintModes.FILL);
                 } else {
                     this.sprite.clearTint();
                 }
+                this.sprite.setFlipX(this.faceDir !== "left");
                 return;
             }
 

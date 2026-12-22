@@ -511,16 +511,24 @@
             fRow.className = 'wave-subrow formation-row';
             fRow.appendChild(createSelectField('隊列', formationOptions, wave.formation.type, (v) => {
                 wave.formation.type = v;
+                renderWaveList();
                 syncJsonFromWaves();
             }));
             fRow.appendChild(createNumberField('機数', wave.formation.count, { min: 1, max: 30 }, (v) => {
                 wave.formation.count = Math.max(1, v);
                 syncJsonFromWaves();
             }));
-            fRow.appendChild(createNumberField('間隔', wave.formation.spacing, { min: 10, max: 250 }, (v) => {
-                wave.formation.spacing = v;
-                syncJsonFromWaves();
-            }));
+            const spacingField = createNumberField(
+                wave.formation.type === 'train' ? '間隔 (trainでは未使用)' : '間隔',
+                wave.formation.spacing,
+                { min: 10, max: 250 },
+                (v) => {
+                    wave.formation.spacing = v;
+                    syncJsonFromWaves();
+                }
+            );
+            spacingField.querySelector('input').disabled = wave.formation.type === 'train';
+            fRow.appendChild(spacingField);
             fRow.appendChild(createNumberField('中心X', wave.formation.center.x, { min: 0, max: 400 }, (v) => {
                 wave.formation.center.x = v;
                 syncJsonFromWaves();
@@ -529,6 +537,54 @@
                 wave.formation.center.y = v;
                 syncJsonFromWaves();
             }));
+
+            const overridesTag = document.createElement('div');
+            overridesTag.className = 'wave-group-tag';
+            overridesTag.textContent = '隊列内の個別設定 (formation.overrides)';
+
+            const overridesLabel = document.createElement('label');
+            overridesLabel.textContent = 'インデックスごとの設定JSON';
+            const overridesInput = document.createElement('textarea');
+            overridesInput.rows = 3;
+            overridesInput.value = wave.formation.overrides
+                ? JSON.stringify(wave.formation.overrides, null, 2)
+                : '';
+            overridesInput.placeholder = '{\n  "2": { "hp": 30, "bulletPattern": "aimed_3way" }\n}';
+            overridesInput.style.width = '100%';
+            overridesInput.style.boxSizing = 'border-box';
+            overridesInput.style.background = '#0d1117';
+            overridesInput.style.border = '1px solid #30363d';
+            overridesInput.style.borderRadius = '4px';
+            overridesInput.style.color = '#e6edf3';
+            overridesInput.style.padding = '6px';
+            overridesInput.addEventListener('change', () => {
+                try {
+                    const value = overridesInput.value.trim();
+                    const overrides = value ? JSON.parse(value) : null;
+                    if (overrides !== null && (typeof overrides !== 'object' || Array.isArray(overrides))) {
+                        throw new Error('個別設定はインデックスをキーにしたJSONオブジェクトで指定してください');
+                    }
+                    if (overrides) {
+                        Object.keys(overrides).forEach((key) => {
+                            if (!/^(0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(Number(key))) {
+                                throw new Error(`個別設定のキー "${key}" は0始まりのインデックスで指定してください`);
+                            }
+                            const config = overrides[key];
+                            if (!config || typeof config !== 'object' || Array.isArray(config)) {
+                                throw new Error(`個別設定 "${key}" は敵設定のJSONオブジェクトで指定してください`);
+                            }
+                        });
+                        wave.formation.overrides = overrides;
+                    } else {
+                        delete wave.formation.overrides;
+                    }
+                    syncJsonFromWaves();
+                    setStatus(els.jsonStatus, '✓ 隊列内の個別設定を更新しました', 'ok');
+                } catch (err) {
+                    setStatus(els.jsonStatus, `✕ 個別設定JSONエラー: ${err.message}`, 'err');
+                }
+            });
+            overridesLabel.appendChild(overridesInput);
 
             // 3行目：敵の動き (movement)
             const mTag = document.createElement('div');
@@ -579,6 +635,8 @@
             if (wave.enemyType !== 'boss') {
                 card.appendChild(fTag);
                 card.appendChild(fRow);
+                card.appendChild(overridesTag);
+                card.appendChild(overridesLabel);
                 card.appendChild(mTag);
                 card.appendChild(mRow);
             }
@@ -1053,6 +1111,11 @@
             opt.textContent = f.label;
             els.sbFormationType.appendChild(opt);
         });
+        const updateSandboxSpacing = () => {
+            els.sbSpacing.disabled = els.sbFormationType.value === 'train';
+        };
+        els.sbFormationType.addEventListener('change', updateSandboxSpacing);
+        updateSandboxSpacing();
 
         DanmakuEngine.MOVEMENT_TYPES.forEach((m) => {
             const opt = document.createElement('option');
@@ -1172,7 +1235,7 @@
                 },
                 duration: Math.max(100, Number(els.sbDuration.value) || 1000),
                 interval: Math.max(0, Number(els.sbInterval.value) || 150),
-                stayDuration: Math.max(0, Number(els.sbStayDuration.value) || 4500),
+                stayDuration: Math.max(0, DanmakuEngine.toNumberOrDefault(els.sbStayDuration.value, 4500)),
                 moveSpeedX: Number(els.sbMoveSpeedX.value) || 0,
                 moveSpeedY: Number(els.sbMoveSpeedY.value) || 0
             }
@@ -1204,10 +1267,10 @@
     }
 
     function setupTextarea() {
-        document.querySelectorAll('textarea').forEach(textarea => {
-            textarea.addEventListener('keydown', (e) => {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.matches('textarea')) {
                 e.stopPropagation();
-            });
+            }
         });
     }
 

@@ -43,11 +43,21 @@
             this.moveData = {
                 pattern: "move_horizontal",
                 speed: 90,
-                dir: 1
+                dir: 1,
+                faceDir: "left"
             };
             this.attackTimers = {};
             this.bulletStates = {};
             this.invincibleCounter = 0;
+
+            const image = preset.image ? preset.image : null;
+            if(image){
+                this.sprite = scene.add.image(this.x, this.y, image)
+                    .setDepth(21);
+            }
+            else{
+                this.sprite = null;
+            }
         }
 
         update(dtMs, bulletManager, playerPos) {
@@ -78,7 +88,6 @@
                 const previousPhaseIndex = this.currentPhaseIndex;
                 this.currentPhaseIndex = nextPhaseIndex;
                 this.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
-                console.log(DanmakuEngine.CONFIG);
                 this.invincibleCounter = DanmakuEngine.CONFIG.BOSS.INVINCIBLE_MS_ON_PHASE_CHANGED;
                 bulletManager.clearEnemyBullets();
             }
@@ -140,6 +149,8 @@
         }
 
         move(dtSec){
+            const x = this.x;
+
             switch(this.moveData.pattern){
                 case "move_horizontal":
                     this._moveHorizontally(dtSec);
@@ -150,6 +161,8 @@
                 default:
                     throw new Error(`Move pattern ${this.moveData.pattern} is not defined.`);
             }
+
+            this.moveData.faceDir = (this.x - x) <= 0 ? "left" : "right";
         }
 
         setMoveData(moveData){
@@ -219,8 +232,29 @@
             return false;
         }
 
+        destroy(){
+            if(this.sprite){
+                this.sprite.destroy();
+                this.sprite = null;
+            }
+        }
+
         render(graphics) {
             if (!this.active) return;
+
+            if (this.sprite) {
+                this.sprite.setPosition(this.x, this.y);
+                if (this.hitFlashMs > 0) {
+                    this.sprite.setTint(0xf0e0e0);
+                    this.sprite.setTintMode(Phaser.TintModes.FILL);
+                } else {
+                    this.sprite.clearTint();
+                }
+
+                this.sprite.setFlipX(this.moveData.faceDir !== "left");
+                return;
+            }
+
             const drawColor = this.hitFlashMs > 0 ? '#ffffff' : this.color;
             DanmakuEngine.ShapeRenderer.drawShape(
                 graphics,
