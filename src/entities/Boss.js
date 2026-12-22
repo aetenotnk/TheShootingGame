@@ -43,7 +43,8 @@
             this.moveData = {
                 pattern: "move_horizontal",
                 speed: 90,
-                dir: 1
+                dir: 1,
+                faceDir: "left"
             };
             this.attackTimers = {};
             this.bulletStates = {};
@@ -87,7 +88,6 @@
                 const previousPhaseIndex = this.currentPhaseIndex;
                 this.currentPhaseIndex = nextPhaseIndex;
                 this.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
-                console.log(DanmakuEngine.CONFIG);
                 this.invincibleCounter = DanmakuEngine.CONFIG.BOSS.INVINCIBLE_MS_ON_PHASE_CHANGED;
                 bulletManager.clearEnemyBullets();
             }
@@ -149,6 +149,8 @@
         }
 
         move(dtSec){
+            const x = this.x;
+
             switch(this.moveData.pattern){
                 case "move_horizontal":
                     this._moveHorizontally(dtSec);
@@ -159,6 +161,8 @@
                 default:
                     throw new Error(`Move pattern ${this.moveData.pattern} is not defined.`);
             }
+
+            this.moveData.faceDir = (this.x - x) <= 0 ? "left" : "right";
         }
 
         setMoveData(moveData){
@@ -241,10 +245,12 @@
             if (this.sprite) {
                 this.sprite.setPosition(this.x, this.y);
                 if (this.hitFlashMs > 0) {
-                    this.sprite.setTintFill(0xffffff);
+                    this.sprite.setTint(0xffffff);
                 } else {
                     this.sprite.clearTint();
                 }
+
+                this.sprite.setFlipX(this.moveData.faceDir !== "left");
                 return;
             }
 
