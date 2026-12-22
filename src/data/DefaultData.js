@@ -193,7 +193,8 @@
         { key: 'v_shape', label: 'V字隊列 (v_shape)' },
         { key: 'vertical', label: '縦一列 (vertical)' },
         { key: 'circle', label: '円形 (circle)' },
-        { key: 'grid', label: '格子 (grid)' }
+        { key: 'grid', label: '格子 (grid)' },
+        { key: 'train', label: '連続出現 (train)' }
     ];
 
     /**

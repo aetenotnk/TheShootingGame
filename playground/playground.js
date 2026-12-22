@@ -511,16 +511,24 @@
             fRow.className = 'wave-subrow formation-row';
             fRow.appendChild(createSelectField('隊列', formationOptions, wave.formation.type, (v) => {
                 wave.formation.type = v;
+                renderWaveList();
                 syncJsonFromWaves();
             }));
             fRow.appendChild(createNumberField('機数', wave.formation.count, { min: 1, max: 30 }, (v) => {
                 wave.formation.count = Math.max(1, v);
                 syncJsonFromWaves();
             }));
-            fRow.appendChild(createNumberField('間隔', wave.formation.spacing, { min: 10, max: 250 }, (v) => {
-                wave.formation.spacing = v;
-                syncJsonFromWaves();
-            }));
+            const spacingField = createNumberField(
+                wave.formation.type === 'train' ? '間隔 (trainでは未使用)' : '間隔',
+                wave.formation.spacing,
+                { min: 10, max: 250 },
+                (v) => {
+                    wave.formation.spacing = v;
+                    syncJsonFromWaves();
+                }
+            );
+            spacingField.querySelector('input').disabled = wave.formation.type === 'train';
+            fRow.appendChild(spacingField);
             fRow.appendChild(createNumberField('中心X', wave.formation.center.x, { min: 0, max: 400 }, (v) => {
                 wave.formation.center.x = v;
                 syncJsonFromWaves();
@@ -1053,6 +1061,11 @@
             opt.textContent = f.label;
             els.sbFormationType.appendChild(opt);
         });
+        const updateSandboxSpacing = () => {
+            els.sbSpacing.disabled = els.sbFormationType.value === 'train';
+        };
+        els.sbFormationType.addEventListener('change', updateSandboxSpacing);
+        updateSandboxSpacing();
 
         DanmakuEngine.MOVEMENT_TYPES.forEach((m) => {
             const opt = document.createElement('option');

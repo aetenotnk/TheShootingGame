@@ -19,6 +19,12 @@
             const positions = [];
 
             switch (type) {
+                case 'train': {
+                    for (let i = 0; i < count; i++) {
+                        positions.push({ x: cx, y: cy });
+                    }
+                    break;
+                }
                 case 'v_shape': {
                     const mid = (count - 1) / 2;
                     for (let i = 0; i < count; i++) {
