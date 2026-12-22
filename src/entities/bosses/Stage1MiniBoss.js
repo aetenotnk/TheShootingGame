@@ -6,7 +6,7 @@
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage1_mini_boss = class Stage1MiniBoss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, preset);
+            super(scene, {...preset, image: "mouse_mini_boss"});
             this.state = "stay";
             this.stayDuration = 0; // 止まってる時間(秒)
             this.attackList = {
