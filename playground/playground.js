@@ -538,6 +538,54 @@
                 syncJsonFromWaves();
             }));
 
+            const overridesTag = document.createElement('div');
+            overridesTag.className = 'wave-group-tag';
+            overridesTag.textContent = '隊列内の個別設定 (formation.overrides)';
+
+            const overridesLabel = document.createElement('label');
+            overridesLabel.textContent = 'インデックスごとの設定JSON';
+            const overridesInput = document.createElement('textarea');
+            overridesInput.rows = 3;
+            overridesInput.value = wave.formation.overrides
+                ? JSON.stringify(wave.formation.overrides, null, 2)
+                : '';
+            overridesInput.placeholder = '{\n  "2": { "hp": 30, "bulletPattern": "aimed_3way" }\n}';
+            overridesInput.style.width = '100%';
+            overridesInput.style.boxSizing = 'border-box';
+            overridesInput.style.background = '#0d1117';
+            overridesInput.style.border = '1px solid #30363d';
+            overridesInput.style.borderRadius = '4px';
+            overridesInput.style.color = '#e6edf3';
+            overridesInput.style.padding = '6px';
+            overridesInput.addEventListener('change', () => {
+                try {
+                    const value = overridesInput.value.trim();
+                    const overrides = value ? JSON.parse(value) : null;
+                    if (overrides !== null && (typeof overrides !== 'object' || Array.isArray(overrides))) {
+                        throw new Error('個別設定はインデックスをキーにしたJSONオブジェクトで指定してください');
+                    }
+                    if (overrides) {
+                        Object.keys(overrides).forEach((key) => {
+                            if (!/^(0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(Number(key))) {
+                                throw new Error(`個別設定のキー "${key}" は0始まりのインデックスで指定してください`);
+                            }
+                            const config = overrides[key];
+                            if (!config || typeof config !== 'object' || Array.isArray(config)) {
+                                throw new Error(`個別設定 "${key}" は敵設定のJSONオブジェクトで指定してください`);
+                            }
+                        });
+                        wave.formation.overrides = overrides;
+                    } else {
+                        delete wave.formation.overrides;
+                    }
+                    syncJsonFromWaves();
+                    setStatus(els.jsonStatus, '✓ 隊列内の個別設定を更新しました', 'ok');
+                } catch (err) {
+                    setStatus(els.jsonStatus, `✕ 個別設定JSONエラー: ${err.message}`, 'err');
+                }
+            });
+            overridesLabel.appendChild(overridesInput);
+
             // 3行目：敵の動き (movement)
             const mTag = document.createElement('div');
             mTag.className = 'wave-group-tag';
@@ -587,6 +635,8 @@
             if (wave.enemyType !== 'boss') {
                 card.appendChild(fTag);
                 card.appendChild(fRow);
+                card.appendChild(overridesTag);
+                card.appendChild(overridesLabel);
                 card.appendChild(mTag);
                 card.appendChild(mRow);
             }
@@ -1217,10 +1267,10 @@
     }
 
     function setupTextarea() {
-        document.querySelectorAll('textarea').forEach(textarea => {
-            textarea.addEventListener('keydown', (e) => {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.matches('textarea')) {
                 e.stopPropagation();
-            });
+            }
         });
     }
 

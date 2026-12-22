@@ -249,7 +249,7 @@
             }
 
             // 弾幕発射（画面内にいる間）
-            if (this.bulletPattern && this.y > 10 && this.y < cfg.HEIGHT * 0.8) {
+            if (this.bulletPattern && this.y > 10 && this.y) {
                 this.fireTimerMs += dtMs;
                 const interval = this.bulletPattern.intervalMs || 1400;
                 if (this.fireTimerMs >= interval) {
