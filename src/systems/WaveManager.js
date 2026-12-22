@@ -106,6 +106,9 @@
                 count: Math.max(1, Number(w.formation.count) || 1),
                 spacing: Number(w.formation.spacing) || 60
             };
+            if (w.formation.overrides && typeof w.formation.overrides === 'object' && !Array.isArray(w.formation.overrides)) {
+                formation.overrides = w.formation.overrides;
+            }
         } else if (typeof w.formation === 'string') {
             formation = {
                 type: w.formation,
@@ -371,7 +374,8 @@
 
             for (let i = 0; i < positions.length; i++) {
                 const target = positions[i];
-                const cfg = Object.assign({}, mergedBase, {
+                const individualOverride = wave.formation.overrides && wave.formation.overrides[i];
+                const cfg = Object.assign({}, mergedBase, individualOverride || {}, {
                     x: wave.movement.from.x,
                     y: wave.movement.from.y,
                     targetX: target.x,
@@ -381,6 +385,18 @@
                     movement: Object.assign({}, wave.movement),
                     phaseOffset: i * 0.65
                 });
+
+                if (individualOverride && individualOverride.hp !== undefined) {
+                    cfg.hp = Number(individualOverride.hp);
+                }
+                if (individualOverride && individualOverride.speed !== undefined) {
+                    cfg.speed = Number(individualOverride.speed);
+                }
+                if (individualOverride && individualOverride.bulletPattern !== undefined) {
+                    cfg.bulletPattern = typeof individualOverride.bulletPattern === 'string'
+                        ? DanmakuEngine.BULLET_PATTERNS[individualOverride.bulletPattern]
+                        : individualOverride.bulletPattern;
+                }
 
                 const delayMs = i * interval;
                 if (delayMs === 0) {
