@@ -40,7 +40,8 @@
         "bulletColor": "#52ffd4",
         "bulletRadius": 5,
         "angularStepDeg": 18
-      }
+      },
+      "image": "mouse_brown"
     }
   },
   {
@@ -68,8 +69,9 @@
         "stayDuration": 10000
       }
     },
-      "enemyOverride": {
-        "hp": 5
+    "enemyOverride": {
+      "hp": 5,
+      "image": "mouse_grey"
     }
   },
   {
@@ -98,7 +100,8 @@
       }
     },
     "enemyOverride": {
-      "hp": 5
+      "hp": 5,
+      "image": "mouse_grey"
     }
   },
   {
@@ -127,7 +130,8 @@
       }
     },
     "enemyOverride": {
-      "hp": 20
+      "hp": 20,
+      "image": "mouse_white"
     }
   },
   {

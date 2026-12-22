@@ -41,7 +41,8 @@
         "bulletColor": "#ab47bc",
         "bulletRadius": 5,
         "angularStepDeg": 18
-      }
+      },
+      "image": "mouse_rainbow"
     }
   },
   {
@@ -74,7 +75,8 @@
       "bulletPattern": {
         "speed": 120,
         "intervalMs": 2000
-      }
+      },
+      "image": "mouse_white"
     }
   },
   {
@@ -107,7 +109,8 @@
       "bulletPattern": {
         "speed": 120,
         "intervalMs": 2000
-      }
+      },
+      "image": "mouse_white"
     }
   }
 ]

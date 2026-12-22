@@ -41,7 +41,8 @@
         "bulletColor": "#ff5252",
         "bulletRadius": 5,
         "angularStepDeg": 18
-      }
+      },
+      "image": "mouse_white"
     }
   },
   {
@@ -86,7 +87,8 @@
         "bulletColor": "#ff5252",
         "bulletRadius": 5,
         "angularStepDeg": 18
-      }
+      },
+      "image": "mouse_grey"
     }
   },
   {
@@ -113,7 +115,8 @@
       "moveSpeedX": -120
     },
     "enemyOverride": {
-      "hp": 10
+      "hp": 10,
+      "image": "mouse_grey"
     }
   },
   {
@@ -143,7 +146,8 @@
       "hp": 10,
       "bulletPattern": {
         "intervalMs": 500
-      }
+      },
+      "image": "mouse_white"
     }
   },
   {
@@ -169,7 +173,8 @@
       "moveSpeedX": -120
     },
     "enemyOverride": {
-      "hp": 10
+      "hp": 10,
+      "image": "mouse_grey"
     }
   }
 ]

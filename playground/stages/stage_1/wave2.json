@@ -40,7 +40,8 @@
         "bulletColor": "#ff5252",
         "bulletRadius": 5,
         "angularStepDeg": 18
-      }
+      },
+      "image": "mouse_white"
     }
   },
   {
@@ -84,7 +85,8 @@
         "bulletColor": "#ff5252",
         "bulletRadius": 5,
         "angularStepDeg": 18
-      }
+      },
+      "image": "mouse_grey"
     }
   }
 ]
