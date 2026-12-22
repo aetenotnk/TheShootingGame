@@ -6,7 +6,7 @@
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage1_boss = class Stage1Boss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, preset);
+            super(scene, {...preset, image: "mouse_boss"});
 
             this.attackList = [
                 // Phase1のデータ

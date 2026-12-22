@@ -294,6 +294,7 @@
                             const defeated = boss.takeDamage(b.damage);
                             this.score += 10;
                             if (defeated) {
+                                boss.destroy();
                                 this._onWaveBossDefeated(j);
                             }
                             break;

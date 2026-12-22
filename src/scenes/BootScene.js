@@ -17,10 +17,11 @@
                 );
             }
 
-            ['mouse_white', 'mouse_brown', 'mouse_grey', 'mouse_red', 'mouse_green', 'mouse_rainbow']
-                .forEach((key) => {
-                    this.load.image(key, `../assets/character/enemy/stage1/${key}.png`);
-                });
+            ['mouse_white', 'mouse_brown', 'mouse_grey', 'mouse_red', 'mouse_green', 'mouse_rainbow',
+                'mouse_boss'
+            ].forEach((key) => {
+                this.load.image(key, `../assets/character/enemy/stage1/${key}.png`);
+            });
         }
 
         create() {

@@ -48,6 +48,15 @@
             this.attackTimers = {};
             this.bulletStates = {};
             this.invincibleCounter = 0;
+
+            const image = preset.image ? preset.image : null;
+            if(image){
+                this.sprite = scene.add.image(this.x, this.y, image)
+                    .setDepth(21);
+            }
+            else{
+                this.sprite = null;
+            }
         }
 
         update(dtMs, bulletManager, playerPos) {
@@ -219,8 +228,25 @@
             return false;
         }
 
+        destroy(){
+            if(this.sprite){
+                this.sprite.destroy();
+            }
+        }
+
         render(graphics) {
             if (!this.active) return;
+
+            if (this.sprite) {
+                this.sprite.setPosition(this.x, this.y);
+                if (this.hitFlashMs > 0) {
+                    this.sprite.setTintFill(0xffffff);
+                } else {
+                    this.sprite.clearTint();
+                }
+                return;
+            }
+
             const drawColor = this.hitFlashMs > 0 ? '#ffffff' : this.color;
             DanmakuEngine.ShapeRenderer.drawShape(
                 graphics,
