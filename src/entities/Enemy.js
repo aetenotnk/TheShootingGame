@@ -215,6 +215,7 @@
                     .setDisplaySize(this.radius * 2, this.radius * 2)
                     .setDepth(20)
                 : null;
+            this.faceDir = "left";
             this.phaseOffset = config.phaseOffset || 0;
 
             this.ageMs = 0;
@@ -266,7 +267,9 @@
             const eased = easeOutCubic(tNorm);
             const context = { dtMs, dtSec, duration, stayDuration, tNorm, eased };
             const handler = MOVEMENT_HANDLERS[mType] || MOVEMENT_HANDLERS.default;
+            const x = this.x;
             handler.call(this, context);
+            this.faceDir = (this.x - x) <= 0 ? "left" : "right";
         }
 
         takeDamage(amount) {
@@ -289,6 +292,7 @@
                 } else {
                     this.sprite.clearTint();
                 }
+                this.sprite.setFlipX(this.faceDir !== "left");
                 return;
             }
 
