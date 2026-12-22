@@ -221,8 +221,8 @@
         "spreadDeg": 30,
         "speed": 220,
         "intervalMs": 1000,
-        "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletShape": "diamond",
+        "bulletColor": "#29b6f6",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },

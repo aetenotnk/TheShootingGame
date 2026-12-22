@@ -214,7 +214,7 @@
                         "spreadDeg": 60,
                         "speed": 220,
                         "bulletShape": "circle",
-                        "bulletColor": "#ff5252",
+                        "bulletColor": "#ffd12a",
                         "bulletRadius": 5
                     },
                     { x: attackData.aimed.playerX, y: attackData.aimed.playerY },
@@ -282,7 +282,8 @@
                         "ways": 12,
                         "spreadDeg": 360,
                         "speed": 220,
-                        "bulletRadius": 5
+                        "bulletRadius": 5,
+                        "bulletColor": "#ffd12a",
                     }
                 );
                 spread.counter--;
@@ -403,7 +404,8 @@
                             "ways": 3,
                             "spreadDeg": 30,
                             "speed": 250,
-                            "bulletRadius": 5
+                            "bulletRadius": 5,
+                            "bulletColor": "#ffd12a",
                         },
                         { x: playerPos.x, y: playerPos.y }
                     );
