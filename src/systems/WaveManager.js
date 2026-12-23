@@ -371,10 +371,29 @@
             });
 
             const interval = Math.max(0, Number(wave.movement.interval) || 0);
+            const overrideKeys = Object.keys(wave.formation.overrides || {});
 
             for (let i = 0; i < positions.length; i++) {
                 const target = positions[i];
-                const individualOverride = wave.formation.overrides && wave.formation.overrides[i];
+                // 個別オーバーライド
+                let individualOverride = wave.formation.overrides && wave.formation.overrides[i];
+                if(!individualOverride){
+                    // 大小オーバーライド
+                    overrideKeys.forEach(k => {
+                        if(DanmakuEngine.matchIndexRule(k, i)){
+                            individualOverride = wave.formation.overrides && wave.formation.overrides[k];
+                        }
+                    });
+                }
+                if(!individualOverride){
+                    // 0, 2, 4... 番目のオーバーライド
+                    if(i % 2 == 0){
+                        individualOverride = wave.formation.overrides && wave.formation.overrides["even"];
+                    }
+                    else{
+                        individualOverride = wave.formation.overrides && wave.formation.overrides["odd"];
+                    }
+                }
                 const cfg = Object.assign({}, mergedBase, individualOverride || {}, {
                     x: wave.movement.from.x,
                     y: wave.movement.from.y,
