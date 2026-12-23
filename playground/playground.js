@@ -566,8 +566,8 @@
                     }
                     if (overrides) {
                         Object.keys(overrides).forEach((key) => {
-                            if (!/^(0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(Number(key)) || !["odd", "even"].find(key) ||
-                                DanmakuEngine.isRuleString(key)) {
+                            if (!/^(0|[1-9]\d*)$/.test(key) && !Number.isSafeInteger(Number(key)) && !["odd", "even"].includes(key) &&
+                                !DanmakuEngine.isRuleString(key)) {
                                 throw new Error(`個別設定のキー "${key}" は0始まりのインデックス、またはodd, evenで指定してください`);
                             }
                             const config = overrides[key];

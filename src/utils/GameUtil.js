@@ -26,7 +26,7 @@
     }
 
     DanmakuEngine.isRuleString = function(str){
-        if(typeof str !== String) return false;
+        if(typeof str !== 'string' && str instanceof String) return false;
 
         return /^(<=\s*\d+)|(<\s*\d+)|(>=\s*\d+)|(>\s*\d+)$/.test(str.trim());
     }
