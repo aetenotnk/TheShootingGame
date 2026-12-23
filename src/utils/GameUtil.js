@@ -24,4 +24,10 @@
         if ((m = s.match(/^>\s*(\d+)$/)))  return i > Number(m[1]); // i > n より大きい
         return false;
     }
+
+    DanmakuEngine.isRuleString = function(str){
+        if(typeof str !== String) return false;
+
+        return /^(<=\s*\d+)|(<\s*\d+)|(>=\s*\d+)|(>\s*\d+)$/.test(str.trim());
+    }
 })(window);

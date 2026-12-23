@@ -371,7 +371,7 @@
             });
 
             const interval = Math.max(0, Number(wave.movement.interval) || 0);
-            const overrideKeys = Object.keys(wave.formation.overrides);
+            const overrideKeys = Object.keys(wave.formation.overrides || {});
 
             for (let i = 0; i < positions.length; i++) {
                 const target = positions[i];
