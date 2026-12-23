@@ -45,7 +45,7 @@
                 const speed = (angularSpeed * Math.PI / 180) * this.orbitRadius * dtSec; // px/秒
                 const sign = angularSpeed >= 0 ? 1 : -1;
                 this.stateData.stay.vecX = -Math.sin(angle) * speed * sign;
-                this.stateData.stay.vecY =  Math.cos(angle) * speed * sign;
+                this.stateData.stay.vecY = Math.cos(angle) * speed * sign;
             } else {
                 this.x = this.x + this.stateData.stay.vecX;
                 this.y = this.y + this.stateData.stay.vecY;
@@ -130,8 +130,72 @@
         }
     };
 
+    function createBezierArcTable(start, control1, control2, end, segments = 64) {
+        const points = new Array(segments + 1);
+        const lengths = new Array(segments + 1);
+        points[0] = { x: start.x, y: start.y };
+        lengths[0] = 0;
+
+        let totalLength = 0;
+        for (let i = 1; i <= segments; i++) {
+            const pt = cubicBezierPoint(start, control1, control2, end, i / segments);
+            const dx = pt.x - points[i - 1].x;
+            const dy = pt.y - points[i - 1].y;
+            totalLength += Math.hypot(dx, dy);
+            points[i] = pt;
+            lengths[i] = totalLength;
+        }
+
+        const last = points[segments];
+        const prev = points[segments - 1];
+        const endDx = last.x - prev.x;
+        const endDy = last.y - prev.y;
+        const endLen = Math.hypot(endDx, endDy);
+        const endDir = endLen > 0
+            ? { x: endDx / endLen, y: endDy / endLen }
+            : { x: end.x >= start.x ? 1 : -1, y: 0 };
+
+        return { points, lengths, totalLength, endDir };
+    }
+
+    function sampleBezierByDistance(table, distance) {
+        const { points, lengths, totalLength, endDir } = table;
+        if (distance <= 0) {
+            return { x: points[0].x, y: points[0].y };
+        }
+        if (distance >= totalLength) {
+            const over = distance - totalLength;
+            const last = points[points.length - 1];
+            return {
+                x: last.x + endDir.x * over,
+                y: last.y + endDir.y * over
+            };
+        }
+
+        let low = 0;
+        let high = lengths.length - 1;
+        while (low + 1 < high) {
+            const mid = (low + high) >> 1;
+            if (lengths[mid] <= distance) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+
+        const segStart = lengths[low];
+        const segLen = lengths[high] - segStart;
+        const ratio = segLen > 0 ? (distance - segStart) / segLen : 0;
+        const p0 = points[low];
+        const p1 = points[high];
+        return {
+            x: p0.x + (p1.x - p0.x) * ratio,
+            y: p0.y + (p1.y - p0.y) * ratio
+        };
+    }
+
     function moveToSide(enemy, context, cross) {
-        const { duration, stayDuration, tNorm, eased } = context;
+        const { duration, stayDuration, tNorm, eased, dtSec } = context;
         if (tNorm < 1) {
             enemy.x = enemy.startX + (enemy.targetX - enemy.startX) * eased;
             enemy.y = enemy.startY + (enemy.targetY - enemy.startY) * eased;
@@ -140,27 +204,28 @@
             enemy.x = enemy.targetX;
             enemy.y = enemy.targetY + Math.sin(hoverT * 2.2 + enemy.phaseOffset) * 4;
         } else {
-            const config = DanmakuEngine.CONFIG;
-            const nearestSide = enemy.targetX <= config.WIDTH / 2 ? -1 : 1;
-            const direction = cross ? -nearestSide : nearestSide;
-            const exitProgress = Math.min(
-                1,
-                (enemy.ageMs - duration - stayDuration) / duration
-            );
-            const end = {
-                x: direction < 0 ? -140 : config.WIDTH + 140,
-                y: enemy.targetY + 80
-            };
-            const point = cubicBezierPoint(
-                { x: enemy.targetX, y: enemy.targetY },
-                { x: enemy.targetX + direction * 100, y: enemy.targetY + 10 },
-                { x: end.x - direction * 80, y: end.y - 30 },
-                end,
-                easeInOutCubic(exitProgress)
-            );
-            const vec = new Phaser.Math.Vector2(point.x - enemy.x, point.y - enemy.y).normalize();
-            enemy.x = enemy.x + vec.x;
-            enemy.y = enemy.y + vec.y;;
+            const exit = enemy.stateData.exit;
+            if (!exit.initialized) {
+                const config = DanmakuEngine.CONFIG;
+                const nearestSide = enemy.targetX <= config.WIDTH / 2 ? -1 : 1;
+                const direction = cross ? -nearestSide : nearestSide;
+                const start = { x: enemy.x, y: enemy.y };
+                const end = {
+                    x: direction < 0 ? -130 : config.WIDTH + 130,
+                    y: enemy.y + config.HEIGHT
+                };
+                const control1 = { x: start.x + direction * 100, y: start.y + 10 };
+                const control2 = { x: end.x - direction * 80, y: end.y - 30 };
+
+                exit.table = createBezierArcTable(start, control1, control2, end, 64);
+                exit.distance = 0;
+                exit.initialized = true;
+            }
+
+            exit.distance += enemy.speed * dtSec;
+            const pos = sampleBezierByDistance(exit.table, exit.distance);
+            enemy.x = pos.x;
+            enemy.y = pos.y;
         }
     }
 
