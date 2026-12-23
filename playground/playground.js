@@ -674,6 +674,14 @@
                 if (currentEnemyOverrides[index]) {
                     entry.enemyOverride = currentEnemyOverrides[index];
                 }
+                const overrideKeys = Object.keys(currentEnemyOverrides);
+                if(!entry.enemyOverride){
+                    overrideKeys.forEach(k => {
+                        if(DanmakuEngine.matchIndexRule(k, index)){
+                            entry.enemyOverride = currentEnemyOverrides[k];
+                        }
+                    });
+                }
                 if(!entry.enemyOverride){
                     if(index % 2 == 0){
                         entry.enemyOverride = currentEnemyOverrides["even"];
