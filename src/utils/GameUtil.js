@@ -14,4 +14,14 @@
 
         throw new Error("toNumberOrDefault: Default value is not a number.");
     }
+
+    DanmakuEngine.matchIndexRule = function(expr, i){
+        const s = expr.trim();
+        let m;
+        if ((m = s.match(/^<=\s*(\d+)$/))) return i <= Number(m[1]); // i <= n 以下
+        if ((m = s.match(/^<\s*(\d+)$/)))  return i < Number(m[1]); // i < n より小さい
+        if ((m = s.match(/^>=\s*(\d+)$/))) return i >= Number(m[1]); // i >= n 以上
+        if ((m = s.match(/^>\s*(\d+)$/)))  return i > Number(m[1]); // i > n より大きい
+        return false;
+    }
 })(window);

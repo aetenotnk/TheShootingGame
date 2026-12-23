@@ -566,8 +566,8 @@
                     }
                     if (overrides) {
                         Object.keys(overrides).forEach((key) => {
-                            if (!/^(0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(Number(key))) {
-                                throw new Error(`個別設定のキー "${key}" は0始まりのインデックスで指定してください`);
+                            if (!/^(0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(Number(key)) || !["odd", "even"].find(key)) {
+                                throw new Error(`個別設定のキー "${key}" は0始まりのインデックス、またはodd, evenで指定してください`);
                             }
                             const config = overrides[key];
                             if (!config || typeof config !== 'object' || Array.isArray(config)) {
@@ -673,6 +673,14 @@
                 if (w.comment !== undefined) entry.comment = w.comment;
                 if (currentEnemyOverrides[index]) {
                     entry.enemyOverride = currentEnemyOverrides[index];
+                }
+                if(!entry.enemyOverride){
+                    if(index % 2 == 0){
+                        entry.enemyOverride = currentEnemyOverrides["even"];
+                    }
+                    else{
+                        entry.enemyOverride = currentEnemyOverrides["odd"];
+                    }
                 }
                 return entry;
             }
