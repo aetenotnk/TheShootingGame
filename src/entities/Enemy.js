@@ -212,9 +212,9 @@
                 const start = { x: enemy.x, y: enemy.y };
                 const end = {
                     x: direction < 0 ? -130 : config.WIDTH + 130,
-                    y: enemy.y + config.HEIGHT
+                    y: enemy.y + 150
                 };
-                const control1 = { x: start.x + direction * 100, y: start.y + 10 };
+                const control1 = { x: start.x + direction * 100, y: start.y + 300 };
                 const control2 = { x: end.x - direction * 80, y: end.y - 30 };
 
                 exit.table = createBezierArcTable(start, control1, control2, end, 64);
