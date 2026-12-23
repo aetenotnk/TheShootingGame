@@ -287,7 +287,14 @@
       }
     },
     "enemyOverride": {
-      "hp": 30
+      "hp": 30,
+      "bulletPattern": {
+        "type": "aimed",
+        "ways": 3,
+        "spreadDeg": 45,
+        "speed": 165,
+        "intervalMs": 1000
+      }
     }
   }
 ]
