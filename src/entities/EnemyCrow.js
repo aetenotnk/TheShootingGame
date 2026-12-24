@@ -36,9 +36,11 @@
             this._updateCrowMovement(dtMs, playerPos);
             this.faceDir = this.x <= previousX ? 'left' : 'right';
 
-            if (this.bulletPattern && this.y > 10 && this.y) {
+            const firePhase = ["stay", "exit"].includes(this.crowPhase);
+
+            if (firePhase && this.bulletPattern && this.y > 10) {
                 this.fireTimerMs += dtMs;
-                const interval = this.bulletPattern.intervalMs || 1400;
+                const interval = this.bulletPattern.intervalMs;
                 if (this.fireTimerMs >= interval) {
                     this.fireTimerMs -= interval;
                     bulletManager.firePattern(this.x, this.y, this.bulletPattern, playerPos, this.bulletState);
