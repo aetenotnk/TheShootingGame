@@ -113,13 +113,59 @@
         render(graphics) {
             super.render(graphics);
             if (
-                this.crowPhase !== 'aim' ||
-                Math.floor(this.crowPhaseElapsedMs / 180) % 2 !== 0
+                !(this.crowPhase === 'aim' ||
+                this.crowPhase === 'approach')
             ) {
                 return;
             }
-            graphics.lineStyle(2, 0xff5252, 0.9);
-            graphics.strokeCircle(this.crowAimPosition.x, this.crowAimPosition.y, 18);
+            const isApproach = this.crowPhase === "approach";
+            const alpha = isApproach ? 1 :
+                Math.floor(this.crowPhaseElapsedMs / 180) % 2 === 0 ? 0 : 1.0;
+            const aimSize = 6;
+
+            const d = this.movement.duration;
+            // 1.0 -> 0.0（最後は必ず 0）
+            const t = Math.max(0, Math.min(1, (d - this.crowPhaseElapsedMs) / d));
+            const curvedT = easeInOutCubic(t);
+            const width = isApproach ? curvedT * 20 : 20;
+
+            if(width < 5){
+                return;
+            }
+
+            const x = this.crowAimPosition.x;
+            const y = this.crowAimPosition.y;
+
+            graphics.lineStyle(aimSize, 0xff5252, alpha);
+            
+            graphics.save();
+            graphics.beginPath();
+            // 左上
+            graphics.moveTo(x - width, y - width + aimSize);
+            graphics.lineTo(x - width, y - width - aimSize / 2);
+            graphics.moveTo(x - width, y - width);
+            graphics.lineTo(x - width + aimSize, y - width);
+
+            // 右上
+            graphics.moveTo(x + width, y - width + aimSize);
+            graphics.lineTo(x + width, y - width - aimSize / 2);
+            graphics.moveTo(x + width, y - width);
+            graphics.lineTo(x + width - aimSize, y - width);
+
+            // 左下
+            graphics.moveTo(x - width, y + width - aimSize);
+            graphics.lineTo(x - width, y + width + aimSize / 2);
+            graphics.moveTo(x - width, y + width);
+            graphics.lineTo(x - width + aimSize, y + width);
+
+            // 右下
+            graphics.moveTo(x + width, y + width - aimSize);
+            graphics.lineTo(x + width, y + width + aimSize / 2);
+            graphics.moveTo(x + width, y + width);
+            graphics.lineTo(x + width - aimSize, y + width);
+
+            graphics.stroke();
+            graphics.restore();
         }
     };
 })(window);
