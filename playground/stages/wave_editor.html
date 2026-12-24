@@ -61,7 +61,6 @@
     }
     .left {
       overflow-y: auto;
-      padding: 14px;
       border-right: 1px solid var(--border);
     }
     .right {
@@ -72,10 +71,15 @@
       min-height: 0;
     }
     .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
     }
     .card {
       background: var(--panel);
@@ -84,6 +88,9 @@
       padding: 12px;
       margin-bottom: 12px;
     }
+    .card:nth-child(even){
+      background: rgb(18, 25, 36);
+    }
     .card-header {
       display: flex;
       align-items: center;
@@ -91,6 +98,7 @@
       margin-bottom: 10px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
+      cursor: pointer;
     }
     .card-header .badge {
       font-size: 11px;
@@ -103,6 +111,35 @@
     .badge.boss { background: #be123c; }
     .badge.wait { background: #b45309; }
     .card-header .spacer { flex: 1; }
+    .card-title-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .card.expanded {
+      --selected-bg: #16344a;
+      --selected-card: rgb(42, 60, 75);
+      --selected-text: #d6f3ff;
+      --selected-accent: #38bdf8;
+      background-color: var(--selected-bg);
+      color: var(--selected-text);
+
+      .sub-box {
+        background-color: var(--selected-card);
+      }
+      .sub-title{
+        color: #8fddff;
+      }
+      label, .sub-box label{
+        color: var(--selected-text);
+      }
+    }
+    .card.collapsed .card-header {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -131,7 +168,7 @@
     }
     .override-row {
       display: grid;
-      grid-template-columns: 110px 1fr 1fr auto;
+      grid-template-columns: minmax(100px, 1.2fr) minmax(70px, 0.8fr) minmax(120px, 1fr) minmax(120px, 1fr) auto;
       gap: 6px;
       align-items: end;
       margin-bottom: 6px;
@@ -204,10 +241,10 @@
     const FORMATIONS = ["line", "v_shape", "vertical", "circle", "grid", "train"];
     const MOVEMENTS = [
       "enter", "orbit", "straight_line", "enter_and_leave", "enter_and_descend",
-      "enter_and_leave_side", "enter_and_leave_cross", "pass_through", "zigzag_descent", "left_right_sweep"
+      "enter_and_leave_side", "enter_and_leave_cross", "pass_through", "zigzag_descent", "left_right_sweep", "crow"
     ];
-    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "spread_5way", "radial_12", "spiral_stream", "random_burst"];
-    const BULLET_TYPES = ["none", "aimed", "spread", "radial", "spiral", "burst"];
+    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "spread_5way", "radial_12", "spiral_stream", "random_burst"];
+    const BULLET_TYPES = ["none", "aimed", "aimed-burst", "spread", "radial", "spiral", "burst"];
     const SHAPES = ["", "triangle_down", "triangle_up", "diamond", "hexagon", "star", "square", "circle", "boss_core"];
     const IMAGES = ["", "mouse_white", "mouse_brown", "mouse_grey", "mouse_red", "mouse_green", "mouse_rainbow", "mouse_boss", "mouse_mini_boss"];
 
@@ -254,6 +291,7 @@
         }
       }
     ];
+    let expandedItem = items[0] || null;
 
     function defaultCustomBullet() {
       return {
@@ -266,6 +304,8 @@
         minSpeed: 130,
         maxSpeed: 230,
         angularStepDeg: 18,
+        burstCount: 3,
+        burstIntervalMs: 120,
         bulletShape: "circle",
         bulletColor: "#ff5252",
         bulletRadius: 5
@@ -294,6 +334,7 @@
           bpMode: "preset", bpPreset: "", bpCustom: defaultCustomBullet()
         }
       });
+      expandedItem = items[items.length - 1];
       render();
     }
 
@@ -304,6 +345,7 @@
         time: nextTime(10),
         bossId: "stage1_mini_boss"
       });
+      expandedItem = items[items.length - 1];
       render();
     }
 
@@ -314,11 +356,19 @@
         time: nextTime(5),
         duration: 10000
       });
+      expandedItem = items[items.length - 1];
       render();
     }
 
     function removeItem(i) {
-      items.splice(i, 1);
+      const removed = items.splice(i, 1)[0];
+      if (expandedItem === removed) expandedItem = items[Math.min(i, items.length - 1)] || null;
+      render();
+    }
+
+    function toggleItem(i) {
+      const selected = items[i];
+      expandedItem = expandedItem === selected ? null : selected;
       render();
     }
 
@@ -335,7 +385,13 @@
     }
 
     function addFormationOverride(i) {
-      items[i].formation.overrides.push({ key: "0", hp: "", bulletPattern: "aimed_3way" });
+      items[i].formation.overrides.push({
+        key: "0",
+        hp: "",
+        bpMode: "preset",
+        bpPreset: "aimed_3way",
+        bpCustom: defaultCustomBullet()
+      });
       render();
     }
 
@@ -351,42 +407,51 @@
     function render() {
       const container = document.getElementById("cards");
       container.innerHTML = items.map((it, i) => {
+        const isExpanded = expandedItem === it;
         if (it.kind === "wait") {
           return `
-            <div class="card">
-              <div class="card-header">
+            <div class="card ${isExpanded ? "expanded" : "collapsed"}">
+              <div class="card-header" onclick="toggleItem(${i})">
                 <span class="badge wait">WAIT</span>
                 <strong>#${i}</strong>
+                <input class="card-title-input" aria-label="comment" value="${esc(it.comment)}" placeholder="comment" onclick="event.stopPropagation()" oninput="items[${i}].comment=this.value;syncJson()">
                 <div class="spacer"></div>
-                <button class="small" onclick="moveItem(${i},-1)">↑</button>
-                <button class="small" onclick="moveItem(${i},1)">↓</button>
-                <button class="small danger" onclick="removeItem(${i})">削除</button>
+                <button class="small" onclick="event.stopPropagation();moveItem(${i},-1)">↑</button>
+                <button class="small" onclick="event.stopPropagation();moveItem(${i},1)">↓</button>
+                <button class="small danger" onclick="event.stopPropagation();removeItem(${i})">削除</button>
               </div>
-              <div class="grid-3">
-                <label>comment <input value="${esc(it.comment)}" oninput="items[${i}].comment=this.value;syncJson()"></label>
-                <label>time (秒) <input type="number" step="0.5" value="${it.time}" oninput="items[${i}].time=Number(this.value);syncJson()"></label>
-                <label>duration (ms) <input type="number" step="500" value="${it.duration}" oninput="items[${i}].duration=Number(this.value);syncJson()"></label>
-              </div>
+              ${isExpanded ? `
+                <div id="card-content-${i}" class="card-body">
+                  <div class="grid-2">
+                    <label>time (秒) <input type="number" step="0.5" value="${it.time}" oninput="items[${i}].time=Number(this.value);syncJson()"></label>
+                    <label>duration (ms) <input type="number" step="500" value="${it.duration}" oninput="items[${i}].duration=Number(this.value);syncJson()"></label>
+                  </div>
+                </div>
+              ` : ""}
             </div>
           `;
         }
 
         if (it.kind === "boss") {
           return `
-            <div class="card">
-              <div class="card-header">
+            <div class="card ${isExpanded ? "expanded" : "collapsed"}">
+              <div class="card-header" onclick="toggleItem(${i})">
                 <span class="badge boss">BOSS</span>
                 <strong>#${i}</strong>
+                <input class="card-title-input" aria-label="comment" value="${esc(it.comment)}" placeholder="comment" onclick="event.stopPropagation()" oninput="items[${i}].comment=this.value;syncJson()">
                 <div class="spacer"></div>
-                <button class="small" onclick="moveItem(${i},-1)">↑</button>
-                <button class="small" onclick="moveItem(${i},1)">↓</button>
-                <button class="small danger" onclick="removeItem(${i})">削除</button>
+                <button class="small" onclick="event.stopPropagation();moveItem(${i},-1)">↑</button>
+                <button class="small" onclick="event.stopPropagation();moveItem(${i},1)">↓</button>
+                <button class="small danger" onclick="event.stopPropagation();removeItem(${i})">削除</button>
               </div>
-              <div class="grid-3">
-                <label>comment <input value="${esc(it.comment)}" oninput="items[${i}].comment=this.value;syncJson()"></label>
-                <label>time (秒) <input type="number" step="0.5" value="${it.time}" oninput="items[${i}].time=Number(this.value);syncJson()"></label>
-                <label>bossId <select onchange="items[${i}].bossId=this.value;syncJson()">${options(BOSS_IDS, it.bossId)}</select></label>
-              </div>
+              ${isExpanded ? `
+                <div id="card-content-${i}" class="card-body">
+                  <div class="grid-2">
+                    <label>time (秒) <input type="number" step="0.5" value="${it.time}" oninput="items[${i}].time=Number(this.value);syncJson()"></label>
+                    <label>bossId <select onchange="items[${i}].bossId=this.value;syncJson()">${options(BOSS_IDS, it.bossId)}</select></label>
+                  </div>
+                </div>
+              ` : ""}
             </div>
           `;
         }
@@ -396,18 +461,20 @@
         const eo = it.enemyOverride;
 
         return `
-          <div class="card">
-            <div class="card-header">
+          <div class="card ${isExpanded ? "expanded" : "collapsed"}">
+            <div class="card-header" onclick="toggleItem(${i})">
               <span class="badge">WAVE</span>
               <strong>#${i}</strong>
+              <input class="card-title-input" aria-label="comment" value="${esc(it.comment)}" placeholder="comment" onclick="event.stopPropagation()" oninput="items[${i}].comment=this.value;syncJson()">
               <div class="spacer"></div>
-              <button class="small" onclick="moveItem(${i},-1)">↑</button>
-              <button class="small" onclick="moveItem(${i},1)">↓</button>
-              <button class="small danger" onclick="removeItem(${i})">削除</button>
+              <button class="small" onclick="event.stopPropagation();moveItem(${i},-1)">↑</button>
+              <button class="small" onclick="event.stopPropagation();moveItem(${i},1)">↓</button>
+              <button class="small danger" onclick="event.stopPropagation();removeItem(${i})">削除</button>
             </div>
 
-            <div class="grid-4">
-              <label>comment <input value="${esc(it.comment)}" placeholder="任意" oninput="items[${i}].comment=this.value;syncJson()"></label>
+            ${isExpanded ? `
+              <div id="card-content-${i}" class="card-body">
+            <div class="grid-3">
               <label>time (秒) <input type="number" step="0.5" value="${it.time}" oninput="items[${i}].time=Number(this.value);syncJson()"></label>
               <label>enemyType <select onchange="items[${i}].enemyType=this.value;syncJson()">${options(ENEMY_TYPES, it.enemyType)}</select></label>
               <label>wave.bulletPattern <select onchange="items[${i}].bulletPattern=this.value;syncJson()">${options(BULLET_PRESETS, it.bulletPattern)}</select></label>
@@ -438,9 +505,44 @@
                 <div class="override-row">
                   <label>キー (例: 2, &lt; 3, even) <input value="${esc(ov.key)}" oninput="items[${i}].formation.overrides[${oi}].key=this.value;syncJson()"></label>
                   <label>hp <input type="number" value="${ov.hp}" placeholder="任意" oninput="items[${i}].formation.overrides[${oi}].hp=this.value;syncJson()"></label>
-                  <label>bulletPattern <select onchange="items[${i}].formation.overrides[${oi}].bulletPattern=this.value;syncJson()">${options(BULLET_PRESETS, ov.bulletPattern)}</select></label>
+                  <label>弾幕指定方式
+                    <select onchange="items[${i}].formation.overrides[${oi}].bpMode=this.value;render()">
+                      <option value="preset" ${ov.bpMode !== "custom" ? "selected" : ""}>プリセットキー</option>
+                      <option value="custom" ${ov.bpMode === "custom" ? "selected" : ""}>カスタム弾幕オブジェクト</option>
+                    </select>
+                  </label>
+                  ${ov.bpMode !== "custom" ? `
+                    <label>bulletPattern <select onchange="items[${i}].formation.overrides[${oi}].bpPreset=this.value;syncJson()">${options(BULLET_PRESETS, ov.bpPreset)}</select></label>
+                  ` : `
+                    <label>custom.type <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.type=this.value;render()">${options(BULLET_TYPES, ov.bpCustom.type)}</select></label>
+                  `}
                   <button class="small danger" onclick="removeFormationOverride(${i},${oi})">×</button>
                 </div>
+                ${ov.bpMode === "custom" ? `
+                  <div class="grid-4">
+                    <label>ways <input type="number" value="${ov.bpCustom.ways}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.ways=Number(this.value);syncJson()"></label>
+                    <label>spreadDeg <input type="number" value="${ov.bpCustom.spreadDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.spreadDeg=Number(this.value);syncJson()"></label>
+                    <label>speed <input type="number" value="${ov.bpCustom.speed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.speed=Number(this.value);syncJson()"></label>
+                    <label>intervalMs <input type="number" value="${ov.bpCustom.intervalMs}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.intervalMs=Number(this.value);syncJson()"></label>
+                  </div>
+                  ${ov.bpCustom.type === "aimed-burst" ? `
+                    <div class="grid-2">
+                      <label>burstCount <input type="number" min="1" step="1" value="${ov.bpCustom.burstCount}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.burstCount=Number(this.value);syncJson()"></label>
+                      <label>burstIntervalMs <input type="number" min="1" value="${ov.bpCustom.burstIntervalMs}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.burstIntervalMs=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
+                  <div class="grid-4">
+                    <label>baseAngleDeg <input type="number" value="${ov.bpCustom.baseAngleDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
+                    <label>angularStepDeg <input type="number" value="${ov.bpCustom.angularStepDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.angularStepDeg=Number(this.value);syncJson()"></label>
+                    <label>minSpeed <input type="number" value="${ov.bpCustom.minSpeed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.minSpeed=Number(this.value);syncJson()"></label>
+                    <label>maxSpeed <input type="number" value="${ov.bpCustom.maxSpeed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.maxSpeed=Number(this.value);syncJson()"></label>
+                  </div>
+                  <div class="grid-3">
+                    <label>bulletShape <input value="${esc(ov.bpCustom.bulletShape)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;syncJson()"></label>
+                    <label>bulletColor <input value="${esc(ov.bpCustom.bulletColor)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()"></label>
+                    <label>bulletRadius <input type="number" value="${ov.bpCustom.bulletRadius}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
+                  </div>
+                ` : ""}
               `).join("")}
             </div>
 
@@ -490,7 +592,7 @@
                   ${eo.bpMode === "preset" ? `
                     <label>bulletPattern <select onchange="items[${i}].enemyOverride.bpPreset=this.value;syncJson()">${options(BULLET_PRESETS, eo.bpPreset)}</select></label>
                   ` : `
-                    <label>custom.type <select onchange="items[${i}].enemyOverride.bpCustom.type=this.value;syncJson()">${options(BULLET_TYPES, eo.bpCustom.type)}</select></label>
+                    <label>custom.type <select onchange="items[${i}].enemyOverride.bpCustom.type=this.value;render()">${options(BULLET_TYPES, eo.bpCustom.type)}</select></label>
                   `}
                 </div>
                 ${eo.bpMode === "custom" ? `
@@ -500,6 +602,12 @@
                     <label>speed <input type="number" value="${eo.bpCustom.speed}" oninput="items[${i}].enemyOverride.bpCustom.speed=Number(this.value);syncJson()"></label>
                     <label>intervalMs <input type="number" value="${eo.bpCustom.intervalMs}" oninput="items[${i}].enemyOverride.bpCustom.intervalMs=Number(this.value);syncJson()"></label>
                   </div>
+                  ${eo.bpCustom.type === "aimed-burst" ? `
+                    <div class="grid-2">
+                      <label>burstCount <input type="number" min="1" step="1" value="${eo.bpCustom.burstCount}" oninput="items[${i}].enemyOverride.bpCustom.burstCount=Number(this.value);syncJson()"></label>
+                      <label>burstIntervalMs <input type="number" min="1" value="${eo.bpCustom.burstIntervalMs}" oninput="items[${i}].enemyOverride.bpCustom.burstIntervalMs=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                   <div class="grid-4">
                     <label>baseAngleDeg <input type="number" value="${eo.bpCustom.baseAngleDeg}" oninput="items[${i}].enemyOverride.bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
                     <label>angularStepDeg <input type="number" value="${eo.bpCustom.angularStepDeg}" oninput="items[${i}].enemyOverride.bpCustom.angularStepDeg=Number(this.value);syncJson()"></label>
@@ -514,6 +622,8 @@
                 ` : ""}
               ` : ""}
             </div>
+            </div>
+            ` : ""}
           </div>
         `;
       }).join("");
@@ -561,12 +671,11 @@
             if (!ov.key) return;
             const entry = {};
             if (ov.hp !== "") entry.hp = Number(ov.hp);
-            if (ov.bulletPattern) entry.bulletPattern = ov.bulletPattern;
+            if (ov.bpMode === "custom") entry.bulletPattern = { ...ov.bpCustom };
+            else if (ov.bpPreset) entry.bulletPattern = ov.bpPreset;
             wave.formation.overrides[ov.key] = entry;
           });
         }
-
-        if (!it.comment && !it.useOverride) return wave;
 
         const wrapped = { wave };
         if (it.comment) wrapped.comment = it.comment;
@@ -635,7 +744,16 @@
               centerY: f.center?.y ?? 150,
               count: f.count ?? 1,
               spacing: f.spacing ?? 60,
-              overrides: f.overrides ? Object.entries(f.overrides).map(([k, v]) => ({ key: k, hp: v.hp ?? "", bulletPattern: typeof v.bulletPattern === "string" ? v.bulletPattern : "" })) : []
+              overrides: f.overrides ? Object.entries(f.overrides).map(([k, v]) => {
+                const isCustomBp = v.bulletPattern && typeof v.bulletPattern === "object";
+                return {
+                  key: k,
+                  hp: v.hp ?? "",
+                  bpMode: isCustomBp ? "custom" : "preset",
+                  bpPreset: isCustomBp ? "" : (v.bulletPattern || ""),
+                  bpCustom: isCustomBp ? { ...defaultCustomBullet(), ...v.bulletPattern } : defaultCustomBullet()
+                };
+              }) : []
             },
             movement: {
               type: m.type || "enter",
@@ -663,6 +781,7 @@
             }
           };
         });
+        expandedItem = items[0] || null;
         render();
       } catch (e) {
         alert("JSON解析エラー: " + e.message);

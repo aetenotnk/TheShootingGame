@@ -5,7 +5,7 @@
 
     /**
      * 弾幕パターン定義
-     * type: 'none' | 'aimed' | 'spread' | 'radial' | 'spiral' | 'burst'
+     * type: 'none' | 'aimed' | 'aimed-burst' | 'spread' | 'radial' | 'spiral' | 'burst'
      */
     DanmakuEngine.BULLET_PATTERNS = {
         none: {
@@ -36,6 +36,19 @@
             spreadDeg: 28,
             speed: 210,
             intervalMs: 1600,
+            bulletShape: 'diamond',
+            bulletColor: '#ff7043',
+            bulletRadius: 6
+        },
+        aimed_3way_burst: {
+            label: '自機狙い 3-way × 3点バースト',
+            type: 'aimed-burst',
+            ways: 3,
+            spreadDeg: 28,
+            burstCount: 3,
+            burstIntervalMs: 120,
+            speed: 210,
+            intervalMs: 1800,
             bulletShape: 'diamond',
             bulletColor: '#ff7043',
             bulletRadius: 6
@@ -210,7 +223,8 @@
         { key: 'enter_and_leave_cross', label: '入場・滞在後にクロス退場 (enter_and_leave_cross)' },
         { key: 'pass_through', label: '隊列位置を通過して降下 (pass_through)' },
         { key: 'zigzag_descent', label: '隊列からジグザグ降下 (zigzag_descent)' },
-        { key: 'left_right_sweep', label: '左右から進入・横断 (left_right_sweep)' }
+        { key: 'left_right_sweep', label: '左右から進入・横断 (left_right_sweep)' },
+        { key: 'crow', label: '照準後に移動・クロス退場 (crow)' }
     ];
 
     /**
