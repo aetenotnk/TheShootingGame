@@ -5,7 +5,7 @@
 
     /**
      * 弾幕パターン定義
-     * type: 'none' | 'aimed' | 'spread' | 'radial' | 'spiral' | 'burst'
+     * type: 'none' | 'aimed' | 'aimed-burst' | 'spread' | 'radial' | 'spiral' | 'burst'
      */
     DanmakuEngine.BULLET_PATTERNS = {
         none: {
@@ -36,6 +36,19 @@
             spreadDeg: 28,
             speed: 210,
             intervalMs: 1600,
+            bulletShape: 'diamond',
+            bulletColor: '#ff7043',
+            bulletRadius: 6
+        },
+        aimed_3way_burst: {
+            label: '自機狙い 3-way × 3点バースト',
+            type: 'aimed-burst',
+            ways: 3,
+            spreadDeg: 28,
+            burstCount: 3,
+            burstIntervalMs: 120,
+            speed: 210,
+            intervalMs: 1800,
             bulletShape: 'diamond',
             bulletColor: '#ff7043',
             bulletRadius: 6

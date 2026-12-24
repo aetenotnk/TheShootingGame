@@ -111,6 +111,42 @@
                     ? Math.atan2(target.y - y, target.x - x)
                     : Math.PI / 2;
                 bulletList.push(...this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 0, speed, bulletOpts));
+            } else if (type === 'aimed-burst') {
+                const burstCount = pattern.burstCount === undefined ? 3 : Number(pattern.burstCount);
+                const burstIntervalMs = pattern.burstIntervalMs === undefined
+                    ? 120
+                    : Number(pattern.burstIntervalMs);
+                const intervalMs = pattern.intervalMs === undefined ? 1400 : Number(pattern.intervalMs);
+                const lastShotOffsetMs = (burstCount - 1) * burstIntervalMs;
+                if (
+                    !Number.isInteger(burstCount) ||
+                    burstCount < 1 ||
+                    !Number.isFinite(burstIntervalMs) ||
+                    burstIntervalMs < 0 ||
+                    (burstCount > 1 && burstIntervalMs === 0) ||
+                    !Number.isFinite(intervalMs) ||
+                    intervalMs <= 0 ||
+                    intervalMs < lastShotOffsetMs
+                ) {
+                    throw new RangeError('Invalid aimed-burst timing or burstCount.');
+                }
+
+                const baseAngle = target
+                    ? Math.atan2(target.y - y, target.x - x)
+                    : Math.PI / 2;
+                for (let shot = 0; shot < burstCount; shot++) {
+                    const delayMs = shot * burstIntervalMs;
+                    bulletList.push(...this._spawnFan(
+                        x,
+                        y,
+                        baseAngle,
+                        ways,
+                        pattern.spreadDeg || 0,
+                        speed,
+                        bulletOpts,
+                        delayMs
+                    ));
+                }
             } else if (type === 'spread') {
                 const baseAngle = Phaser.Math.DegToRad(pattern.baseAngleDeg !== undefined ? pattern.baseAngleDeg : 90);
                 bulletList.push(...this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 60, speed, bulletOpts));
@@ -146,17 +182,20 @@
             return bulletList;
         }
 
-        _spawnFan(x, y, centerAngle, ways, spreadDeg, speed, bulletOpts) {
+        _spawnFan(x, y, centerAngle, ways, spreadDeg, speed, bulletOpts, delayMs) {
+            const options = delayMs > 0
+                ? Object.assign({}, bulletOpts, { delay: delayMs })
+                : bulletOpts;
             if (ways === 1) {
-                return [this.spawnEnemyBullet(x, y, Math.cos(centerAngle) * speed, Math.sin(centerAngle) * speed, bulletOpts)]
+                return [this.spawnEnemyBullet(x, y, Math.cos(centerAngle) * speed, Math.sin(centerAngle) * speed, options)]
             }
-            const spreadRad = Phaser.Math.DegToRad(spreadDeg || 30);
+            const spreadRad = Phaser.Math.DegToRad(spreadDeg !== undefined ? spreadDeg : 30);
             const start = centerAngle - spreadRad / 2;
             const step = spreadRad / (ways - 1);
             const bulletList = [];
             for (let i = 0; i < ways; i++) {
                 const a = start + step * i;
-                bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(a) * speed, Math.sin(a) * speed, bulletOpts));
+                bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(a) * speed, Math.sin(a) * speed, options));
             }
 
             return bulletList;
@@ -175,12 +214,15 @@
             for (let i = 0; i < pool.length; i++) {
                 const b = pool[i];
                 if (!b.active) continue;
+                let moveDtSec = dtSec;
                 if(b.delayMs > 0){
-                    b.delayMs -= dtMs;
-                    continue;
+                    const moveDtMs = dtMs - b.delayMs;
+                    b.delayMs = Math.max(0, b.delayMs - dtMs);
+                    if (moveDtMs <= 0) continue;
+                    moveDtSec = moveDtMs / 1000;
                 }
-                b.x += b.vx * dtSec;
-                b.y += b.vy * dtSec;
+                b.x += b.vx * moveDtSec;
+                b.y += b.vy * moveDtSec;
                 if (b.x < -margin || b.x > w + margin || b.y < -margin || b.y > h + margin) {
                     b.active = false;
                 }
@@ -232,7 +274,7 @@
             eg.clear();
             for (let i = 0; i < this.enemyBullets.length; i++) {
                 const b = this.enemyBullets[i];
-                if (!b.active) continue;
+                if (!b.active || b.delayMs > 0) continue;
                 const r = b.radius;
 
                 if (b.shape === 'diamond') {

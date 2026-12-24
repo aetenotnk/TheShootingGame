@@ -320,7 +320,7 @@
             // 2. 敵弾 vs 自機
             for (let i = 0; i < eBullets.length; i++) {
                 const b = eBullets[i];
-                if (!b.active) continue;
+                if (!b.active || b.delayMs > 0) continue;
                 const dx = b.x - px;
                 const dy = b.y - py;
                 const distSq = dx * dx + dy * dy;

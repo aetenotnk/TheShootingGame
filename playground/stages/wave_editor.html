@@ -243,8 +243,8 @@
       "enter", "orbit", "straight_line", "enter_and_leave", "enter_and_descend",
       "enter_and_leave_side", "enter_and_leave_cross", "pass_through", "zigzag_descent", "left_right_sweep", "crow"
     ];
-    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "spread_5way", "radial_12", "spiral_stream", "random_burst"];
-    const BULLET_TYPES = ["none", "aimed", "spread", "radial", "spiral", "burst"];
+    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "spread_5way", "radial_12", "spiral_stream", "random_burst"];
+    const BULLET_TYPES = ["none", "aimed", "aimed-burst", "spread", "radial", "spiral", "burst"];
     const SHAPES = ["", "triangle_down", "triangle_up", "diamond", "hexagon", "star", "square", "circle", "boss_core"];
     const IMAGES = ["", "mouse_white", "mouse_brown", "mouse_grey", "mouse_red", "mouse_green", "mouse_rainbow", "mouse_boss", "mouse_mini_boss"];
 
@@ -304,6 +304,8 @@
         minSpeed: 130,
         maxSpeed: 230,
         angularStepDeg: 18,
+        burstCount: 3,
+        burstIntervalMs: 120,
         bulletShape: "circle",
         bulletColor: "#ff5252",
         bulletRadius: 5
@@ -512,7 +514,7 @@
                   ${ov.bpMode !== "custom" ? `
                     <label>bulletPattern <select onchange="items[${i}].formation.overrides[${oi}].bpPreset=this.value;syncJson()">${options(BULLET_PRESETS, ov.bpPreset)}</select></label>
                   ` : `
-                    <label>custom.type <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.type=this.value;syncJson()">${options(BULLET_TYPES, ov.bpCustom.type)}</select></label>
+                    <label>custom.type <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.type=this.value;render()">${options(BULLET_TYPES, ov.bpCustom.type)}</select></label>
                   `}
                   <button class="small danger" onclick="removeFormationOverride(${i},${oi})">×</button>
                 </div>
@@ -523,6 +525,12 @@
                     <label>speed <input type="number" value="${ov.bpCustom.speed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.speed=Number(this.value);syncJson()"></label>
                     <label>intervalMs <input type="number" value="${ov.bpCustom.intervalMs}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.intervalMs=Number(this.value);syncJson()"></label>
                   </div>
+                  ${ov.bpCustom.type === "aimed-burst" ? `
+                    <div class="grid-2">
+                      <label>burstCount <input type="number" min="1" step="1" value="${ov.bpCustom.burstCount}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.burstCount=Number(this.value);syncJson()"></label>
+                      <label>burstIntervalMs <input type="number" min="1" value="${ov.bpCustom.burstIntervalMs}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.burstIntervalMs=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                   <div class="grid-4">
                     <label>baseAngleDeg <input type="number" value="${ov.bpCustom.baseAngleDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
                     <label>angularStepDeg <input type="number" value="${ov.bpCustom.angularStepDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.angularStepDeg=Number(this.value);syncJson()"></label>
@@ -584,7 +592,7 @@
                   ${eo.bpMode === "preset" ? `
                     <label>bulletPattern <select onchange="items[${i}].enemyOverride.bpPreset=this.value;syncJson()">${options(BULLET_PRESETS, eo.bpPreset)}</select></label>
                   ` : `
-                    <label>custom.type <select onchange="items[${i}].enemyOverride.bpCustom.type=this.value;syncJson()">${options(BULLET_TYPES, eo.bpCustom.type)}</select></label>
+                    <label>custom.type <select onchange="items[${i}].enemyOverride.bpCustom.type=this.value;render()">${options(BULLET_TYPES, eo.bpCustom.type)}</select></label>
                   `}
                 </div>
                 ${eo.bpMode === "custom" ? `
@@ -594,6 +602,12 @@
                     <label>speed <input type="number" value="${eo.bpCustom.speed}" oninput="items[${i}].enemyOverride.bpCustom.speed=Number(this.value);syncJson()"></label>
                     <label>intervalMs <input type="number" value="${eo.bpCustom.intervalMs}" oninput="items[${i}].enemyOverride.bpCustom.intervalMs=Number(this.value);syncJson()"></label>
                   </div>
+                  ${eo.bpCustom.type === "aimed-burst" ? `
+                    <div class="grid-2">
+                      <label>burstCount <input type="number" min="1" step="1" value="${eo.bpCustom.burstCount}" oninput="items[${i}].enemyOverride.bpCustom.burstCount=Number(this.value);syncJson()"></label>
+                      <label>burstIntervalMs <input type="number" min="1" value="${eo.bpCustom.burstIntervalMs}" oninput="items[${i}].enemyOverride.bpCustom.burstIntervalMs=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                   <div class="grid-4">
                     <label>baseAngleDeg <input type="number" value="${eo.bpCustom.baseAngleDeg}" oninput="items[${i}].enemyOverride.bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
                     <label>angularStepDeg <input type="number" value="${eo.bpCustom.angularStepDeg}" oninput="items[${i}].enemyOverride.bpCustom.angularStepDeg=Number(this.value);syncJson()"></label>
