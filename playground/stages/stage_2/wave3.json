@@ -1,0 +1,47 @@
+[
+  {
+    "wave": {
+      "time": 0,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": -50,
+          "y": 100
+        },
+        "duration": 1500,
+        "interval": 0,
+        "stayDuration": 4500,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 30,
+      "speed": 200,
+      "bulletPattern": {
+        "type": "burst",
+        "ways": 3,
+        "spreadDeg": 30,
+        "baseAngleDeg": 0,
+        "speed": 220,
+        "intervalMs": 150,
+        "minSpeed": 130,
+        "maxSpeed": 230,
+        "angularStepDeg": 360,
+        "bulletShape": "circle",
+        "bulletColor": "#ff5252",
+        "bulletRadius": 8
+      }
+    }
+  }
+]
