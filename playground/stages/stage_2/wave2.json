@@ -154,12 +154,12 @@
         "stayDuration": 4500,
         "moveSpeedX": -100,
         "moveSpeedY": 0
-      },
-      "enemyOverride": {
-        "hp": 5,
-        "speed": 300,
-        "bulletRadius": 8
       }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "speed": 300,
+      "bulletRadius": 8
     }
   },
   {
@@ -206,10 +206,10 @@
         "moveSpeedY": 0
       }
     },
-      "enemyOverride": {
-        "hp": 5,
-        "speed": 300,
-        "bulletRadius": 8
-      }
+    "enemyOverride": {
+      "hp": 5,
+      "speed": 300,
+      "bulletRadius": 8
+    }
   }
 ]

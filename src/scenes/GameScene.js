@@ -511,7 +511,14 @@
         // ====== 外部 / Playground 連携API ======
 
         spawnEnemyFromConfig(config) {
-            const enemy = new DanmakuEngine.Enemy(this, config);
+            const isCrow = config.movement && config.movement.type === 'crow';
+            const EnemyClass = isCrow
+                ? DanmakuEngine.EnemyCrow
+                : DanmakuEngine.Enemy;
+            if (!EnemyClass) {
+                throw new Error(isCrow ? 'EnemyCrow class is not loaded.' : 'Enemy class is not loaded.');
+            }
+            const enemy = new EnemyClass(this, config);
             this.enemies.push(enemy);
             return enemy;
         }
