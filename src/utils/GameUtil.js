@@ -30,4 +30,21 @@
 
         return /^(<=\s*\d+)|(<\s*\d+)|(>=\s*\d+)|(>\s*\d+)$/.test(str.trim());
     }
+
+    const TWO_PI = Math.PI * 2;
+
+    const norm2Pi = (rad) => ((rad % TWO_PI) + TWO_PI) % TWO_PI;
+
+    // target に対する最短角差（-π 〜 +π）
+    function angleDiffRad(currentRad, targetRad) {
+        return ((currentRad - targetRad + Math.PI * 3) % TWO_PI) - Math.PI;
+    }
+
+    DanmakuEngine.crossAngle = function crossAngle(currentRad, nextRad, targetDeg){
+        const targetRad = targetDeg * Math.PI / 180;
+        const prevDiff = angleDiffRad(currentRad, targetRad);
+        const nextDiff = angleDiffRad(nextRad, targetRad);
+
+        return prevDiff * nextDiff <= 0 && Math.abs(prevDiff - nextDiff) < Math.PI;
+    }
 })(window);
