@@ -26,7 +26,7 @@
       }
     },
     "enemyOverride": {
-      "hp": 30,
+      "hp": 45,
       "speed": 200,
       "bulletPattern": {
         "type": "burst",
@@ -38,10 +38,106 @@
         "minSpeed": 130,
         "maxSpeed": 230,
         "angularStepDeg": 360,
+        "burstCount": 3,
+        "burstIntervalMs": 120,
         "bulletShape": "circle",
         "bulletColor": "#ff5252",
         "bulletRadius": 8
       }
     }
+  },
+  {
+    "time": 5,
+    "enemyType": "none",
+    "formation": {
+      "type": "line",
+      "center": {
+        "x": 200,
+        "y": 150
+      },
+      "count": 5,
+      "spacing": 60,
+      "overrides": {
+        "odd": {
+          "hp": 10,
+          "bulletPattern": {
+            "type": "aimed-burst",
+            "ways": 3,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 220,
+            "intervalMs": 1200,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "#ff5252",
+            "bulletRadius": 5
+          }
+        }
+      }
+    },
+    "movement": {
+      "type": "straight_line",
+      "from": {
+        "x": 450,
+        "y": 100
+      },
+      "duration": 1000,
+      "interval": 750,
+      "stayDuration": 4500,
+      "moveSpeedX": -100,
+      "moveSpeedY": 0
+    },
+    "hp": 5
+  },
+  {
+    "time": 7.5,
+    "enemyType": "none",
+    "formation": {
+      "type": "line",
+      "center": {
+        "x": 200,
+        "y": 150
+      },
+      "count": 5,
+      "spacing": 60,
+      "overrides": {
+        "odd": {
+          "hp": 10,
+          "bulletPattern": {
+            "type": "aimed-burst",
+            "ways": 3,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 220,
+            "intervalMs": 1200,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "#ff5252",
+            "bulletRadius": 5
+          }
+        }
+      }
+    },
+    "movement": {
+      "type": "straight_line",
+      "from": {
+        "x": -50,
+        "y": 200
+      },
+      "duration": 1000,
+      "interval": 750,
+      "stayDuration": 4500,
+      "moveSpeedX": 100,
+      "moveSpeedY": 0
+    },
+    "hp": 5
   }
 ]
