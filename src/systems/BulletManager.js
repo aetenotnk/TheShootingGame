@@ -107,6 +107,8 @@
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
             b.delayMs = opts.delay || 0;
+            b.deadDelay = opts.deadDelay || (shape === "rectangle" ? 500 : 0);
+            b.deadTimer = b.deadDelay;
             return b;
         }
 
@@ -239,7 +241,12 @@
             const dtMs = dtSec * 1000;
             for (let i = 0; i < pool.length; i++) {
                 const b = pool[i];
-                if (!b.active) continue;
+                if (!b.active){
+                    if (Number.isFinite(b.deadTimer) && b.deadTimer > 0) {
+                        b.deadTimer -= dtMs;
+                    }
+                    continue;
+                }
                 let moveDtSec = dtSec;
                 if(b.delayMs > 0){
                     const moveDtMs = dtMs - b.delayMs;
@@ -311,7 +318,17 @@
             eg.clear();
             for (let i = 0; i < this.enemyBullets.length; i++) {
                 const b = this.enemyBullets[i];
-                if (!b.active || b.delayMs > 0) continue;
+                let alpha = 1.0;
+                if (b.delayMs > 0) continue;
+                if (!b.active){
+                    if(b.deadDelay > 0 && b.deadTimer > 0){
+                        const t = b.deadDelay > 0 ? b.deadTimer / b.deadDelay : 1.0;
+                        alpha = t * t;
+                    }
+                    else{
+                        continue;
+                    }
+                }
                 const r = b.radius;
 
                 if (b.shape === 'diamond') {
@@ -348,7 +365,7 @@
                         y: b.y + x * sin + y * cos
                     }));
 
-                    eg.fillStyle(b.color, 0.95);
+                    eg.fillStyle(b.color, 0.95 * alpha);
                     eg.fillTriangle(
                         corners[0].x, corners[0].y,
                         corners[1].x, corners[1].y,
