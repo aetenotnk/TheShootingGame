@@ -30,6 +30,8 @@
                     y: 0,
                     vx: 0,
                     vy: 0,
+                    speed: 0,
+                    angularVelocity: 0,
                     radius: 4,
                     damage: 1,
                     color: 0xffffff,
@@ -67,14 +69,21 @@
         }
 
         spawnEnemyBullet(x, y, vx, vy, options) {
+            const opts = options || {};
+            const angularVelocity = opts.angularVelocity === undefined ? 0 : opts.angularVelocity;
+            if (!Number.isFinite(angularVelocity)) {
+                throw new RangeError('Enemy bullet angularVelocity must be a finite number.');
+            }
+
             const b = this._acquire(this.enemyBullets);
             if (!b) return null;
-            const opts = options || {};
             b.active = true;
             b.x = x;
             b.y = y;
             b.vx = vx;
             b.vy = vy;
+            b.speed = Math.hypot(vx, vy);
+            b.angularVelocity = angularVelocity;
             b.radius = opts.radius || 5;
             b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
             b.shape = opts.shape || 'circle';
@@ -220,6 +229,17 @@
                     b.delayMs = Math.max(0, b.delayMs - dtMs);
                     if (moveDtMs <= 0) continue;
                     moveDtSec = moveDtMs / 1000;
+                }
+                if (b.angularVelocity !== 0) {
+                    const newAngle = b.angle + b.angularVelocity * moveDtSec;
+                    const targetAngle = b.vx > 0 ? 80 : 100;
+
+                    if(!DanmakuEngine.crossAngle(b.angle, newAngle, targetAngle)){
+                        b.angle = newAngle;
+                    }
+
+                    b.vx = Math.cos(b.angle) * b.speed;
+                    b.vy = Math.sin(b.angle) * b.speed;
                 }
                 b.x += b.vx * moveDtSec;
                 b.y += b.vy * moveDtSec;
