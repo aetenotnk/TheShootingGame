@@ -3,6 +3,8 @@
 
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
+    const EAR_RATIOS = [0.52, 0.68, 0.84];
+
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage2_mini_boss = class Stage2MiniBoss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
@@ -21,6 +23,7 @@
 
             if(this.currentPhaseIndex === 0){
                 this.phaseOneMove(dtSec, bulletManager, playerPos);
+                this._firePattern("phase1_boss_attack", "radial_12", { intervalMs: 500 }, dtMs, bulletManager, playerPos);
                 this._updateRiceBarrage(dtMs, bulletManager, playerPos);
             }
         }
@@ -88,6 +91,21 @@
                     plant.stage = "growing";
                     plant.elapsedMs -= plant.warningMs;
                     firingElapsedMs = plant.elapsedMs;
+                    plant.stalkBullet = bulletManager.spawnEnemyBullet(
+                        plant.x,
+                        DanmakuEngine.CONFIG.HEIGHT,
+                        0,
+                        0,
+                        {
+                            shape: "rectangle",
+                            width: 8,
+                            height: 1,
+                            color: "#789443"
+                        }
+                    );
+                    plant.stalkBulletGeneration = plant.stalkBullet
+                        ? plant.stalkBullet.generation
+                        : null;
                     this._fireRiceGrains(plant, bulletManager);
                 }
                 if (plant.stage === "growing" || plant.stage === "shedding") {
@@ -96,12 +114,16 @@
                         plant.grainFireElapsedMs -= this.riceGrainIntervalMs;
                         this._fireRiceGrains(plant, bulletManager);
                     }
+                    this._updateRiceStalk(plant);
                 }
                 if (plant.stage === "growing" && plant.elapsedMs >= plant.growthMs) {
                     plant.stage = "shedding";
                     plant.elapsedMs -= plant.growthMs;
                 }
                 if (plant.stage === "shedding" && plant.elapsedMs >= plant.shedMs) {
+                    if (this._isRiceStalkActive(plant)) {
+                        plant.stalkBullet.active = false;
+                    }
                     this.ricePlants.splice(i, 1);
                 }
             }
@@ -160,9 +182,36 @@
             });
         }
 
+        _updateRiceStalk(plant) {
+            const stalk = plant.stalkBullet;
+            if (!this._isRiceStalkActive(plant)) return;
+
+            const height = DanmakuEngine.CONFIG.HEIGHT;
+            const growth = plant.stage === "growing"
+                ? Math.min(plant.elapsedMs / plant.growthMs, 1)
+                : 1;
+            const stemHeight = Math.max(1, plant.height * growth);
+            const topX = plant.x + plant.direction * stemHeight * 0.08;
+            const topY = height - stemHeight;
+            const dx = topX - plant.x;
+            const dy = topY - height;
+
+            stalk.x = (plant.x + topX) / 2;
+            stalk.y = (height + topY) / 2;
+            stalk.width = 8;
+            stalk.height = Math.hypot(dx, dy);
+            stalk.angle = Math.atan2(dy, dx) + Math.PI / 2;
+        }
+
+        _isRiceStalkActive(plant) {
+            return plant.stalkBullet &&
+                plant.stalkBullet.active &&
+                plant.stalkBullet.generation === plant.stalkBulletGeneration;
+        }
+
         _fireRiceGrains(plant, bulletManager) {
             const height = DanmakuEngine.CONFIG.HEIGHT;
-            const earRatios = [0.52, 0.68, 0.84];
+            const earRatios = EAR_RATIOS;
             const launchAngles = [0.75, 0.55, 0.35];
             const earIndex = plant.grainShotCount % earRatios.length;
             const growth = plant.stage === "growing"
@@ -200,12 +249,10 @@
             const height = DanmakuEngine.CONFIG.HEIGHT;
             this.ricePlants.forEach(plant => {
                 if (plant.stage === "warning") {
-                    const pulse = 0.5 + 0.5 * Math.sin(plant.elapsedMs / 42);
-                    const fade = 1 - plant.elapsedMs / plant.warningMs;
-                    graphics.fillStyle(0xff3048, (0.08 + pulse * 0.14) * fade);
+                    const t = Math.min(1, Math.max(0, plant.elapsedMs / plant.warningMs));
+                    const fade = 0.5 + 0.3 * Math.sin(plant.elapsedMs / 64);
+                    graphics.fillStyle(0xff3048, fade);
                     graphics.fillRect(plant.x - 18, 0, 36, height);
-                    graphics.fillStyle(0xff3048, (0.18 + pulse * 0.24) * fade);
-                    graphics.fillCircle(plant.x, height - 24, 10 + pulse * 7);
                     return;
                 }
 
@@ -214,15 +261,9 @@
                     : 1;
                 const stemHeight = plant.height * growth;
                 const topX = plant.x + plant.direction * stemHeight * 0.08;
-                const topY = height - stemHeight;
+                if (!this._isRiceStalkActive(plant)) return;
 
-                graphics.lineStyle(6, 0x789443, 0.95);
-                graphics.beginPath();
-                graphics.moveTo(plant.x, height);
-                graphics.lineTo(topX, topY);
-                graphics.strokePath();
-
-                [0.52, 0.68, 0.84].forEach(heightRatio => {
+                EAR_RATIOS.forEach(heightRatio => {
                     if (growth < heightRatio) return;
 
                     const branchX = plant.x + (topX - plant.x) * heightRatio;

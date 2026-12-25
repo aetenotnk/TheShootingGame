@@ -325,15 +325,23 @@
                 const dy = b.y - py;
                 const distSq = dx * dx + dy * dy;
                 const hitR = pHitR + b.radius * 0.65;
+                const hit = b.shape === 'rectangle'
+                    ? this._circleIntersectsRectangle(b, px, py, pHitR)
+                    : distSq <= hitR * hitR;
 
-                if (distSq <= hitR * hitR) {
+                if (hit) {
                     b.active = false;
                     if (this.player.takeDamage()) {
                         this._spawnParticles(px, py, '#ff5252', 16);
                         this.bulletManager.clearEnemyBullets();
                     }
                     break;
-                } else if (!b.grazed && distSq <= (pGrazeR + b.radius) * (pGrazeR + b.radius)) {
+                } else if (
+                    !b.grazed &&
+                    (b.shape === 'rectangle'
+                        ? this._circleIntersectsRectangle(b, px, py, pGrazeR)
+                        : distSq <= (pGrazeR + b.radius) * (pGrazeR + b.radius))
+                ) {
                     b.grazed = true;
                     this.grazeCount++;
                     this.score += 20;
@@ -373,6 +381,21 @@
                     }
                 }
             }
+        }
+
+        _circleIntersectsRectangle(rectangle, x, y, radius) {
+            const dx = x - rectangle.x;
+            const dy = y - rectangle.y;
+            const cos = Math.cos(rectangle.angle);
+            const sin = Math.sin(rectangle.angle);
+            const localX = dx * cos + dy * sin;
+            const localY = -dx * sin + dy * cos;
+            const closestX = Math.max(-rectangle.width / 2, Math.min(localX, rectangle.width / 2));
+            const closestY = Math.max(-rectangle.height / 2, Math.min(localY, rectangle.height / 2));
+            const distanceX = localX - closestX;
+            const distanceY = localY - closestY;
+
+            return distanceX * distanceX + distanceY * distanceY <= radius * radius;
         }
 
         useBomb() {

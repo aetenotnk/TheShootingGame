@@ -33,10 +33,13 @@
                     speed: 0,
                     angularVelocity: 0,
                     radius: 4,
+                    width: 8,
+                    height: 8,
                     damage: 1,
                     color: 0xffffff,
                     shape: 'circle',
                     angle: 0,
+                    generation: 0,
                     grazed: false
                 };
             }
@@ -55,6 +58,7 @@
         spawnPlayerBullet(x, y, vx, vy, damage, color, radius) {
             const b = this._acquire(this.playerBullets);
             if (!b) return null;
+            b.generation++;
             b.active = true;
             b.x = x;
             b.y = y;
@@ -74,9 +78,20 @@
             if (!Number.isFinite(angularVelocity)) {
                 throw new RangeError('Enemy bullet angularVelocity must be a finite number.');
             }
+            const shape = opts.shape || 'circle';
+            const radius = opts.radius || 5;
+            const width = opts.width === undefined ? radius * 2 : opts.width;
+            const height = opts.height === undefined ? radius * 2 : opts.height;
+            if (
+                shape === 'rectangle' &&
+                (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0)
+            ) {
+                throw new RangeError('Rectangle bullet width and height must be finite numbers greater than 0.');
+            }
 
             const b = this._acquire(this.enemyBullets);
             if (!b) return null;
+            b.generation++;
             b.active = true;
             b.x = x;
             b.y = y;
@@ -84,9 +99,11 @@
             b.vy = vy;
             b.speed = Math.hypot(vx, vy);
             b.angularVelocity = angularVelocity;
-            b.radius = opts.radius || 5;
+            b.radius = radius;
+            b.width = width;
+            b.height = height;
             b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
-            b.shape = opts.shape || 'circle';
+            b.shape = shape;
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
             b.delayMs = opts.delay || 0;
@@ -316,6 +333,32 @@
                     );
                     eg.fillStyle(0xffffff, 0.95);
                     eg.fillCircle(b.x, b.y, r * 0.4);
+                } else if (b.shape === 'rectangle') {
+                    const halfWidth = b.width / 2;
+                    const halfHeight = b.height / 2;
+                    const cos = Math.cos(b.angle);
+                    const sin = Math.sin(b.angle);
+                    const corners = [
+                        [-halfWidth, -halfHeight],
+                        [halfWidth, -halfHeight],
+                        [halfWidth, halfHeight],
+                        [-halfWidth, halfHeight]
+                    ].map(([x, y]) => ({
+                        x: b.x + x * cos - y * sin,
+                        y: b.y + x * sin + y * cos
+                    }));
+
+                    eg.fillStyle(b.color, 0.95);
+                    eg.fillTriangle(
+                        corners[0].x, corners[0].y,
+                        corners[1].x, corners[1].y,
+                        corners[2].x, corners[2].y
+                    );
+                    eg.fillTriangle(
+                        corners[0].x, corners[0].y,
+                        corners[2].x, corners[2].y,
+                        corners[3].x, corners[3].y
+                    );
                 } else if (b.shape === 'ring') {
                     eg.lineStyle(2.5, b.color, 1);
                     eg.strokeCircle(b.x, b.y, r);
