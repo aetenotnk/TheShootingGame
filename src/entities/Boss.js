@@ -115,8 +115,9 @@
             throw new Error(`Boss "${this.preset.id}" must implement updatePhase().`);
         }
 
-        _firePattern(key, patternKey, intervalMs, dtMs, bulletManager, playerPos) {
-            const pattern = DanmakuEngine.BULLET_PATTERNS[patternKey];
+        _firePattern(key, patternKey, _pattern, dtMs, bulletManager, playerPos) {
+            const def = DanmakuEngine.BULLET_PATTERNS[patternKey];
+            const pattern = { ...def, ..._pattern };
             if (!pattern) {
                 throw new Error(`Unknown boss bullet pattern "${patternKey}".`);
             }
@@ -127,10 +128,10 @@
             }
             let timer = this.attackTimers[key];
             if (!timer) {
-                timer = new BossTimer(intervalMs);
+                timer = new BossTimer(pattern.intervalMs);
                 timer.start();
                 this.attackTimers[key] = timer;
-            } else if (timer.intervalMs !== intervalMs) {
+            } else if (timer.intervalMs !== pattern.intervalMs) {
                 throw new Error(`Boss attack timer "${key}" cannot change its interval.`);
             }
 
