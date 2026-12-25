@@ -11,7 +11,7 @@
             this.state = "entry";
             this.ricePlants = [];
             this.recentRiceSpawnXs = [];
-            this.riceSpawnIntervalMs = 2200;
+            this.riceSpawnIntervalMs = 5000;
             this.riceSpawnElapsedMs = this.riceSpawnIntervalMs;
             this.riceGrainIntervalMs = 100;
         }
@@ -149,13 +149,13 @@
             this.ricePlants.push({
                 x,
                 direction: x < width / 2 ? 1 : -1,
-                height: 500 + Math.random() * 70,
+                height: DanmakuEngine.CONFIG.HEIGHT,
                 stage: "warning",
                 elapsedMs: 0,
                 grainFireElapsedMs: 0,
                 grainShotCount: 0,
-                warningMs: 500,
-                growthMs: 3000,
+                warningMs: 1000,
+                growthMs: 2000,
                 shedMs: 1500
             });
         }
@@ -171,12 +171,12 @@
             const heightRatio = Math.min(earRatios[earIndex], growth);
             const x = plant.x + plant.direction * plant.height * heightRatio * 0.08;
             const y = height - plant.height * heightRatio;
-            const speed = 50;
+            const speed = 50 + Math.random() * 30;
 
             [-1, 1].forEach(direction => {
                 const angle = direction > 0
-                    ? -launchAngles[earIndex]
-                    : -Math.PI + launchAngles[earIndex];
+                    ? -launchAngles[earIndex] + (-5 + Math.random() * 10) * Math.PI / 180
+                    : -Math.PI + launchAngles[earIndex]+ (-5 + Math.random() * 10) * Math.PI / 180;
                 bulletManager.spawnEnemyBullet(
                     x,
                     y,
@@ -186,7 +186,8 @@
                         shape: "needle",
                         color: "#f5c451",
                         radius: 4,
-                        angularVelocity: direction * 0.8
+                        angularVelocity: y < 100 ? 0 : direction * 0.8,
+                        speed: speed
                     }
                 );
             });
