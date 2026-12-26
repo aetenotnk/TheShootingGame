@@ -61,7 +61,7 @@
             );
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
-                'burst',
+                'random_burst',
                 { intervalMs: 500 },
                 dtMs,
                 bulletManager,
@@ -100,7 +100,7 @@
                 const bullet = record.bullet;
                 bullet.vx = 0;
                 bullet.vy = 0;
-                if (absorbed.has(record)) {
+                if (absorbed.has(record) && bullet.y < 550) {
                     record.absorbed = true;
                     record.startX = bullet.x;
                     record.startY = bullet.y;

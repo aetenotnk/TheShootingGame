@@ -117,10 +117,10 @@
 
         _firePattern(key, patternKey, _pattern, dtMs, bulletManager, playerPos) {
             const def = DanmakuEngine.BULLET_PATTERNS[patternKey];
-            const pattern = { ...def, ..._pattern };
-            if (!pattern) {
+            if (!def) {
                 throw new Error(`Unknown boss bullet pattern "${patternKey}".`);
             }
+            const pattern = { ...def, ..._pattern };
 
             const BossTimer = DanmakuEngine.BossTimer;
             if (typeof BossTimer !== 'function') {
