@@ -17,10 +17,12 @@
             this.riceSpawnElapsedMs = this.riceSpawnIntervalMs;
             this.riceGrainIntervalMs = 100;
             this.spiralDeg = 90;
+            this.spiralDir = 1;
         }
 
         onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
-            if (nextPhaseIndex === 2) {
+            if (nextPhaseIndex === 1) {
+                this.ricePlants = [];
                 this.state = "move";
                 this.setMoveData({
                     pattern: "move_target_pos",
@@ -267,13 +269,29 @@
                 intervalMs: 100,
                 shape: "circle",
                 bulletRadius: 8,
-                spreadDeg: 45,
-                ways: 8,
+                bulletColor: "#82e46f",
+                spreadDeg: 288,
                 baseAngleDeg: this.spiralDeg,
-                speed: 50,
+                speed: 100,
             };
-            this.spiralDeg += 1;
+            const pattern2 = {
+                intervalMs: 500,
+                shape: "needle",
+                bulletRadius: 5,
+                bulletColor: "#f5c451",
+                spreadDeg: 288,
+                baseAngleDeg: -this.spiralDeg,
+                speed: 130,
+            };
+            this.spiralDeg += 30 * dtMs / 1000 * this.spiralDir;
+            if(this.spiralDeg > 150){
+                this.spiralDir = -1;
+            }
+            else if(this.spiralDeg < 30){
+                this.spiralDir = 1;
+            }
             this._firePattern("phase2_boss_attack", "spread_5way", pattern, dtMs, bulletManager, playerPos);
+            this._firePattern("phase2_boss_attack_2", "spread_5way", pattern2, dtMs, bulletManager, playerPos);
         }
 
         render(graphics) {

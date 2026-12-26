@@ -139,5 +139,20 @@
       "moveSpeedY": 0
     },
     "hp": 5
+  },
+  {
+    "event": {
+      "type": "wait",
+      "time": 59,
+      "duration": 2000
+    }
+  },
+  {
+    "comment": "Stage2_wave3_boss",
+    "wave": {
+      "time": 60,
+      "enemyType": "boss",
+      "bossId": "stage2_mini_boss"
+    }
   }
 ]
