@@ -8,27 +8,27 @@
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage2_mini_boss = class Stage2MiniBoss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, {...preset, image: null});
+            super(scene, { ...preset, image: null });
 
             this.state = "entry";
             this.ricePlants = [];
             this.recentRiceSpawnXs = [];
             this.riceSpawnIntervalMs = 5000;
             this.riceSpawnElapsedMs = this.riceSpawnIntervalMs;
-            this.riceGrainIntervalMs = 100;
+            this.riceGrainIntervalMs = 500;
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
             const dtSec = dtMs / 1000;
 
-            if(this.currentPhaseIndex === 0){
+            if (this.currentPhaseIndex === 0) {
                 this.phaseOneMove(dtSec, bulletManager, playerPos);
-                this._firePattern("phase1_boss_attack", "radial_12", { intervalMs: 500 }, dtMs, bulletManager, playerPos);
+                this._firePattern("phase1_boss_attack", "radial_12", { intervalMs: 1000 }, dtMs, bulletManager, playerPos);
                 this._updateRiceBarrage(dtMs, bulletManager, playerPos);
             }
         }
 
-        phaseOneMove(dtSec, bulletManager, playerPos){
+        phaseOneMove(dtSec, bulletManager, playerPos) {
             switch (this.state) {
                 case "entry":
                     const pos = this._getOtherSideRandomPos();
@@ -75,7 +75,7 @@
         move(dtSec, bulletManager, playerPos) {
             super.move(dtSec);
 
-            if(this.moveData.isEnd){
+            if (this.moveData.isEnd) {
                 this.state = "stay";
                 this.stayDuration = 3;
             }
@@ -220,12 +220,12 @@
             const heightRatio = Math.min(earRatios[earIndex], growth);
             const x = plant.x + plant.direction * plant.height * heightRatio * 0.08;
             const y = height - plant.height * heightRatio;
-            const speed = 50 + Math.random() * 30;
+            const speed = 50 + Math.random() * 50;
 
             [-1, 1].forEach(direction => {
                 const angle = direction > 0
                     ? -launchAngles[earIndex] + (-5 + Math.random() * 10) * Math.PI / 180
-                    : -Math.PI + launchAngles[earIndex]+ (-5 + Math.random() * 10) * Math.PI / 180;
+                    : -Math.PI + launchAngles[earIndex] + (-5 + Math.random() * 10) * Math.PI / 180;
                 bulletManager.spawnEnemyBullet(
                     x,
                     y,
@@ -235,7 +235,7 @@
                         shape: "needle",
                         color: "#f5c451",
                         radius: 4,
-                        angularVelocity: y < 100 ? 0 : direction * 0.8,
+                        angularVelocity: y < 100 ? 0 : direction * 0.5,
                         speed: speed
                     }
                 );
