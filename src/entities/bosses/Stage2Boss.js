@@ -9,10 +9,10 @@
             super(scene, { ...preset, image: null });
 
             this.phaseOneState = 'launch';
-            this.phaseOneLaunchCount = 5;
             this.phaseOneBullets = [];
             this.phaseOneElapsedMs = 0;
             this.phaseOneTravelMs = 1800;
+            this.phaseOneFireIntervalMs = 100;
             this.phaseOneStopMs = 1000;
             this.phaseOneAbsorbMs = 2000;
             this.phaseOneCooldownMs = 700;
@@ -27,48 +27,36 @@
 
             if (this.phaseOneState === 'launch') {
                 this._launchPhaseOneBullets(dtMs, bulletManager, playerPos);
+                this.phaseOneElapsedMs += dtMs;
+                if (this.phaseOneElapsedMs >= this.phaseOneTravelMs) {
+                    this._stopAndSplitBullets();
+                }
                 return;
             }
 
             this.phaseOneElapsedMs += dtMs;
-            if (this.phaseOneState === 'travel' && this.phaseOneElapsedMs >= this.phaseOneTravelMs) {
-                this._stopAndSplitBullets();
-            } else if (this.phaseOneState === 'stopped' && this.phaseOneElapsedMs >= this.phaseOneStopMs) {
+            if (this.phaseOneState === 'stopped' && this.phaseOneElapsedMs >= this.phaseOneStopMs) {
                 this.phaseOneElapsedMs = 0;
                 this.phaseOneState = 'absorb';
             } else if (this.phaseOneState === 'absorb') {
                 this._updateAbsorbingBullets();
             } else if (this.phaseOneState === 'cooldown' && this.phaseOneElapsedMs >= this.phaseOneCooldownMs) {
+                this.phaseOneElapsedMs = 0;
                 this.phaseOneState = 'launch';
             }
         }
 
         _launchPhaseOneBullets(dtMs, bulletManager, playerPos) {
-            const bullets = bulletManager.firePattern(
-                this.x,
-                this.y,
-                {
-                    type: 'burst',
-                    ways: 100,
-                    intervalMs: 100,
-                    speed: 135,
-                    minSpeed: 130,
-                    maxSpeed: 230,
-                    bulletShape: 'circle',
-                    bulletColor: '#f5c451',
-                    bulletRadius: 5
-                }
-            );
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
                 'random_burst',
-                { intervalMs: 500 },
+                { intervalMs: this.phaseOneFireIntervalMs },
                 dtMs,
                 bulletManager,
                 playerPos
             );
 
-            const bulletRecords = [...bullets, ...additionalBullets]
+            const bulletRecords = additionalBullets
                 .filter(bullet => bullet && bullet.active)
                 .map(bullet => ({
                     bullet: bullet,
@@ -77,12 +65,6 @@
                     vy: bullet.vy
                 }));
             this.phaseOneBullets.push(...bulletRecords);
-            this.phaseOneElapsedMs = 0;
-            this.phaseOneLaunchCount--;
-            if(this.phaseOneLaunchCount <= 0){
-                this.phaseOneLaunchCount = 5;
-                this.phaseOneState = 'travel';
-            }
         }
 
         _stopAndSplitBullets() {
