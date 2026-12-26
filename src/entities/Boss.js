@@ -51,11 +51,11 @@
             this.invincibleCounter = 0;
 
             const image = preset.image ? preset.image : null;
-            if(image){
+            if (image) {
                 this.sprite = scene.add.image(this.x, this.y, image)
                     .setDepth(21);
             }
-            else{
+            else {
                 this.sprite = null;
             }
         }
@@ -64,7 +64,7 @@
             if (!this.active) return;
 
             this.ageMs += dtMs;
-            if(this.invincibleCounter > 0){
+            if (this.invincibleCounter > 0) {
                 this.invincibleCounter -= dtMs;
             }
             const dtSec = dtMs / 1000;
@@ -106,7 +106,7 @@
             return this.phaseHp.length - 1;
         }
 
-        onPhaseChanged() {
+        onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
             this.attackTimers = {};
             this.bulletStates = {};
         }
@@ -149,10 +149,10 @@
             }
         }
 
-        move(dtSec){
+        move(dtSec) {
             const x = this.x;
 
-            switch(this.moveData.pattern){
+            switch (this.moveData.pattern) {
                 case "move_horizontal":
                     this._moveHorizontally(dtSec);
                     break;
@@ -166,11 +166,11 @@
             this.moveData.faceDir = (this.x - x) <= 0 ? "left" : "right";
         }
 
-        setMoveData(moveData){
+        setMoveData(moveData) {
             this.moveData = { ...moveData };
         }
 
-        changeSpeed(speed){
+        changeSpeed(speed) {
             this.moveData.speed = speed;
         }
 
@@ -188,27 +188,27 @@
             this.y = this.targetY + Math.sin(this.ageMs / 550) * 14;
         }
 
-        _getOtherSideRandomPos(){
+        _getOtherSideRandomPos() {
             const stageWidth = DanmakuEngine.CONFIG.WIDTH,
                 margin = 60,
                 halfWidth = stageWidth / 2,
                 x = this.x < halfWidth
-                ? DanmakuEngine.CONFIG.WIDTH / 2 + Math.random() * (halfWidth - margin)
-                : margin + Math.random() * (halfWidth - margin),
+                    ? DanmakuEngine.CONFIG.WIDTH / 2 + Math.random() * (halfWidth - margin)
+                    : margin + Math.random() * (halfWidth - margin),
                 y = 100 + Math.random() * 150; // [100 ~ 250)
 
             return { x: x, y: y };
         }
 
-        _moveTargetPos(dtSec){
-            if(!this.moveData.targetX || !this.moveData.targetY){
+        _moveTargetPos(dtSec) {
+            if (!this.moveData.targetX || !this.moveData.targetY) {
                 throw new Error("Target positon is nothing.");
             }
-            if(!this.moveData.duration){
+            if (!this.moveData.duration) {
                 throw new Error("Move duration is nothing.");
             }
 
-            if(!this.moveData.elapsed){
+            if (!this.moveData.elapsed) {
                 this.moveData.elapsed = 0;
             }
             const t = Math.min(this.moveData.elapsed / this.moveData.duration, 1);
@@ -221,7 +221,7 @@
         }
 
         takeDamage(amount) {
-            if(this.invincibleCounter > 0) return false;
+            if (this.invincibleCounter > 0) return false;
             if (this.entering) return false; // 登場中無敵
             this.hp -= amount;
             this.hitFlashMs = 55;
@@ -233,8 +233,8 @@
             return false;
         }
 
-        destroy(){
-            if(this.sprite){
+        destroy() {
+            if (this.sprite) {
                 this.sprite.destroy();
                 this.sprite = null;
             }

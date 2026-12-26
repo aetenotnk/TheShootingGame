@@ -18,6 +18,20 @@
             this.riceGrainIntervalMs = 100;
         }
 
+        onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
+            if (nextPhaseIndex === 2) {
+                this.state = "move";
+                this.setMoveData({
+                    pattern: "move_target_pos",
+                    targetX: DanmakuEngine.CONFIG.WIDTH / 2,
+                    targetY: 300,
+                    startX: this.x,
+                    startY: this.y,
+                    duration: 1
+                });
+            }
+        }
+
         updatePhase(dtMs, bulletManager, playerPos) {
             const dtSec = dtMs / 1000;
 
@@ -27,8 +41,8 @@
                 this._updateRiceBarrage(dtMs, bulletManager, playerPos);
             }
             else if (this.currentPhaseIndex === 1) {
-                // this.phaseOneMove(dtSec, bulletManager, playerPos);
-                this._PhaseTwoFire(dtMs, bulletManager, playerPos);
+                super.move(dtSec);
+                this.phaseTwoFire(dtMs, bulletManager, playerPos);
             }
         }
 
@@ -247,8 +261,15 @@
             plant.grainShotCount++;
         }
 
-        _PhaseTwoFire(dtMs, bulletManager, playerPos) {
-            this._firePattern("phase2_boss_attack", "spiral_stream", { intervalMs: 20 }, dtMs, bulletManager, playerPos);
+        phaseTwoFire(dtMs, bulletManager, playerPos) {
+            const pattern = {
+                intervalMs: 20,
+                angularStepDeg: 43,
+                shape: "circle",
+                bulletRadius: 8,
+                speed: 150
+            };
+            this._firePattern("phase2_boss_attack", "spiral_stream", pattern, dtMs, bulletManager, playerPos);
         }
 
         render(graphics) {
