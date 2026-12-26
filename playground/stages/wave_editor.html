@@ -48,6 +48,7 @@
       padding: 6px 9px;
       font-size: 12px;
     }
+    input[type="color"] { width: 100%; min-height: 30px; padding: 2px; cursor: pointer; }
     button { cursor: pointer; font-weight: 600; }
     button:hover, select:hover, input:focus { border-color: var(--accent); outline: none; }
     button.primary { background: #0284c7; border-color: #38bdf8; }
@@ -539,7 +540,7 @@
                   </div>
                   <div class="grid-3">
                     <label>bulletShape <input value="${esc(ov.bpCustom.bulletShape)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;syncJson()"></label>
-                    <label>bulletColor <input value="${esc(ov.bpCustom.bulletColor)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()"></label>
+                    <label>bulletColor <input type="color" value="${esc(ov.bpCustom.bulletColor)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()"></label>
                     <label>bulletRadius <input type="number" value="${ov.bpCustom.bulletRadius}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
                   </div>
                 ` : ""}
@@ -573,7 +574,7 @@
                 <div class="grid-4">
                   <label>shape <select onchange="items[${i}].enemyOverride.shape=this.value;syncJson()">${options(SHAPES, eo.shape)}</select></label>
                   <label>image <select onchange="items[${i}].enemyOverride.image=this.value;syncJson()">${options(IMAGES, eo.image)}</select></label>
-                  <label>color <input value="${esc(eo.color)}" placeholder="#66bb6a" oninput="items[${i}].enemyOverride.color=this.value;syncJson()"></label>
+                  <label>color <input type="color" value="${esc(eo.color || "#66bb6a")}" oninput="items[${i}].enemyOverride.color=this.value;syncJson()"></label>
                   <label>hp <input type="number" value="${eo.hp}" oninput="items[${i}].enemyOverride.hp=this.value;syncJson()"></label>
                 </div>
                 <div class="grid-4">
@@ -616,7 +617,7 @@
                   </div>
                   <div class="grid-3">
                     <label>bulletShape <input value="${esc(eo.bpCustom.bulletShape)}" oninput="items[${i}].enemyOverride.bpCustom.bulletShape=this.value;syncJson()"></label>
-                    <label>bulletColor <input value="${esc(eo.bpCustom.bulletColor)}" oninput="items[${i}].enemyOverride.bpCustom.bulletColor=this.value;syncJson()"></label>
+                    <label>bulletColor <input type="color" value="${esc(eo.bpCustom.bulletColor)}" oninput="items[${i}].enemyOverride.bpCustom.bulletColor=this.value;syncJson()"></label>
                     <label>bulletRadius <input type="number" value="${eo.bpCustom.bulletRadius}" oninput="items[${i}].enemyOverride.bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
                   </div>
                 ` : ""}

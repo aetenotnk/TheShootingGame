@@ -1,0 +1,52 @@
+[
+  {
+    "time": 0,
+    "enemyType": "none",
+    "formation": {
+      "type": "grid",
+      "center": {
+        "x": 200,
+        "y": 250
+      },
+      "count": 12,
+      "spacing": 100,
+      "overrides": {
+        "4": {
+          "hp": 30,
+          "bulletPattern": {
+            "type": "spiral",
+            "ways": 3,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 180,
+            "intervalMs": 100,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "#52fffc",
+            "bulletRadius": 5
+          }
+        },
+        "7": {
+          "hp": 30,
+          "bulletPattern": "aimed_3way_burst"
+        }
+      }
+    },
+    "movement": {
+      "type": "enter_and_leave",
+      "from": {
+        "x": 200,
+        "y": -50
+      },
+      "duration": 1000,
+      "interval": 150,
+      "stayDuration": 30000,
+      "moveSpeedX": 0,
+      "moveSpeedY": 0
+    }
+  }
+]
