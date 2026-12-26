@@ -332,9 +332,31 @@
                 const r = b.radius;
 
                 if (b.shape === 'diamond') {
+                    const cos = Math.cos(b.angle);
+                    const sin = Math.sin(b.angle);
+
+                    const points = [
+                        { x: -r * 1.3, y: 0 },
+                        { x: 0, y: r },
+                        { x: r * 1.3, y: 0 },
+                        { x: 0, y: -r }
+                    ].map((point) => ({
+                        x: b.x + point.x * cos - point.y * sin,
+                        y: b.y + point.x * sin + point.y * cos
+                    }));
+
                     eg.fillStyle(b.color, 0.95);
-                    eg.fillTriangle(b.x, b.y - r * 1.3, b.x + r, b.y, b.x - r, b.y);
-                    eg.fillTriangle(b.x, b.y + r * 1.3, b.x + r, b.y, b.x - r, b.y);
+                    eg.fillTriangle(
+                        points[0].x, points[0].y,
+                        points[1].x, points[1].y,
+                        points[2].x, points[2].y
+                    );
+                    eg.fillTriangle(
+                        points[0].x, points[0].y,
+                        points[2].x, points[2].y,
+                        points[3].x, points[3].y
+                    );
+
                     eg.fillStyle(0xffffff, 0.95);
                     eg.fillCircle(b.x, b.y, r * 0.45);
                 } else if (b.shape === 'needle') {
