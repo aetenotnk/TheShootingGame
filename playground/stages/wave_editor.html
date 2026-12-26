@@ -246,6 +246,8 @@
     ];
     const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "spread_5way", "radial_12", "spiral_stream", "random_burst"];
     const BULLET_TYPES = ["none", "aimed", "aimed-burst", "spread", "radial", "spiral", "burst"];
+    const BULLET_SHAPES = ["circle", "diamond", "needle", "ring", "image"];
+    const BULLET_IMAGES = ["", "stage2_bullet1", "stage2_bullet2", "stage2_bullet3", "stage2_bullet4"];
     const SHAPES = ["", "triangle_down", "triangle_up", "diamond", "hexagon", "star", "square", "circle", "boss_core"];
     const IMAGES = ["", "mouse_white", "mouse_brown", "mouse_grey", "mouse_red", "mouse_green", "mouse_rainbow", "mouse_boss", "mouse_mini_boss"];
 
@@ -309,8 +311,15 @@
         burstIntervalMs: 120,
         bulletShape: "circle",
         bulletColor: "#ff5252",
-        bulletRadius: 5
+        bulletRadius: 5,
+        image: ""
       };
+    }
+
+    function buildCustomBullet(bullet) {
+      const pattern = { ...bullet };
+      if (!pattern.image) delete pattern.image;
+      return pattern;
     }
 
     function nextTime(offset = 5) {
@@ -538,10 +547,11 @@
                     <label>minSpeed <input type="number" value="${ov.bpCustom.minSpeed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.minSpeed=Number(this.value);syncJson()"></label>
                     <label>maxSpeed <input type="number" value="${ov.bpCustom.maxSpeed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.maxSpeed=Number(this.value);syncJson()"></label>
                   </div>
-                  <div class="grid-3">
-                    <label>bulletShape <input value="${esc(ov.bpCustom.bulletShape)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;syncJson()"></label>
+                  <div class="grid-4">
+                    <label>bulletShape <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;syncJson()">${options(BULLET_SHAPES, ov.bpCustom.bulletShape)}</select></label>
                     <label>bulletColor <input type="color" value="${esc(ov.bpCustom.bulletColor)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()"></label>
                     <label>bulletRadius <input type="number" value="${ov.bpCustom.bulletRadius}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
+                    <label>image <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.image=this.value;syncJson()">${options(BULLET_IMAGES, ov.bpCustom.image)}</select></label>
                   </div>
                 ` : ""}
               `).join("")}
@@ -615,10 +625,11 @@
                     <label>minSpeed <input type="number" value="${eo.bpCustom.minSpeed}" oninput="items[${i}].enemyOverride.bpCustom.minSpeed=Number(this.value);syncJson()"></label>
                     <label>maxSpeed <input type="number" value="${eo.bpCustom.maxSpeed}" oninput="items[${i}].enemyOverride.bpCustom.maxSpeed=Number(this.value);syncJson()"></label>
                   </div>
-                  <div class="grid-3">
-                    <label>bulletShape <input value="${esc(eo.bpCustom.bulletShape)}" oninput="items[${i}].enemyOverride.bpCustom.bulletShape=this.value;syncJson()"></label>
+                  <div class="grid-4">
+                    <label>bulletShape <select onchange="items[${i}].enemyOverride.bpCustom.bulletShape=this.value;syncJson()">${options(BULLET_SHAPES, eo.bpCustom.bulletShape)}</select></label>
                     <label>bulletColor <input type="color" value="${esc(eo.bpCustom.bulletColor)}" oninput="items[${i}].enemyOverride.bpCustom.bulletColor=this.value;syncJson()"></label>
                     <label>bulletRadius <input type="number" value="${eo.bpCustom.bulletRadius}" oninput="items[${i}].enemyOverride.bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
+                    <label>image <select onchange="items[${i}].enemyOverride.bpCustom.image=this.value;syncJson()">${options(BULLET_IMAGES, eo.bpCustom.image)}</select></label>
                   </div>
                 ` : ""}
               ` : ""}
@@ -672,7 +683,7 @@
             if (!ov.key) return;
             const entry = {};
             if (ov.hp !== "") entry.hp = Number(ov.hp);
-            if (ov.bpMode === "custom") entry.bulletPattern = { ...ov.bpCustom };
+            if (ov.bpMode === "custom") entry.bulletPattern = buildCustomBullet(ov.bpCustom);
             else if (ov.bpPreset) entry.bulletPattern = ov.bpPreset;
             wave.formation.overrides[ov.key] = entry;
           });
@@ -691,7 +702,7 @@
           if (eo.radius !== "") outEo.radius = Number(eo.radius);
           if (eo.score !== "") outEo.score = Number(eo.score);
           if (eo.fireDelayMs !== "") outEo.fireDelayMs = Number(eo.fireDelayMs);
-          if (eo.bpMode === "custom") outEo.bulletPattern = { ...eo.bpCustom };
+          if (eo.bpMode === "custom") outEo.bulletPattern = buildCustomBullet(eo.bpCustom);
           else if (eo.bpPreset) outEo.bulletPattern = eo.bpPreset;
           if (Object.keys(outEo).length) wrapped.enemyOverride = outEo;
         }

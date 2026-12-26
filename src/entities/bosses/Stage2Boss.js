@@ -47,10 +47,11 @@
         }
 
         _launchPhaseOneBullets(dtMs, bulletManager, playerPos) {
+            const image = "stage2_bullet" + (Math.floor(1 + Math.random() * 9)).toString();
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
                 'random_burst',
-                { intervalMs: this.phaseOneFireIntervalMs },
+                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 5},
                 dtMs,
                 bulletManager,
                 playerPos

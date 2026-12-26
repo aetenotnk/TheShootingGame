@@ -22,6 +22,12 @@
             ].forEach((key) => {
                 this.load.image(key, `../assets/character/enemy/stage1/${key}.png`);
             });
+
+            ['stage2_bullet1', 'stage2_bullet2', 'stage2_bullet3', 'stage2_bullet4',
+                'stage2_bullet5', 'stage2_bullet6', 'stage2_bullet7', 'stage2_bullet8', 'stage2_bullet9']
+                .forEach((key) => {
+                this.load.image(key, `../assets/bullet/stage2/${key}.png`);
+            });
         }
 
         create() {

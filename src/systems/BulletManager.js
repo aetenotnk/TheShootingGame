@@ -38,6 +38,8 @@
                     damage: 1,
                     color: 0xffffff,
                     shape: 'circle',
+                    image: null,
+                    imageSprite: null,
                     angle: 0,
                     generation: 0,
                     grazed: false
@@ -79,6 +81,12 @@
                 throw new RangeError('Enemy bullet angularVelocity must be a finite number.');
             }
             const shape = opts.shape || 'circle';
+            const image = opts.image;
+            if (shape === 'image') {
+                if (typeof image !== 'string' || image.length === 0 || !this.scene.textures.exists(image)) {
+                    throw new RangeError(`Enemy bullet image "${image || ''}" is not loaded.`);
+                }
+            }
             const radius = opts.radius || 5;
             const width = opts.width === undefined ? radius * 2 : opts.width;
             const height = opts.height === undefined ? radius * 2 : opts.height;
@@ -104,6 +112,7 @@
             b.height = height;
             b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
             b.shape = shape;
+            b.image = image || null;
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
             b.delayMs = opts.delay || 0;
@@ -128,7 +137,8 @@
             const bulletOpts = {
                 radius: pattern.bulletRadius || 5,
                 color: pattern.bulletColor || '#ff5252',
-                shape: pattern.bulletShape || 'circle'
+                shape: pattern.bulletShape || pattern.shape || 'circle',
+                image: pattern.image
             };
             const bulletList = [];
 
@@ -318,6 +328,7 @@
             eg.clear();
             for (let i = 0; i < this.enemyBullets.length; i++) {
                 const b = this.enemyBullets[i];
+                if (b.imageSprite) b.imageSprite.setVisible(false);
                 let alpha = 1.0;
                 if (b.delayMs > 0) continue;
                 if (!b.active){
@@ -331,7 +342,22 @@
                 }
                 const r = b.radius;
 
-                if (b.shape === 'diamond') {
+                if (b.shape === 'image') {
+                    if (!b.imageSprite) {
+                        b.imageSprite = this.scene.add.image(b.x, b.y, b.image).setDepth(25);
+                    } else if (b.imageSprite.texture.key !== b.image) {
+                        b.imageSprite.setTexture(b.image);
+                    }
+                    b.imageSprite
+                        .setPosition(b.x, b.y)
+                        .setDisplaySize(2 * r, 2 * r)
+                        .setRotation(b.angle - Math.PI / 2)
+                        .setAlpha(alpha)
+                        .setVisible(true);
+                    eg.lineStyle(2.5, "#FFFFFF", 1);
+                    eg.strokeCircle(b.x, b.y, r);
+                    continue;
+                } else if (b.shape === 'diamond') {
                     const cos = Math.cos(b.angle);
                     const sin = Math.sin(b.angle);
 
