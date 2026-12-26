@@ -15,7 +15,7 @@
             this.recentRiceSpawnXs = [];
             this.riceSpawnIntervalMs = 5000;
             this.riceSpawnElapsedMs = this.riceSpawnIntervalMs;
-            this.riceGrainIntervalMs = 500;
+            this.riceGrainIntervalMs = 100;
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
@@ -25,6 +25,10 @@
                 this.phaseOneMove(dtSec, bulletManager, playerPos);
                 this._firePattern("phase1_boss_attack", "radial_12", { intervalMs: 1000 }, dtMs, bulletManager, playerPos);
                 this._updateRiceBarrage(dtMs, bulletManager, playerPos);
+            }
+            else if (this.currentPhaseIndex === 1) {
+                // this.phaseOneMove(dtSec, bulletManager, playerPos);
+                this._PhaseTwoFire(dtMs, bulletManager, playerPos);
             }
         }
 
@@ -241,6 +245,10 @@
                 );
             });
             plant.grainShotCount++;
+        }
+
+        _PhaseTwoFire(dtMs, bulletManager, playerPos) {
+            this._firePattern("phase2_boss_attack", "spiral_stream", { intervalMs: 20 }, dtMs, bulletManager, playerPos);
         }
 
         render(graphics) {

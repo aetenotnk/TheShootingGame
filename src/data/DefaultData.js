@@ -204,7 +204,7 @@
             accentColor: '#fcee9e',
             radius: 40,
             score: 10000,
-            phaseHp: [200]
+            phaseHp: [200, 200]
         }
     };
 
