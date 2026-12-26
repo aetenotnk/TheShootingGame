@@ -16,6 +16,7 @@
             this.riceSpawnIntervalMs = 5000;
             this.riceSpawnElapsedMs = this.riceSpawnIntervalMs;
             this.riceGrainIntervalMs = 100;
+            this.spiralDeg = 90;
         }
 
         onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
@@ -263,13 +264,16 @@
 
         phaseTwoFire(dtMs, bulletManager, playerPos) {
             const pattern = {
-                intervalMs: 20,
-                angularStepDeg: 43,
+                intervalMs: 100,
                 shape: "circle",
                 bulletRadius: 8,
-                speed: 150
+                spreadDeg: 45,
+                ways: 8,
+                baseAngleDeg: this.spiralDeg,
+                speed: 50,
             };
-            this._firePattern("phase2_boss_attack", "spiral_stream", pattern, dtMs, bulletManager, playerPos);
+            this.spiralDeg += 1;
+            this._firePattern("phase2_boss_attack", "spread_5way", pattern, dtMs, bulletManager, playerPos);
         }
 
         render(graphics) {
