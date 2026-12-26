@@ -139,7 +139,7 @@
                 if (!this.bulletStates[key]) {
                     this.bulletStates[key] = { spiralAngle: 0, radialOffset: 0 };
                 }
-                bulletManager.firePattern(
+                return bulletManager.firePattern(
                     this.x,
                     this.y + 12,
                     pattern,
@@ -147,6 +147,7 @@
                     this.bulletStates[key]
                 );
             }
+            return [];
         }
 
         move(dtSec) {
