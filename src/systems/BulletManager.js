@@ -354,8 +354,6 @@
                         .setRotation(b.angle - Math.PI / 2)
                         .setAlpha(alpha)
                         .setVisible(true);
-                    eg.lineStyle(2.5, "#FFFFFF", 1);
-                    eg.strokeCircle(b.x, b.y, r);
                     continue;
                 } else if (b.shape === 'diamond') {
                     const cos = Math.cos(b.angle);
