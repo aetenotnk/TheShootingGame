@@ -129,7 +129,8 @@
             // 1.0 -> 0.0（最後は必ず 0）
             const t = Math.max(0, Math.min(1, (d - this.crowPhaseElapsedMs) / d));
             const curvedT = easeInOutCubic(t);
-            const width = isApproach ? curvedT * 20 : 20;
+            const approachFactor = isApproach ? 3 : 1;
+            const width = isApproach ? curvedT * 20 * approachFactor : 20;
 
             if(width < 5){
                 return;
