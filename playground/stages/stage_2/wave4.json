@@ -13,7 +13,7 @@
         "spacing": 60,
         "overrides": {
           "0": {
-            "bulletPattern": "aimed_3way"
+            "bulletPattern": "aimed_3way_burst"
           }
         }
       },
@@ -28,7 +28,8 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      }
+      },
+      "hp": 5
     }
   },
   {
@@ -45,7 +46,7 @@
         "spacing": 60,
         "overrides": {
           "0": {
-            "bulletPattern": "aimed_3way"
+            "bulletPattern": "aimed_3way_burst"
           }
         }
       },
@@ -60,7 +61,8 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      }
+      },
+      "hp": 5
     }
   },
   {
@@ -77,7 +79,7 @@
         "spacing": 60,
         "overrides": {
           "0": {
-            "bulletPattern": "aimed_3way"
+            "bulletPattern": "aimed_3way_burst"
           }
         }
       },
@@ -92,7 +94,8 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      }
+      },
+      "hp": 5
     }
   },
   {
@@ -109,7 +112,7 @@
         "spacing": 60,
         "overrides": {
           "0": {
-            "bulletPattern": "aimed_3way"
+            "bulletPattern": "aimed_3way_burst"
           }
         }
       },
@@ -124,7 +127,8 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      }
+      },
+      "hp": 5
     }
   },
   {
@@ -141,7 +145,7 @@
         "spacing": 60,
         "overrides": {
           "0": {
-            "bulletPattern": "aimed_3way"
+            "bulletPattern": "aimed_3way_burst"
           }
         }
       },
@@ -156,7 +160,8 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      }
+      },
+      "hp": 5
     }
   },
   {
@@ -170,7 +175,28 @@
           "y": 150
         },
         "count": 5,
-        "spacing": 120
+        "spacing": 120,
+        "overrides": {
+          "odd": {
+            "hp": 20,
+            "bulletPattern": {
+              "type": "burst",
+              "ways": 5,
+              "spreadDeg": 30,
+              "baseAngleDeg": 90,
+              "speed": 220,
+              "intervalMs": 300,
+              "minSpeed": 150,
+              "maxSpeed": 180,
+              "angularStepDeg": 18,
+              "burstCount": 3,
+              "burstIntervalMs": 120,
+              "bulletShape": "circle",
+              "bulletColor": "#ff5252",
+              "bulletRadius": 5
+            }
+          }
+        }
       },
       "movement": {
         "type": "orbit",
@@ -183,9 +209,7 @@
         "stayDuration": 30000,
         "moveSpeedX": -30,
         "moveSpeedY": 0
-      }
-    },
-    "enemyOverride": {
+      },
       "hp": 20
     }
   }
