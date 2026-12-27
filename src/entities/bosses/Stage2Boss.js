@@ -48,11 +48,32 @@
                     burstCount: 5
                 }
             };
+
+            this.phaseThreeData = {
+                sweepCount: 3,
+                sweepDurationMs: 500,
+                ascentMinPx: 105,
+                ascentMaxPx: 145,
+                trailIntervalMs: 90,
+                crossDurationMs: 1200,
+                pauseMs: 2500,
+                leafBulletSpeed: 160,
+                imageBulletSpeed: 180
+            };
+            this.phaseThreeState = 'sweep';
+            this.phaseThreePassIndex = 0;
+            this.phaseThreeDirection = 1;
+            this.phaseThreeElapsedMs = 0;
+            this.phaseThreeTrailElapsedMs = 0;
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
             if (this.currentPhaseIndex === 1) {
                 this._updatePhaseTwo(dtMs, bulletManager, playerPos);
+                return;
+            }
+            if (this.currentPhaseIndex === 2) {
+                this._updatePhaseThree(dtMs, bulletManager);
                 return;
             }
             if (this.currentPhaseIndex !== 0) {
@@ -84,18 +105,21 @@
 
         onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
             super.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
-            if (nextPhaseIndex !== 1) return;
-
-            const movement = this.phaseTwoData.movement;
-            this.setMoveData({
-                pattern: 'move_target_pos',
-                startX: this.x,
-                startY: this.y,
-                targetX: movement.targetX,
-                targetY: movement.targetY,
-                duration: movement.durationMs / 1000,
-                elapsed: 0
-            });
+            if (nextPhaseIndex === 1) {
+                const movement = this.phaseTwoData.movement;
+                this.setMoveData({
+                    pattern: 'move_target_pos',
+                    startX: this.x,
+                    startY: this.y,
+                    targetX: movement.targetX,
+                    targetY: movement.targetY,
+                    duration: movement.durationMs / 1000,
+                    elapsed: 0
+                });
+            } else if (nextPhaseIndex === 2) {
+                const direction = Math.random() < 0.5 ? -1 : 1;
+                this._beginPhaseThreeCycle(direction);
+            }
         }
 
         _updatePhaseTwo(dtMs, bulletManager, playerPos) {
@@ -110,6 +134,132 @@
                 dtMs,
                 bulletManager,
                 playerPos
+            );
+        }
+
+        _updatePhaseThree(dtMs, bulletManager) {
+            const width = DanmakuEngine.CONFIG.WIDTH;
+            const height = DanmakuEngine.CONFIG.HEIGHT;
+
+            if (this.phaseThreeState === 'sweep') {
+                this.phaseThreeElapsedMs += dtMs;
+                const progress = Math.min(
+                    this.phaseThreeElapsedMs / this.phaseThreeData.sweepDurationMs,
+                    1
+                );
+                this.x = Phaser.Math.Linear(this.phaseThreeStartX, this.phaseThreeEndX, progress);
+                this.y = Phaser.Math.Linear(this.phaseThreeStartY, this.phaseThreeEndY, progress);
+                this.moveData.faceDir = this.phaseThreeDirection > 0 ? 'right' : 'left';
+
+                this.phaseThreeTrailElapsedMs += dtMs;
+                if (this.phaseThreeTrailElapsedMs >= this.phaseThreeData.trailIntervalMs) {
+                    this.phaseThreeTrailElapsedMs %= this.phaseThreeData.trailIntervalMs;
+                    this._firePhaseThreeTrailBullet(bulletManager);
+                }
+
+                if (progress < 1) return;
+                this.phaseThreePassIndex++;
+                if (this.phaseThreePassIndex < this.phaseThreeData.sweepCount) {
+                    this.phaseThreeDirection *= -1;
+                    this._beginPhaseThreeSweep(this.y);
+                    return;
+                }
+
+                this.phaseThreeState = 'cross';
+                this.phaseThreeElapsedMs = 0;
+                this.phaseThreeTrailElapsedMs = 0;
+                const padding = 100;
+                this.phaseThreeStartX = this.phaseThreeDirection > 0
+                    ? width + this.radius
+                    : -this.radius;
+                this.phaseThreeStartY = 150;
+                this.phaseThreeEndX = this.phaseThreeDirection > 0
+                    ? padding
+                    : width - padding;
+                this.phaseThreeEndY = this.phaseThreeStartY;
+                this.x = this.phaseThreeStartX;
+                this.y = this.phaseThreeStartY;
+                return;
+            }
+
+            this.phaseThreeElapsedMs += dtMs;
+            if (this.phaseThreeState === 'cross') {
+                const progress = Math.min(
+                    this.phaseThreeElapsedMs / this.phaseThreeData.crossDurationMs,
+                    1
+                );
+                this.x = Phaser.Math.Linear(this.phaseThreeStartX, this.phaseThreeEndX, progress);
+                this.y = Phaser.Math.Linear(this.phaseThreeStartY, this.phaseThreeEndY, progress);
+                this.moveData.faceDir = this.phaseThreeEndX < this.phaseThreeStartX ? 'left' : 'right';
+                this.phaseThreeTrailElapsedMs += dtMs;
+                if (this.phaseThreeTrailElapsedMs >= this.phaseThreeData.trailIntervalMs) {
+                    this.phaseThreeTrailElapsedMs %= this.phaseThreeData.trailIntervalMs;
+                    this._firePhaseThreeImageBullet(bulletManager);
+                }
+                if (progress < 1) return;
+
+                this.phaseThreeState = 'pause';
+                this.phaseThreeElapsedMs = 0;
+            } else if (this.phaseThreeState === 'pause' && this.phaseThreeElapsedMs >= this.phaseThreeData.pauseMs) {
+                const direction = this.x < width / 2 ? 1 : -1;
+                this._beginPhaseThreeCycle(direction);
+            }
+        }
+
+        _beginPhaseThreeCycle(direction) {
+            this.phaseThreePassIndex = 0;
+            this.phaseThreeDirection = direction;
+            this._beginPhaseThreeSweep(DanmakuEngine.CONFIG.HEIGHT - 200);
+        }
+
+        _beginPhaseThreeSweep(startY) {
+            const width = DanmakuEngine.CONFIG.WIDTH;
+            const ascent = this.phaseThreeData.ascentMinPx +
+                Math.random() * (this.phaseThreeData.ascentMaxPx - this.phaseThreeData.ascentMinPx);
+
+            this.phaseThreeStartX = this.phaseThreeDirection > 0 ? -this.radius : width + this.radius;
+            this.phaseThreeEndX = this.phaseThreeDirection > 0 ? width + this.radius : -this.radius;
+            this.phaseThreeStartY = startY;
+            this.phaseThreeEndY = Math.max(70, startY - ascent);
+            this.phaseThreeElapsedMs = 0;
+            this.phaseThreeTrailElapsedMs = 0;
+            this.phaseThreeState = 'sweep';
+            this.x = this.phaseThreeStartX;
+            this.y = this.phaseThreeStartY;
+        }
+
+        _firePhaseThreeTrailBullet(bulletManager) {
+            const movementAngle = Math.atan2(
+                this.phaseThreeEndY - this.phaseThreeStartY,
+                this.phaseThreeEndX - this.phaseThreeStartX
+            );
+            [Math.PI / 4, 3 * Math.PI / 4, -Math.PI / 4, -3 * Math.PI / 4].forEach(offset => {
+                const angle = movementAngle + offset;
+                bulletManager.spawnEnemyBullet(
+                    this.x,
+                    this.y,
+                    Math.cos(angle) * this.phaseThreeData.leafBulletSpeed,
+                    Math.sin(angle) * this.phaseThreeData.leafBulletSpeed,
+                    {
+                        shape: 'circle',
+                        color: '#ffc918',
+                        radius: 8
+                    }
+                );
+            });
+        }
+
+        _firePhaseThreeImageBullet(bulletManager) {
+            bulletManager.spawnEnemyBullet(
+                this.x,
+                this.y,
+                0,
+                this.phaseThreeData.imageBulletSpeed,
+                {
+                    shape: 'image',
+                    image: 'stage2_bullet4',
+                    radius: 12
+                }
             );
         }
 

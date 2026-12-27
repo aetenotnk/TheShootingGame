@@ -204,7 +204,7 @@
             accentColor: '#fcee9e',
             radius: 40,
             score: 10000,
-            phaseHp: [200, 200]
+            phaseHp: [200, 200, 200]
         },
         stage2_mini_boss: {
             id: 'stage2_mini_boss',
