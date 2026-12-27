@@ -96,6 +96,9 @@
             ) {
                 throw new RangeError('Rectangle bullet width and height must be finite numbers greater than 0.');
             }
+            if(opts.image && !Object.hasOwn(DanmakuEngine.ENEMY_BULLET_BASE_SIZE, opts.image)){
+                throw new Error(`ENEMY_BULLET_SIZE does not contain Image Key ${opts.image}`);
+            }
 
             const b = this._acquire(this.enemyBullets);
             if (!b) return null;
@@ -345,16 +348,17 @@
                 if (b.shape === 'image') {
                     if (!b.imageSprite) {
                         b.imageSprite = this.scene.add.image(b.x, b.y, b.image).setDepth(25);
-                        DanmakuEngine.OutlineEffect.apply(b.imageSprite);
                     } else if (b.imageSprite.texture.key !== b.image) {
                         b.imageSprite.setTexture(b.image);
                     }
+                    const scale = b.radius / DanmakuEngine.ENEMY_BULLET_BASE_SIZE[b.image];
                     b.imageSprite
                         .setPosition(b.x, b.y)
                         .setDisplaySize(2 * r, 2 * r)
                         .setRotation(b.angle - Math.PI / 2)
                         .setAlpha(alpha)
-                        .setVisible(true);
+                        .setVisible(true)
+                        .setScale(scale);
                     continue;
                 } else if (b.shape === 'diamond') {
                     const cos = Math.cos(b.angle);
