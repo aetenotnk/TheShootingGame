@@ -55,10 +55,12 @@
                 ascentMinPx: 105,
                 ascentMaxPx: 145,
                 trailIntervalMs: 30,
+                overlIntervalMs: 60,
                 crossDurationMs: 1200,
                 pauseMs: 2500,
                 leafBulletSpeed: 160,
-                imageBulletSpeed: 180
+                imageBulletSpeed: 180,
+                crowBulletCounter: 0
             };
             this.phaseThreeState = 'sweep';
             this.phaseThreePassIndex = 0;
@@ -160,7 +162,7 @@
                 if (progress < 1) return;
                 this.phaseThreePassIndex++;
                 if (this.phaseThreePassIndex < this.phaseThreeData.sweepCount) {
-                    this.phaseThreeData.trailIntervalMs = 60 / (this.phaseThreePassIndex + 1);
+                    this.phaseThreeData.trailIntervalMs = this.phaseThreeData.overlIntervalMs / (this.phaseThreePassIndex + 1);
                     this.phaseThreeDirection *= -1;
                     this._beginPhaseThreeSweep(this.y);
                     return;
@@ -211,7 +213,7 @@
         _beginPhaseThreeCycle(direction) {
             this.phaseThreePassIndex = 0;
             this.phaseThreeDirection = direction;
-            this.phaseThreeData.trailIntervalMs = 60;
+            this.phaseThreeData.trailIntervalMs = this.phaseThreeData.overlIntervalMs;
             this._beginPhaseThreeSweep(DanmakuEngine.CONFIG.HEIGHT - 200);
         }
 
@@ -257,7 +259,7 @@
         }
 
         _firePhaseThreeImageBullet(bulletManager) {
-            bulletManager.spawnEnemyBullet(
+            return bulletManager.spawnEnemyBullet(
                 this.x,
                 this.y,
                 0,
@@ -265,7 +267,11 @@
                 {
                     shape: 'image',
                     image: 'stage2_bullet4',
-                    radius: 12
+                    radius: 12,
+                    motion: {
+                        type: "pauseThenResume",
+                        pauseMs: 3000
+                    }
                 }
             );
         }
