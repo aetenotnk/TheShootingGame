@@ -59,7 +59,7 @@
                 crossDurationMs: 1200,
                 pauseMs: 2500,
                 leafBulletSpeed: 160,
-                imageBulletSpeed: 180,
+                imageBulletSpeed: 250,
                 crowBulletCounter: 0
             };
             this.phaseThreeState = 'sweep';
@@ -198,7 +198,11 @@
                 this.phaseThreeTrailElapsedMs += dtMs;
                 if (this.phaseThreeTrailElapsedMs >= this.phaseThreeData.trailIntervalMs) {
                     this.phaseThreeTrailElapsedMs %= this.phaseThreeData.trailIntervalMs;
-                    this._firePhaseThreeImageBullet(bulletManager);
+                    const phaseElapsedBeforeFrameMs = this.phaseThreeElapsedMs - dtMs;
+                    this._firePhaseThreeImageBullet(
+                        bulletManager,
+                        Math.max(0, this.phaseThreeData.crossDurationMs - phaseElapsedBeforeFrameMs)
+                    );
                 }
                 if (progress < 1) return;
 
@@ -258,7 +262,7 @@
             });
         }
 
-        _firePhaseThreeImageBullet(bulletManager) {
+        _firePhaseThreeImageBullet(bulletManager, pauseMs) {
             return bulletManager.spawnEnemyBullet(
                 this.x,
                 this.y,
@@ -270,7 +274,7 @@
                     radius: 12,
                     motion: {
                         type: "pauseThenResume",
-                        pauseMs: 3000
+                        pauseMs: pauseMs
                     }
                 }
             );
