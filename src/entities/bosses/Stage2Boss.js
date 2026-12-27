@@ -14,7 +14,7 @@
             this.phaseOneTravelMs = 1800;
             this.phaseOneFireIntervalMs = 100;
             this.phaseOneStopMs = 1000;
-            this.phaseOneAbsorbMs = 2000;
+            this.phaseOneAbsorbMs = 500;
             this.phaseOneCooldownMs = 700;
         }
 
@@ -51,7 +51,7 @@
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
                 'random_burst',
-                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 5},
+                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 5, ways: 16},
                 dtMs,
                 bulletManager,
                 playerPos
@@ -65,12 +65,14 @@
                     vx: bullet.vx,
                     vy: bullet.vy
                 }));
+            bulletRecords.forEach(record => record.bullet.state = "on_fire");
             this.phaseOneBullets.push(...bulletRecords);
         }
 
         _stopAndSplitBullets() {
             const activeBullets = this.phaseOneBullets.filter(record =>
-                record.bullet.active && record.bullet.generation === record.generation && !record.absorbed
+                record.bullet.active && record.bullet.generation === record.generation && !record.absorbed &&
+                record.bullet.state === "on_fire"
             );
             const shuffled = activeBullets.slice();
             for (let i = shuffled.length - 1; i > 0; i--) {
@@ -78,11 +80,12 @@
                 [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
 
-            const absorbed = new Set(shuffled.slice(0, Math.floor(shuffled.length * 2 / 3)));
+            const absorbed = new Set(shuffled.slice(0, Math.floor(shuffled.length * 1 / 2)));
             activeBullets.forEach(record => {
                 const bullet = record.bullet;
                 bullet.vx = 0;
                 bullet.vy = 0;
+                bullet.state = "stop";
                 if (absorbed.has(record) && bullet.y < 550) {
                     record.absorbed = true;
                     record.startX = bullet.x;
@@ -99,10 +102,12 @@
             const progress = Math.min(this.phaseOneElapsedMs / this.phaseOneAbsorbMs, 1);
             this.phaseOneBullets.forEach(record => {
                 const bullet = record.bullet;
+                bullet.state = "release";
                 if (!record.absorbed || !bullet.active || bullet.generation !== record.generation) return;
 
                 bullet.x = record.startX + (this.x - record.startX) * progress;
                 bullet.y = record.startY + (this.y - record.startY) * progress;
+                bullet.state = "absorbed";
             });
 
             if (progress < 1) return;
@@ -120,8 +125,8 @@
                     bullet.vx = Math.cos(angle) * speed;
                     bullet.vy = Math.sin(angle) * speed;
                 } else {
-                    bullet.vx = record.vx;
-                    bullet.vy = record.vy;
+                    bullet.vx = record.vx * 1.2;
+                    bullet.vy = record.vy * 1.2;
                 }
             });
 
