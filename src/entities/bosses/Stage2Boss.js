@@ -166,7 +166,7 @@
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
                 'random_burst',
-                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 8, ways: 10},
+                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 8, ways: 16},
                 dtMs,
                 bulletManager,
                 playerPos
