@@ -6,7 +6,7 @@
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage2_boss = class Stage2Boss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, { ...preset, image: null });
+            super(scene, { ...preset, image: "crow_boss" });
 
             this.phaseOneState = 'launch';
             this.phaseOneBullets = [];

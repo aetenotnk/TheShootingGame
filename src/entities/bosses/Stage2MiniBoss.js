@@ -8,7 +8,7 @@
     DanmakuEngine.BOSS_CLASSES = DanmakuEngine.BOSS_CLASSES || {};
     DanmakuEngine.BOSS_CLASSES.stage2_mini_boss = class Stage2MiniBoss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, { ...preset, image: null });
+            super(scene, { ...preset, image: "kakashi_boss" });
 
             this.state = "entry";
             this.ricePlants = [];
