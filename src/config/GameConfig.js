@@ -32,6 +32,10 @@
         },
         BOSS: {
             INVINCIBLE_MS_ON_PHASE_CHANGED: 1000
+        },
+        BOMB_DAMAGE: {
+            ENEMY: 50,
+            BOSS: 200
         }
     };
 })(window);

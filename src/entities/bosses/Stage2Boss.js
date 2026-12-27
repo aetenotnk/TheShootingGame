@@ -54,7 +54,7 @@
                 sweepDurationMs: 500,
                 ascentMinPx: 105,
                 ascentMaxPx: 145,
-                trailIntervalMs: 90,
+                trailIntervalMs: 30,
                 crossDurationMs: 1200,
                 pauseMs: 2500,
                 leafBulletSpeed: 160,
@@ -160,11 +160,13 @@
                 if (progress < 1) return;
                 this.phaseThreePassIndex++;
                 if (this.phaseThreePassIndex < this.phaseThreeData.sweepCount) {
+                    this.phaseThreeData.trailIntervalMs = 60 / (this.phaseThreePassIndex + 1);
                     this.phaseThreeDirection *= -1;
                     this._beginPhaseThreeSweep(this.y);
                     return;
                 }
 
+                this.phaseThreeData.trailIntervalMs = 120;
                 this.phaseThreeState = 'cross';
                 this.phaseThreeElapsedMs = 0;
                 this.phaseThreeTrailElapsedMs = 0;
@@ -201,7 +203,7 @@
                 this.phaseThreeState = 'pause';
                 this.phaseThreeElapsedMs = 0;
             } else if (this.phaseThreeState === 'pause' && this.phaseThreeElapsedMs >= this.phaseThreeData.pauseMs) {
-                const direction = this.x < width / 2 ? 1 : -1;
+                const direction = this.x < width / 2 ? -1 : 1;
                 this._beginPhaseThreeCycle(direction);
             }
         }
@@ -209,6 +211,7 @@
         _beginPhaseThreeCycle(direction) {
             this.phaseThreePassIndex = 0;
             this.phaseThreeDirection = direction;
+            this.phaseThreeData.trailIntervalMs = 60;
             this._beginPhaseThreeSweep(DanmakuEngine.CONFIG.HEIGHT - 200);
         }
 
@@ -234,16 +237,16 @@
                 this.phaseThreeEndX - this.phaseThreeStartX
             );
             [Math.PI / 4, 3 * Math.PI / 4, -Math.PI / 4, -3 * Math.PI / 4].forEach(offset => {
-                const angle = movementAngle + offset;
+                const angle = movementAngle + offset + (-10 + Math.random() * 20);
                 bulletManager.spawnEnemyBullet(
                     this.x,
                     this.y,
                     Math.cos(angle) * this.phaseThreeData.leafBulletSpeed,
                     Math.sin(angle) * this.phaseThreeData.leafBulletSpeed,
                     {
-                        shape: 'circle',
+                        shape: 'oval',
                         color: '#ffc918',
-                        radius: 8,
+                        radius: 5,
                         motion: {
                             "type": "pauseThenResume",
                             "pauseMs": 3000

@@ -401,11 +401,11 @@
                     const scale = b.radius / DanmakuEngine.ENEMY_BULLET_BASE_SIZE[b.image];
                     b.imageSprite
                         .setPosition(b.x, b.y)
-                        .setDisplaySize(2 * r, 2 * r)
                         .setRotation(b.angle - Math.PI / 2)
                         .setAlpha(alpha)
                         .setVisible(true)
-                        .setScale(scale);
+                        .setScale(scale)
+                        .clearTint();
                     continue;
                 } else if (b.shape === 'diamond') {
                     const cos = Math.cos(b.angle);
@@ -479,6 +479,21 @@
                     eg.strokeCircle(b.x, b.y, r);
                     eg.fillStyle(0xffffff, 0.95);
                     eg.fillCircle(b.x, b.y, r * 0.48);
+                } else if (b.shape === 'oval') {
+                    if (!b.imageSprite) {
+                        b.imageSprite = this.scene.add.image(b.x, b.y, 'oval_bullet').setDepth(25);
+                    } else if (b.imageSprite.texture.key !== 'oval_bullet') {
+                        b.imageSprite.setTexture('oval_bullet');
+                    }
+                    b.imageSprite
+                        .setPosition(b.x, b.y)
+                        .setDisplaySize(2 * r, 4 * r)
+                        .setRotation(b.angle - Math.PI / 2)
+                        .setTint(b.color)
+                        .setAlpha(alpha)
+                        .setVisible(true);
+                    eg.fillStyle(0xffffff, 0.95);
+                    eg.fillCircle(b.x, b.y, r * 0.5);
                 } else {
                     eg.fillStyle(b.color, 0.95);
                     eg.fillCircle(b.x, b.y, r);

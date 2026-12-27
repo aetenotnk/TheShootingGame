@@ -410,7 +410,7 @@
             // 画面内の敵にもダメージ
             for (let i = this.enemies.length - 1; i >= 0; i--) {
                 const e = this.enemies[i];
-                if (e.takeDamage(12)) {
+                if (e.takeDamage(DanmakuEngine.CONFIG.BOMB_DAMAGE.ENEMY)) {
                     this.score += e.score;
                     this._spawnParticles(e.x, e.y, e.color, 10);
                     e.destroy();
@@ -419,12 +419,12 @@
             }
             for (let i = this.waveBosses.length - 1; i >= 0; i--) {
                 const boss = this.waveBosses[i];
-                if (boss.takeDamage(25)) {
+                if (boss.takeDamage(DanmakuEngine.CONFIG.BOMB_DAMAGE.BOSS)) {
                     this._onWaveBossDefeated(i);
                 }
             }
             if (this.boss && this.boss.active) {
-                if (this.boss.takeDamage(25)) {
+                if (this.boss.takeDamage(DanmakuEngine.CONFIG.BOMB_DAMAGE.BOSS)) {
                     this._onBossDefeated();
                 }
             }
