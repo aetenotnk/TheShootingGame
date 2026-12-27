@@ -16,9 +16,45 @@
             this.phaseOneStopMs = 1000;
             this.phaseOneAbsorbMs = 500;
             this.phaseOneCooldownMs = 700;
+
+            this.phaseTwoData = {
+                movement: {
+                    targetX: 200,
+                    targetY: 250,
+                    durationMs: 1500
+                },
+                spiral: {
+                    sideOffsetX: 100,
+                    intervalMs: 180,
+                    ways: 5,
+                    speed: 145,
+                    angularStepDeg: 12,
+                    bulletShape: 'circle',
+                    bulletRoadius: 5,
+                    bulletColor: "#ffc918",
+                    rightColor: '#ffc918',
+                    leftColor: "#18ff24",
+                    bulletRadius: 8
+                },
+                fiveWay: {
+                    intervalMs: 1500,
+                    ways: 5,
+                    spreadDeg: 60,
+                    baseAngleDeg: 90,
+                    speed: 200,
+                    bulletShape: 'image',
+                    image: 'stage2_bullet4',
+                    bulletRadius: 12,
+                    burstCount: 5
+                }
+            };
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
+            if (this.currentPhaseIndex === 1) {
+                this._updatePhaseTwo(dtMs, bulletManager, playerPos);
+                return;
+            }
             if (this.currentPhaseIndex !== 0) {
                 throw new Error(`Stage2Boss has no behavior for phase ${this.currentPhaseIndex}.`);
             }
@@ -44,6 +80,85 @@
                 this.phaseOneElapsedMs = 0;
                 this.phaseOneState = 'launch';
             }
+        }
+
+        onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
+            super.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
+            if (nextPhaseIndex !== 1) return;
+
+            const movement = this.phaseTwoData.movement;
+            this.setMoveData({
+                pattern: 'move_target_pos',
+                startX: this.x,
+                startY: this.y,
+                targetX: movement.targetX,
+                targetY: movement.targetY,
+                duration: movement.durationMs / 1000,
+                elapsed: 0
+            });
+        }
+
+        _updatePhaseTwo(dtMs, bulletManager, playerPos) {
+            this.move(dtMs / 1000);
+            if (!this.moveData.isEnd) return;
+
+            this._firePhaseTwoSpirals(dtMs, bulletManager, playerPos);
+            this._firePattern(
+                'stage2boss-phase-two-five-way',
+                'aimed_3way_burst',
+                this.phaseTwoData.fiveWay,
+                dtMs,
+                bulletManager,
+                playerPos
+            );
+        }
+
+        _firePhaseTwoSpirals(dtMs, bulletManager, playerPos) {
+            const spiral = this.phaseTwoData.spiral;
+            const timerKey = 'stage2boss-phase-two-spiral';
+            let timer = this.attackTimers[timerKey];
+            if (!timer) {
+                timer = new DanmakuEngine.BossTimer(spiral.intervalMs);
+                timer.start();
+                this.attackTimers[timerKey] = timer;
+            } else if (timer.intervalMs !== spiral.intervalMs) {
+                throw new Error(`Boss attack timer "${timerKey}" cannot change its interval.`);
+            }
+
+            if (!timer.update(dtMs, 'preserve')) return;
+
+            const pattern = {
+                type: 'spiral',
+                ways: spiral.ways,
+                speed: spiral.speed,
+                angularStepDeg: spiral.angularStepDeg,
+                bulletShape: spiral.bulletShape,
+                bulletRadius: spiral.bulletRadius,
+                bulletColor: spiral.bulletColor
+            };
+            const leftStateKey = `${timerKey}-left`;
+            const rightStateKey = `${timerKey}-right`;
+            const leftAngularStep = spiral.angularStepDeg -5 + Math.random() * 10;
+            const rightAngularStep = -spiral.angularStepDeg -5 + Math.random() * 10;
+            if (!this.bulletStates[leftStateKey]) {
+                this.bulletStates[leftStateKey] = { spiralAngle: 0 };
+                this.bulletStates[rightStateKey] = { spiralAngle: Math.PI };
+            }
+
+            bulletManager.firePattern(
+                this.x - spiral.sideOffsetX,
+                this.y + 12,
+                { ...pattern, angularStepDeg: leftAngularStep },
+                playerPos,
+                this.bulletStates[leftStateKey]
+            );
+            bulletManager.firePattern(
+                this.x + spiral.sideOffsetX,
+                this.y + 12,
+                { ...pattern, angularStepDeg: rightAngularStep },
+                playerPos,
+                this.bulletStates[rightStateKey]
+            );
         }
 
         _launchPhaseOneBullets(dtMs, bulletManager, playerPos) {
