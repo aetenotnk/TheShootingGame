@@ -243,7 +243,11 @@
                     {
                         shape: 'circle',
                         color: '#ffc918',
-                        radius: 8
+                        radius: 8,
+                        motion: {
+                            "type": "pauseThenResume",
+                            "pauseMs": 3000
+                        }
                     }
                 );
             });

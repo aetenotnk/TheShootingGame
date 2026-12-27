@@ -41,6 +41,7 @@
                     image: null,
                     imageSprite: null,
                     angle: 0,
+                    motion: null,
                     generation: 0,
                     grazed: false
                 };
@@ -66,6 +67,7 @@
             b.y = y;
             b.vx = vx;
             b.vy = vy;
+            b.motion = null;
             b.damage = damage || 1;
             b.color = DanmakuEngine.ShapeRenderer.parseColor(color, 0x4fc3f7);
             b.radius = radius || 4;
@@ -99,6 +101,16 @@
             if(opts.image && !Object.hasOwn(DanmakuEngine.ENEMY_BULLET_BASE_SIZE, opts.image)){
                 throw new Error(`ENEMY_BULLET_SIZE does not contain Image Key ${opts.image}`);
             }
+            const motion = opts.motion;
+            if (motion !== undefined && (motion === null || typeof motion !== 'object' || Array.isArray(motion))) {
+                throw new TypeError('Enemy bullet motion must be an object.');
+            }
+            if (motion && motion.type !== 'pauseThenResume') {
+                throw new Error(`Unknown enemy bullet motion "${motion.type || ''}".`);
+            }
+            if (motion && (!Number.isFinite(motion.pauseMs) || motion.pauseMs < 0)) {
+                throw new RangeError('Enemy bullet motion pauseMs must be a finite number greater than or equal to 0.');
+            }
 
             const b = this._acquire(this.enemyBullets);
             if (!b) return null;
@@ -118,6 +130,19 @@
             b.image = image || null;
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
+            b.motion = motion && motion.pauseMs > 0
+                ? {
+                    type: motion.type,
+                    pauseMs: motion.pauseMs,
+                    elapsedMs: 0,
+                    resumeVx: vx,
+                    resumeVy: vy
+                }
+                : null;
+            if (b.motion) {
+                b.vx = 0;
+                b.vy = 0;
+            }
             b.delayMs = opts.delay || 0;
             b.deadDelay = opts.deadDelay || (shape === "rectangle" ? 500 : 0);
             b.deadTimer = b.deadDelay;
@@ -267,6 +292,8 @@
                     if (moveDtMs <= 0) continue;
                     moveDtSec = moveDtMs / 1000;
                 }
+                moveDtSec = this._getMotionDtSec(b, moveDtSec);
+                if (moveDtSec <= 0) continue;
                 if (b.angularVelocity !== 0) {
                     const newAngle = b.angle + b.angularVelocity * moveDtSec;
                     const targetAngle = b.vx > 0 ? 80 : 100;
@@ -284,6 +311,26 @@
                     b.active = false;
                 }
             }
+        }
+
+        _getMotionDtSec(bullet, dtSec) {
+            const motion = bullet.motion;
+            if (!motion) return dtSec;
+
+            if (motion.type !== 'pauseThenResume') {
+                throw new Error(`Unknown enemy bullet motion "${motion.type}".`);
+            }
+
+            const dtMs = dtSec * 1000;
+            const pauseRemainingMs = Math.max(0, motion.pauseMs - motion.elapsedMs);
+            const pausedMs = Math.min(dtMs, pauseRemainingMs);
+            motion.elapsedMs += dtMs;
+            if (motion.elapsedMs < motion.pauseMs) return 0;
+
+            bullet.vx = motion.resumeVx;
+            bullet.vy = motion.resumeVy;
+            bullet.motion = null;
+            return dtSec - pausedMs / 1000;
         }
 
         clearEnemyBullets() {
