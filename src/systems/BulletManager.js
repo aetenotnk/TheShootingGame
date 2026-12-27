@@ -125,7 +125,12 @@
             b.radius = radius;
             b.width = width;
             b.height = height;
-            b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
+            if(b.type === 'oval'){
+                b.color = opts.color || DanmakuEngine.BULLET_COLOR_ENUM.yellow;
+            }
+            else{
+                b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
+            }
             b.shape = shape;
             b.image = image || null;
             b.angle = Math.atan2(vy, vx);
@@ -481,19 +486,17 @@
                     eg.fillCircle(b.x, b.y, r * 0.48);
                 } else if (b.shape === 'oval') {
                     if (!b.imageSprite) {
-                        b.imageSprite = this.scene.add.image(b.x, b.y, 'oval_bullet').setDepth(25);
-                    } else if (b.imageSprite.texture.key !== 'oval_bullet') {
-                        b.imageSprite.setTexture('oval_bullet');
+                        b.imageSprite = this.scene.add.image(b.x, b.y, `oval_bullet${b.color}`).setDepth(25);
+                    } else if (b.imageSprite.texture.key !== `oval_bullet${b.color}`) {
+                        b.imageSprite.setTexture(`oval_bullet${b.color}`);
                     }
                     b.imageSprite
                         .setPosition(b.x, b.y)
                         .setDisplaySize(2 * r, 4 * r)
                         .setRotation(b.angle - Math.PI / 2)
-                        .setTint(b.color)
                         .setAlpha(alpha)
-                        .setVisible(true);
-                    eg.fillStyle(0xffffff, 0.95);
-                    eg.fillCircle(b.x, b.y, r * 0.5);
+                        .setVisible(true)
+                        .clearTint();
                 } else {
                     eg.fillStyle(b.color, 0.95);
                     eg.fillCircle(b.x, b.y, r);

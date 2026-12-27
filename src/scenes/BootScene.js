@@ -29,18 +29,16 @@
                 this.load.image(key, `../assets/character/enemy/stage2/${key}.png`);
             });
 
+            // 0=> yellow
+            ['oval_bullet0']
+                .forEach((key) => {
+                this.load.image(key, `../assets/bullet/common/${key}.png`);
+            });
             ['stage2_bullet1', 'stage2_bullet2', 'stage2_bullet3', 'stage2_bullet4',
                 'stage2_bullet5', 'stage2_bullet6', 'stage2_bullet7', 'stage2_bullet8', 'stage2_bullet9']
                 .forEach((key) => {
                 this.load.image(key, `../assets/bullet/stage2/${key}.png`);
             });
-
-            // 図形だけどimageとしてロード
-            const g = this.make.graphics({ x: 0, y: 0, add: false });
-            g.fillStyle(0xffffff, 1);
-            g.fillEllipse(8, 16, 16, 32);
-            g.generateTexture('oval_bullet', 16, 32);
-            g.destroy();
         }
 
         create() {

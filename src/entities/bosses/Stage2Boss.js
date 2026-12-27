@@ -245,7 +245,7 @@
                     Math.sin(angle) * this.phaseThreeData.leafBulletSpeed,
                     {
                         shape: 'oval',
-                        color: '#ffc918',
+                        color: DanmakuEngine.BULLET_COLORS.yellow,
                         radius: 5,
                         motion: {
                             "type": "pauseThenResume",

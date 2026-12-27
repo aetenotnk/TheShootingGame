@@ -247,6 +247,10 @@
         { key: 'crow', label: '照準後に移動・クロス退場 (crow)' }
     ];
 
+    DanmakuEngine.BULLET_COLORS = {
+        yellow: 0,
+    };
+
     /**
      * ステージ1のデフォルトウェーブ定義（隊列と動きを分離したJSONフォーマット）
      */
