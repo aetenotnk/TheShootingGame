@@ -31,6 +31,17 @@
         }
 
         create() {
+            const renderer = this.sys.renderer;
+            if (renderer.gl) {
+                const renderNodes = renderer.renderNodes;
+                if (!renderNodes) {
+                    throw new Error('WebGL renderer is missing its RenderNode manager.');
+                }
+                if (!renderNodes.hasNode('FilterOutline')) {
+                    renderNodes.addNodeConstructor('FilterOutline', DanmakuEngine.OutlineRenderNode);
+                }
+            }
+
             this.anims.create({
                 key: 'player-flight',
                 frames: Array.from({ length: 9 }, (_, i) => ({

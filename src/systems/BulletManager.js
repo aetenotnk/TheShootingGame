@@ -345,6 +345,7 @@
                 if (b.shape === 'image') {
                     if (!b.imageSprite) {
                         b.imageSprite = this.scene.add.image(b.x, b.y, b.image).setDepth(25);
+                        DanmakuEngine.OutlineEffect.apply(b.imageSprite);
                     } else if (b.imageSprite.texture.key !== b.image) {
                         b.imageSprite.setTexture(b.image);
                     }
