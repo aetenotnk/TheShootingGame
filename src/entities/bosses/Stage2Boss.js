@@ -166,7 +166,7 @@
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
                 'random_burst',
-                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 5, ways: 16},
+                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 8, ways: 10},
                 dtMs,
                 bulletManager,
                 playerPos
@@ -234,7 +234,7 @@
                 if (record.absorbed) {
                     const angle = Math.random() * Math.PI * 2;
                     const speed = Math.hypot(record.vx, record.vy) * (1.1 + Math.random() * 1.5);
-                    bullet.radius *= 1.2 + Math.random() * 3;
+                    bullet.radius *= 1.5 + Math.random() * 2;
                     bullet.speed = speed;
                     bullet.angle = angle;
                     bullet.vx = Math.cos(angle) * speed;
