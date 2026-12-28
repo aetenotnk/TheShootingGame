@@ -281,7 +281,7 @@
                 bulletColor: "#f5c451",
                 spreadDeg: 288,
                 baseAngleDeg: -this.spiralDeg,
-                speed: 130,
+                speed: 200,
             };
             this.spiralDeg += 30 * dtMs / 1000 * this.spiralDir;
             if(this.spiralDeg > 150){
