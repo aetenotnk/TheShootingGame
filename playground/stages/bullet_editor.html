@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>弾グロー作成ツール</title>
+<meta name="claude:search" content="弾幕ゲームの弾画像にグロー（発光）効果を付けるツール。透過画像を読み込み、色・幅・強さを調整してPNGやZIPで保存する。Bullet glow image generator.">
+<style>
+body{margin:0;background:#171a2e;color:#e8eaf6;font:15px/1.6 system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:24px;padding:24px;max-width:1000px;margin:auto}
+h1{font-size:20px;margin:0 0 12px}
+section{width:280px}
+label{display:block;margin:12px 0}
+input[type=range]{width:100%}
+#stage{flex:1;min-width:280px;overflow:auto;border:2px dashed #555c88;border-radius:8px;display:grid;place-items:center;min-height:420px;background:#05060d}
+canvas{image-rendering:pixelated;touch-action:none;cursor:move}
+button{width:100%;padding:10px;font:inherit;font-weight:bold;background:#7ee8ff;color:#111633;border:0;border-radius:6px;cursor:pointer}
+#presets{display:flex;flex-wrap:wrap;gap:6px}
+#presets button{width:32px;height:32px;padding:0;border:2px solid #fff}
+small{color:#aab0d6;display:block}
+#warn{color:#ffd166}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>弾グロー作成ツール</h1>
+  <label>画像（右の枠へのドロップも可）<input type="file" id="file" accept="image/*" multiple></label>
+  <label>プレビューする画像 <select id="list" style="width:100%"></select></label>
+  <label>一括処理の色 <select id="mode">
+    <option value="first">画像ごとに第一候補の色</option>
+    <option value="same">すべて同じ色</option>
+  </select></label>
+  <div>弾の色から選ぶ<div id="presets"></div></div>
+  <label>光の色 <input type="color" id="color" value="#33ccff"></label>
+  <label>光の幅 <output></output><input type="range" id="width" min="1" max="64" value="12"></label>
+  <label>光の強さ <output></output><input type="range" id="power" min="0.2" max="6" step="0.1" value="2"></label>
+  <label>芯の太らせ <output></output><input type="range" id="spread" min="0" max="16" value="1"></label>
+  <label><input type="checkbox" id="only"> 光だけを出力（加算合成用）</label>
+  <hr>
+  <label>プレビュー背景 <input type="color" id="bg" value="#05060d"></label>
+  <label>プレビュー倍率 <output></output><input type="range" id="zoom" min="1" max="16" value="6"></label>
+  <label><input type="checkbox" id="add"> プレビューを加算合成にする</label>
+  <hr>
+  <b>芯チェッカー</b>
+  <label><input type="checkbox" id="guide" checked> 中心に円を表示</label>
+  <label>円の直径(px) <input type="number" id="size" min="1" max="1024" step="0.5" value="10"></label>
+  <label>円の色 <input type="color" id="ring" value="#00ff66"></label>
+  <small>画像はドラッグか矢印キーで移動（Shift+矢印で5px）</small>
+  <label>拡大・縮小(%)（ホイールでも可）<input type="number" id="scale" min="10" max="400" value="100"></label>
+  <div id="pos"></div>
+  <button id="reset">位置と倍率を戻す</button>
+  <hr>
+  <button id="save">PNGを保存</button>
+  <small id="info"></small>
+  <small id="warn"></small>
+</section>
+<div id="stage"><canvas id="view" tabindex="0"></canvas></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
+let src, name = 'bullet', out;
+
+// 最初に表示するサンプル弾
+src = make(32, 32);
+{
+  const g = src.getContext('2d');
+  for (const [c, r] of [['#ff55bb', 9], ['#fff', 5]]) {
+    g.fillStyle = c;
+    g.beginPath(); g.arc(16, 16, r, 0, Math.PI * 2); g.fill();
+  }
+}
+
+// 横か縦の1方向にかける処理（最大値 or 平均）
+function pass(a, w, h, r, horizontal, isMax) {
+  const b = new Float32Array(a.length);
+  const lines = horizontal ? h : w, len = horizontal ? w : h;
+  const step = horizontal ? 1 : w, next = horizontal ? w : 1;
+  for (let l = 0; l < lines; l++) {
+    for (let i = 0; i < len; i++) {
+      let v = 0;
+      for (let k = Math.max(0, i - r); k <= Math.min(len - 1, i + r); k++) {
+        const s = a[l * next + k * step];
+        v = isMax ? Math.max(v, s) : v + s;
+      }
+      b[l * next + i * step] = isMax ? v : v / (r * 2 + 1);
+    }
+  }
+  return b;
+}
+
+// 弾に使われている主な色をボタンにする（鮮やかな色を優先）
+function pickColors() {
+  const d = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
+  const bins = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 32) continue;
+    const c = [d[i], d[i + 1], d[i + 2]];
+    const max = Math.max(...c), sat = max ? (max - Math.min(...c)) / max : 0;
+    const weight = d[i + 3] / 255 * (0.02 + sat * sat * max / 255);
+    const key = c.map(v => v >> 5).join();
+    const b = bins.get(key) || [0, 0, 0, 0];
+    c.forEach((v, k) => b[k] += v * weight);
+    b[3] += weight;
+    bins.set(key, b);
+  }
+  const found = [];
+  for (const b of [...bins.values()].sort((x, y) => y[3] - x[3])) {
+    const c = [0, 1, 2].map(k => Math.round(b[k] / b[3]));
+    if (found.every(f => Math.hypot(...c.map((v, k) => v - f[k])) > 64)) found.push(c);
+    if (found.length === 5) break;
+  }
+  const hex = found.map(c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''));
+  $('presets').replaceChildren(...hex.map(h => {
+    const b = document.createElement('button');
+    b.style.background = h;
+    b.title = h;
+    b.setAttribute('aria-label', h);
+    b.onclick = () => { $('color').value = h; $('mode').value = 'same'; render(); };
+    return b;
+  }));
+  return hex;
+}
+
+// 透明な余白を切り抜く（中心がずれないように左右・上下は同じ幅だけ削る）
+function crop(c) {
+  const w = c.width, h = c.height;
+  const d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let mx = Infinity, my = Infinity;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!d[(y * w + x) * 4 + 3]) continue;
+    mx = Math.min(mx, x, w - 1 - x);
+    my = Math.min(my, y, h - 1 - y);
+  }
+  if (mx === Infinity) return c;
+  const r = make(w - mx * 2, h - my * 2);
+  r.getContext('2d').drawImage(c, -mx, -my);
+  return r;
+}
+
+let item;
+
+// 元画像から毎回作り直すので、拡縮を繰り返しても劣化しない（長辺は最大1024px）
+function scaled() {
+  const k = Math.min((item?.scale || 100) / 100, 1024 / Math.max(src.width, src.height));
+  if (k === 1) return src;
+  const c = make(Math.max(1, Math.round(src.width * k)), Math.max(1, Math.round(src.height * k)));
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+
+// ずらした分だけ両側に広げる（元の画像は切れず、出力の中心が合わせた位置になる）
+function shifted() {
+  const dx = Math.round(item?.dx || 0), dy = Math.round(item?.dy || 0);
+  const img = scaled();
+  const c = make(img.width + Math.abs(dx) * 2, img.height + Math.abs(dy) * 2);
+  c.getContext('2d').drawImage(img, Math.abs(dx) + dx, Math.abs(dy) + dy);
+  $('pos').textContent = `ずらし量: X ${dx}px / Y ${dy}px`;
+  return c;
+}
+
+function render() {
+  const width = +$('width').value, power = +$('power').value, spread = +$('spread').value;
+  const r = Math.max(1, Math.round(width / 3));
+  const pad = spread + r * 3;
+  const base = shifted();
+  const w = base.width + pad * 2, h = base.height + pad * 2;
+  out = make(w, h);
+  const g = out.getContext('2d');
+  g.drawImage(base, pad, pad);
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  let a = new Float32Array(w * h);
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255;
+
+  if (spread) a = pass(pass(a, w, h, spread, true, true), w, h, spread, false, true);
+  // ぼかしを3回重ねてガウスぼかしに近づける
+  for (let n = 0; n < 3; n++) a = pass(pass(a, w, h, r, true), w, h, r, false);
+
+  const rgb = [1, 3, 5].map(i => parseInt($('color').value.slice(i, i + 2), 16));
+  for (let i = 0; i < a.length; i++) {
+    d.set(rgb, i * 4);
+    d[i * 4 + 3] = Math.min(1, a[i] * power) * 255;
+  }
+  g.putImageData(img, 0, 0);
+  if (!$('only').checked) g.drawImage(base, pad, pad);
+  out = crop(out);
+  $('info').textContent = `元: ${src.width}×${src.height} → 出力: ${out.width}×${out.height}`;
+  preview();
+}
+
+function preview() {
+  const z = +$('zoom').value, v = $('view');
+  v.width = out.width * z; v.height = out.height * z;
+  const g = v.getContext('2d');
+  g.fillStyle = $('bg').value;
+  g.fillRect(0, 0, v.width, v.height);
+  g.imageSmoothingEnabled = false;
+  g.globalCompositeOperation = $('add').checked ? 'lighter' : 'source-over';
+  g.drawImage(out, 0, 0, v.width, v.height);
+  if ($('guide').checked) {
+    const x = v.width / 2, y = v.height / 2, r = Math.max(0, +$('size').value) * z / 2;
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = $('ring').value;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.moveTo(x - 6, y); g.lineTo(x + 6, y);
+    g.moveTo(x, y - 6); g.lineTo(x, y + 6);
+    g.stroke();
+  }
+  $('stage').style.background = $('bg').value;
+}
+
+function labels() {
+  for (const el of document.querySelectorAll('input[type=range]'))
+    el.parentNode.querySelector('output').textContent = el.value;
+}
+
+let timer;
+document.addEventListener('input', e => {
+  if (e.target.type === 'file' || e.target.id === 'list') return;
+  if (e.target.id === 'scale') return setScale(+e.target.value);
+  if (e.target.id === 'color') $('mode').value = 'same';
+  if (e.target.id === 'mode' && e.target.value === 'first') return show(+$('list').value);
+  labels();
+  clearTimeout(timer);
+  timer = setTimeout(['bg', 'zoom', 'add', 'guide', 'size', 'ring'].includes(e.target.id) ? preview : render, 30);
+});
+
+let items = [{name: 'bullet', src}];
+
+function show(i) {
+  item = items[i];
+  ({src, name} = item);
+  $('scale').value = item.scale || 100;
+  const hex = pickColors();
+  if ($('mode').value === 'first' && hex.length) $('color').value = hex[0];
+  render();
+}
+
+function setItems(list) {
+  items = list;
+  $('list').replaceChildren(...items.map((it, i) => new Option(it.name, i)));
+  $('save').textContent = items.length > 1 ? `ZIPで保存（${items.length}枚）` : 'PNGを保存';
+  show(0);
+}
+
+async function read(file) {
+  const img = await createImageBitmap(file);
+  if (Math.max(img.width, img.height) > 1024) throw new Error('1024pxを超えています');
+  const c = make(img.width, img.height), g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  return {name: file.name.replace(/\.[^.]+$/, ''), src: c};
+}
+
+async function load(files) {
+  const list = [], warns = [];
+  for (const f of files) {
+    try {
+      const it = await read(f);
+      const d = it.src.getContext('2d').getImageData(0, 0, it.src.width, it.src.height).data;
+      if (!d.some((v, i) => i % 4 === 3 && v < 255)) warns.push(`${f.name}: 透明部分がありません`);
+      list.push(it);
+    } catch (e) {
+      warns.push(`${f.name}: 読み込めませんでした（画像は1024px以下）`);
+    }
+  }
+  $('warn').textContent = warns.join(' / ');
+  if (list.length) setItems(list);
+}
+$('file').onchange = e => load([...e.target.files]);
+$('list').onchange = e => show(+e.target.value);
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); load([...e.dataTransfer.files]); });
+
+// 無圧縮ZIPを作る（PNGは圧縮済みなので十分）
+function crc32(d) {
+  let c = -1;
+  for (const v of d) {
+    c ^= v;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return ~c >>> 0;
+}
+function makeZip(files) {
+  const body = [], dir = [];
+  const le = list => new Uint8Array(list.flatMap(([v, n]) => Array.from({length: n}, (_, i) => (v >>> (i * 8)) & 255)));
+  let offset = 0, dirSize = 0;
+  for (const {name, data} of files) {
+    const n = new TextEncoder().encode(name);
+    const info = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [crc32(data), 4], [data.length, 4], [data.length, 4], [n.length, 2], [0, 2]];
+    const head = le([[0x04034b50, 4], ...info]);
+    const entry = le([[0x02014b50, 4], [20, 2], ...info, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]]);
+    body.push(head, n, data);
+    dir.push(entry, n);
+    offset += head.length + n.length + data.length;
+    dirSize += entry.length + n.length;
+  }
+  const end = le([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [dirSize, 4], [offset, 4], [0, 2]]);
+  return new Blob([...body, ...dir, end], {type: 'application/zip'});
+}
+
+async function download(blob, filename) {
+  try {
+    const downloads = await window.claude?.use('downloads');
+    if (!downloads) { $('warn').textContent = 'この画面ではファイルを保存できません。'; return; }
+    await downloads.save({filename, data: blob});
+  } catch (e) {
+    if (e.code !== 'declined') $('warn').textContent = '保存できませんでした。もう一度お試しください。';
+  }
+}
+
+$('save').onclick = async () => {
+  clearTimeout(timer);
+  $('save').disabled = true;
+  const current = +$('list').value, files = [], used = new Set();
+  for (let i = 0; i < items.length; i++) {
+    show(i);
+    const base = name;
+    let filename = base + '.png';
+    for (let n = 2; used.has(filename); n++) filename = `${base}_${n}.png`;
+    used.add(filename);
+    const blob = await new Promise(res => out.toBlob(res));
+    files.push({name: filename, blob, data: new Uint8Array(await blob.arrayBuffer())});
+  }
+  if (files.length === 1) await download(files[0].blob, files[0].name);
+  else await download(makeZip(files), 'bullet_glow.zip');
+  show(current);
+  $('save').disabled = false;
+};
+
+function move(dx, dy) {
+  const limit = v => Math.max(-512, Math.min(512, v));
+  item.dx = limit(dx);
+  item.dy = limit(dy);
+  clearTimeout(timer);
+  timer = setTimeout(render, 15);
+}
+let drag;
+$('view').onpointerdown = e => {
+  e.preventDefault();
+  $('view').focus();
+  $('view').setPointerCapture(e.pointerId);
+  drag = {x: e.clientX, y: e.clientY, dx: item.dx || 0, dy: item.dy || 0};
+};
+$('view').onpointermove = e => {
+  if (!drag) return;
+  const z = +$('zoom').value;
+  move(drag.dx + Math.round((e.clientX - drag.x) / z), drag.dy + Math.round((e.clientY - drag.y) / z));
+};
+$('view').onpointerup = $('view').onpointercancel = () => drag = null;
+addEventListener('keydown', e => {
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+  if (!d || ['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  e.preventDefault();
+  const n = e.shiftKey ? 5 : 1;
+  move((item.dx || 0) + d[0] * n, (item.dy || 0) + d[1] * n);
+});
+// 合わせた芯が円からずれないように、ずらし量も同じ比率で変える
+function setScale(v) {
+  if (!(v >= 10 && v <= 400)) return;
+  const ratio = v / (item.scale || 100);
+  item.scale = v;
+  move((item.dx || 0) * ratio, (item.dy || 0) * ratio);
+}
+$('view').addEventListener('wheel', e => {
+  e.preventDefault();
+  const step = (e.deltaY || e.deltaX) < 0 ? 1 : -1;
+  const v = Math.max(10, Math.min(400, (item.scale || 100) + step * (e.shiftKey ? 10 : 1)));
+  $('scale').value = v;
+  setScale(v);
+}, {passive: false});
+$('reset').onclick = () => {
+  item.scale = 100;
+  $('scale').value = 100;
+  move(0, 0);
+};
+
+labels();
+setItems(items);
+</script>
+</body>
+</html>

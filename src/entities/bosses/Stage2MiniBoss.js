@@ -272,7 +272,7 @@
                 bulletColor: "#82e46f",
                 spreadDeg: 288,
                 baseAngleDeg: this.spiralDeg,
-                speed: 100,
+                speed: 250,
             };
             const pattern2 = {
                 intervalMs: 500,
