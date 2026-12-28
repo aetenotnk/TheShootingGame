@@ -54,12 +54,13 @@
                 sweepDurationMs: 500,
                 ascentMinPx: 105,
                 ascentMaxPx: 145,
+                warningDurationMs: 1500,
                 trailIntervalMs: 30,
                 overlIntervalMs: 60,
-                crossDurationMs: 1200,
+                crossDurationMs: 600,
                 pauseMs: 2500,
                 leafBulletSpeed: 160,
-                imageBulletSpeed: 300,
+                imageBulletSpeed: 500,
                 crowBulletCounter: 0
             };
             this.phaseThreeState = 'sweep';
@@ -120,7 +121,8 @@
                 });
             } else if (nextPhaseIndex === 2) {
                 const direction = Math.random() < 0.5 ? -1 : 1;
-                this._beginPhaseThreeCycle(direction);
+                this.x = -999; // 画面外に
+                this._beginPhaseThreeCycle(direction, true);
             }
         }
 
@@ -142,6 +144,14 @@
         _updatePhaseThree(dtMs, bulletManager) {
             const width = DanmakuEngine.CONFIG.WIDTH;
             const height = DanmakuEngine.CONFIG.HEIGHT;
+
+            if (this.phaseThreeState === 'warning') {
+                this.phaseThreeWarningElapsedMs += dtMs;
+                if (this.phaseThreeWarningElapsedMs >= this.phaseThreeData.warningDurationMs) {
+                    this._startPhaseThreeSweep();
+                }
+                return;
+            }
 
             if (this.phaseThreeState === 'sweep') {
                 this.phaseThreeElapsedMs += dtMs;
@@ -214,14 +224,27 @@
             }
         }
 
-        _beginPhaseThreeCycle(direction) {
+        _beginPhaseThreeCycle(direction, showWarning = false) {
             this.phaseThreePassIndex = 0;
             this.phaseThreeDirection = direction;
             this.phaseThreeData.trailIntervalMs = this.phaseThreeData.overlIntervalMs;
-            this._beginPhaseThreeSweep(DanmakuEngine.CONFIG.HEIGHT - 200);
+            const startY = DanmakuEngine.CONFIG.HEIGHT - 200;
+            if (showWarning) {
+                this._preparePhaseThreeSweep(startY);
+                this.phaseThreeState = 'warning';
+                this.phaseThreeWarningElapsedMs = 0;
+                this.phaseThreeElapsedMs = 0;
+                return;
+            }
+            this._beginPhaseThreeSweep(startY);
         }
 
         _beginPhaseThreeSweep(startY) {
+            this._preparePhaseThreeSweep(startY);
+            this._startPhaseThreeSweep();
+        }
+
+        _preparePhaseThreeSweep(startY) {
             const width = DanmakuEngine.CONFIG.WIDTH;
             const ascent = this.phaseThreeData.ascentMinPx +
                 Math.random() * (this.phaseThreeData.ascentMaxPx - this.phaseThreeData.ascentMinPx);
@@ -230,6 +253,9 @@
             this.phaseThreeEndX = this.phaseThreeDirection > 0 ? width + this.radius : -this.radius;
             this.phaseThreeStartY = startY;
             this.phaseThreeEndY = Math.max(70, startY - ascent);
+        }
+
+        _startPhaseThreeSweep() {
             this.phaseThreeElapsedMs = 0;
             this.phaseThreeTrailElapsedMs = 0;
             this.phaseThreeState = 'sweep';
@@ -280,6 +306,21 @@
                     }
                 );
             }
+        }
+
+        render(graphics) {
+            if (!this.active) return;
+
+            if (this.currentPhaseIndex === 2 && this.phaseThreeState === 'warning') {
+                const fade = 0.5 + 0.3 * Math.sin(this.phaseThreeWarningElapsedMs / 64);
+                graphics.lineStyle(32, 0xff3048, fade);
+                graphics.beginPath();
+                graphics.moveTo(this.phaseThreeStartX, this.phaseThreeStartY);
+                graphics.lineTo(this.phaseThreeEndX, this.phaseThreeEndY);
+                graphics.strokePath();
+            }
+
+            super.render(graphics);
         }
 
         _firePhaseTwoSpirals(dtMs, bulletManager, playerPos) {
