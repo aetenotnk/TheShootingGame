@@ -59,7 +59,7 @@
                 crossDurationMs: 1200,
                 pauseMs: 2500,
                 leafBulletSpeed: 160,
-                imageBulletSpeed: 250,
+                imageBulletSpeed: 300,
                 crowBulletCounter: 0
             };
             this.phaseThreeState = 'sweep';
@@ -263,21 +263,23 @@
         }
 
         _firePhaseThreeImageBullet(bulletManager, pauseMs) {
-            return bulletManager.spawnEnemyBullet(
-                this.x,
-                this.y,
-                0,
-                this.phaseThreeData.imageBulletSpeed,
-                {
-                    shape: 'image',
-                    image: 'stage2_bullet4',
-                    radius: 12,
-                    motion: {
-                        type: "pauseThenResume",
-                        pauseMs: pauseMs
+            for(let i = 0; i < 5; i++) {
+                bulletManager.spawnEnemyBullet(
+                    this.x,
+                    this.y,
+                    0,
+                    this.phaseThreeData.imageBulletSpeed,
+                    {
+                        shape: 'image',
+                        image: 'stage2_bullet4',
+                        radius: 12,
+                        motion: {
+                            type: "pauseThenResume",
+                            pauseMs: pauseMs + 100 * i
+                        }
                     }
-                }
-            );
+                );
+            }
         }
 
         _firePhaseTwoSpirals(dtMs, bulletManager, playerPos) {
