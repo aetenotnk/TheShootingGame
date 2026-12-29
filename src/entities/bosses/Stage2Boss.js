@@ -203,7 +203,7 @@
 
             const pattern = {
                 ways: 5,
-                intervalMs: 300,
+                intervalMs: 1000,
                 gravityAcceleration: 300,
                 minSpeed: 200,
                 maxSpeed: 250,
