@@ -70,6 +70,11 @@
             this.phaseThreeTrailElapsedMs = 0;
 
             this.phaseFourData = {
+                movement: {
+                    targetX: 200,
+                    targetY: 250,
+                    durationMs: 1500
+                },
                 centerX: DanmakuEngine.CONFIG.WIDTH / 2,
                 centerY: 235,
                 horizontalRadius: 145,
@@ -103,16 +108,16 @@
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
-            if (this.currentPhaseIndex === 3) {
-                this._updatePhaseFour(dtMs, bulletManager, playerPos);
-                return;
-            }
             if (this.currentPhaseIndex === 1) {
                 this._updatePhaseTwo(dtMs, bulletManager, playerPos);
                 return;
             }
             if (this.currentPhaseIndex === 2) {
                 this._updatePhaseThree(dtMs, bulletManager);
+                return;
+            }
+            if (this.currentPhaseIndex === 3) {
+                this._updatePhaseFour(dtMs, bulletManager, playerPos);
                 return;
             }
             if (this.currentPhaseIndex !== 0) {
@@ -160,6 +165,16 @@
                 this.x = -999; // 画面外に
                 this._beginPhaseThreeCycle(direction, true);
             } else if (nextPhaseIndex === 3) {
+                const movement = this.phaseFourData.movement;
+                this.setMoveData({
+                    pattern: 'move_target_pos',
+                    startX: this.x,
+                    startY: this.y,
+                    targetX: movement.targetX,
+                    targetY: movement.targetY,
+                    duration: movement.durationMs / 1000,
+                    elapsed: 0
+                });
                 this._beginPhaseFour();
             }
         }
@@ -192,14 +207,15 @@
 
             const dtSec = dtMs / 1000;
             const data = this.phaseFourData;
+
+            this.move(dtSec)
+
             this.phaseFourDrones.forEach((drone, index) => {
                 drone.phaseAngle += this.phaseFourDirection * data.angularSpeed * dtSec;
                 const x = data.centerX + data.horizontalRadius * Math.sin(drone.phaseAngle);
                 const y = data.centerY + data.verticalRadius * Math.sin(2 * drone.phaseAngle);
-                const nextX = data.centerX + data.horizontalRadius *
-                    Math.sin(drone.phaseAngle + this.phaseFourDirection * 0.01);
                 drone.setPosition(x, y);
-                drone.setFlipX(nextX < x);
+                drone.setFlipX(x <= DanmakuEngine.CONFIG.WIDTH / 2);
 
                 this._firePhaseFourDrone(
                     index === 0 ? 'stage2boss-phase-four-drone-one' : 'stage2boss-phase-four-drone-two',
