@@ -248,6 +248,59 @@
                     const s = minS + Math.random() * (maxS - minS);
                     bulletList.push(this.spawnEnemyBullet(x, y, Math.cos(angle) * s, Math.sin(angle) * s, bulletOpts));
                 }
+            } else if (type === 'parabola') {
+                const parabolaWays = Number(pattern.ways);
+                const minSpeed = Number(pattern.minSpeed);
+                const maxSpeed = Number(pattern.maxSpeed);
+                const gravityScale = pattern.gravityScale === undefined
+                    ? 1
+                    : Number(pattern.gravityScale);
+                const baseAngleDeg = pattern.baseAngleDeg === undefined
+                    ? 270
+                    : Number(pattern.baseAngleDeg);
+                const spreadDeg = pattern.spreadDeg === undefined
+                    ? 90
+                    : Number(pattern.spreadDeg);
+                if (!Number.isInteger(parabolaWays) || parabolaWays < 1) {
+                    throw new RangeError('Parabola pattern ways must be a positive integer.');
+                }
+                if (
+                    !Number.isFinite(minSpeed) ||
+                    minSpeed < 0 ||
+                    !Number.isFinite(maxSpeed) ||
+                    maxSpeed <= 0 ||
+                    maxSpeed < minSpeed
+                ) {
+                    throw new RangeError('Parabola pattern speeds must satisfy 0 <= minSpeed <= maxSpeed and maxSpeed > 0.');
+                }
+                if (!Number.isFinite(gravityScale) || gravityScale < 0) {
+                    throw new RangeError('Parabola pattern gravityScale must be a finite number greater than or equal to 0.');
+                }
+                if (!Number.isFinite(baseAngleDeg) || !Number.isFinite(spreadDeg) || spreadDeg < 0) {
+                    throw new RangeError('Parabola pattern angles must be finite and spreadDeg must be greater than or equal to 0.');
+                }
+
+                const minAngleDeg = baseAngleDeg - spreadDeg / 2;
+                for (let i = 0; i < parabolaWays; i++) {
+                    const angleDeg = minAngleDeg + Math.random() * spreadDeg;
+                    const angle = Phaser.Math.DegToRad(angleDeg);
+                    const bulletSpeed = minSpeed + Math.random() * (maxSpeed - minSpeed);
+                    const vx = Math.cos(angle) * bulletSpeed;
+                    const vy = Math.sin(angle) * bulletSpeed;
+                    const horizontalDirection = Math.abs(vx) < bulletSpeed * 1e-8
+                        ? (Math.random() < 0.5 ? -1 : 1)
+                        : Math.sign(vx);
+                    bulletList.push(this.spawnEnemyBullet(
+                        x,
+                        y,
+                        vx,
+                        vy,
+                        {
+                            ...bulletOpts,
+                            angularVelocity: horizontalDirection * 0.5 * gravityScale
+                        }
+                    ));
+                }
             }
 
             return bulletList;

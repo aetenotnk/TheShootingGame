@@ -165,16 +165,7 @@
                 this.x = -999; // 画面外に
                 this._beginPhaseThreeCycle(direction, true);
             } else if (nextPhaseIndex === 3) {
-                const movement = this.phaseFourData.movement;
-                this.setMoveData({
-                    pattern: 'move_target_pos',
-                    startX: this.x,
-                    startY: this.y,
-                    targetX: movement.targetX,
-                    targetY: movement.targetY,
-                    duration: movement.durationMs / 1000,
-                    elapsed: 0
-                });
+                this._setMoveDataRandomOtherSidePos(1);
                 this._beginPhaseFour();
             }
         }
@@ -208,7 +199,13 @@
             const dtSec = dtMs / 1000;
             const data = this.phaseFourData;
 
-            this.move(dtSec)
+            this._moveRandomPos(dtSec, 1);
+
+            const pattern = {
+                intervalMs: 300,
+                gravityScale: 5.0
+            };
+            this._firePattern("boss2_karasu_phase4", "random-parabola", pattern, dtMs, bulletManager, playerPos);
 
             this.phaseFourDrones.forEach((drone, index) => {
                 drone.phaseAngle += this.phaseFourDirection * data.angularSpeed * dtSec;

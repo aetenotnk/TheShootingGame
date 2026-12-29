@@ -221,6 +221,26 @@
             this.moveData.isEnd = t >= 1;
         }
 
+        _moveRandomPos(dtSec, duration){
+            this._moveTargetPos(dtSec);
+
+            if(this.moveData.isEnd){
+                this._setMoveDataRandomOtherSidePos(duration);
+            }
+        }
+
+        _setMoveDataRandomOtherSidePos(duration){
+            const target = this._getOtherSideRandomPos();
+            this.setMoveData({
+                pattern: "move_target_pos",
+                targetX: target.x,
+                targetY: target.y,
+                startX: this.x,
+                startY: this.y,
+                duration: duration || 1
+            });
+        }
+
         takeDamage(amount) {
             if (this.invincibleCounter > 0) return false;
             if (this.entering) return false; // 登場中無敵

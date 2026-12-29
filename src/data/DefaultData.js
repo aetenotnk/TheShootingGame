@@ -5,7 +5,7 @@
 
     /**
      * 弾幕パターン定義
-     * type: 'none' | 'aimed' | 'aimed-burst' | 'spread' | 'radial' | 'spiral' | 'burst'
+     * type: 'none' | 'aimed' | 'aimed-burst' | 'spread' | 'radial' | 'spiral' | 'burst' | 'parabola'
      */
     DanmakuEngine.BULLET_PATTERNS = {
         none: {
@@ -96,6 +96,20 @@
             bulletShape: 'circle',
             bulletColor: '#ec407a',
             bulletRadius: 5
+        },
+        'random-parabola': {
+            label: 'ランダム打ち上げ',
+            type: 'parabola',
+            ways: 8,
+            minSpeed: 160,
+            maxSpeed: 200,
+            intervalMs: 1300,
+            bulletShape: 'needle',
+            bulletColor: '#ec407a',
+            bulletRadius: 5,
+            gravityScale: 1.0,
+            baseAngleDeg: 270,
+            spreadDeg: 90
         }
     };
 
