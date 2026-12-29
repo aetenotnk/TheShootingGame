@@ -222,11 +222,15 @@
         }
 
         _moveRandomPos(dtSec, duration){
+            const x = this.x;
+
             this._moveTargetPos(dtSec);
 
             if(this.moveData.isEnd){
                 this._setMoveDataRandomOtherSidePos(duration);
             }
+
+            this.moveData.faceDir = (this.x - x) <= 0 ? "left" : "right";
         }
 
         _setMoveDataRandomOtherSidePos(duration){

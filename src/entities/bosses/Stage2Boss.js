@@ -202,8 +202,10 @@
             this._moveRandomPos(dtSec, 1);
 
             const pattern = {
+                ways: 5,
                 intervalMs: 300,
-                gravityScale: 5.0
+                gravityScale: 5.0,
+                spreadDeg: 60
             };
             this._firePattern("boss2_karasu_phase4", "random-parabola", pattern, dtMs, bulletManager, playerPos);
 
