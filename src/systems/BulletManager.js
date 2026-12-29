@@ -32,6 +32,7 @@
                     vy: 0,
                     speed: 0,
                     angularVelocity: 0,
+                    gravityAcceleration: 0,
                     radius: 4,
                     width: 8,
                     height: 8,
@@ -82,6 +83,12 @@
             if (!Number.isFinite(angularVelocity)) {
                 throw new RangeError('Enemy bullet angularVelocity must be a finite number.');
             }
+            const gravityAcceleration = opts.gravityAcceleration === undefined
+                ? 0
+                : opts.gravityAcceleration;
+            if (!Number.isFinite(gravityAcceleration) || gravityAcceleration < 0) {
+                throw new RangeError('Enemy bullet gravityAcceleration must be a finite number greater than or equal to 0.');
+            }
             const shape = opts.shape || 'circle';
             const image = opts.image;
             if (shape === 'image') {
@@ -122,6 +129,7 @@
             b.vy = vy;
             b.speed = Math.hypot(vx, vy);
             b.angularVelocity = angularVelocity;
+            b.gravityAcceleration = gravityAcceleration;
             b.radius = radius;
             b.width = width;
             b.height = height;
@@ -252,9 +260,9 @@
                 const parabolaWays = Number(pattern.ways);
                 const minSpeed = Number(pattern.minSpeed);
                 const maxSpeed = Number(pattern.maxSpeed);
-                const gravityScale = pattern.gravityScale === undefined
-                    ? 1
-                    : Number(pattern.gravityScale);
+                const gravityAcceleration = pattern.gravityAcceleration === undefined
+                    ? 100
+                    : Number(pattern.gravityAcceleration);
                 const baseAngleDeg = pattern.baseAngleDeg === undefined
                     ? 270
                     : Number(pattern.baseAngleDeg);
@@ -273,13 +281,12 @@
                 ) {
                     throw new RangeError('Parabola pattern speeds must satisfy 0 <= minSpeed <= maxSpeed and maxSpeed > 0.');
                 }
-                if (!Number.isFinite(gravityScale) || gravityScale < 0) {
-                    throw new RangeError('Parabola pattern gravityScale must be a finite number greater than or equal to 0.');
+                if (!Number.isFinite(gravityAcceleration) || gravityAcceleration < 0) {
+                    throw new RangeError('Parabola pattern gravityAcceleration must be a finite number greater than or equal to 0.');
                 }
                 if (!Number.isFinite(baseAngleDeg) || !Number.isFinite(spreadDeg) || spreadDeg < 0) {
                     throw new RangeError('Parabola pattern angles must be finite and spreadDeg must be greater than or equal to 0.');
                 }
-
                 const minAngleDeg = baseAngleDeg - spreadDeg / 2;
                 for (let i = 0; i < parabolaWays; i++) {
                     const angleDeg = minAngleDeg + Math.random() * spreadDeg;
@@ -287,9 +294,6 @@
                     const bulletSpeed = minSpeed + Math.random() * (maxSpeed - minSpeed);
                     const vx = Math.cos(angle) * bulletSpeed;
                     const vy = Math.sin(angle) * bulletSpeed;
-                    const horizontalDirection = Math.abs(vx) < bulletSpeed * 1e-8
-                        ? (Math.random() < 0.5 ? -1 : 1)
-                        : Math.sign(vx);
                     bulletList.push(this.spawnEnemyBullet(
                         x,
                         y,
@@ -297,7 +301,7 @@
                         vy,
                         {
                             ...bulletOpts,
-                            angularVelocity: horizontalDirection * 0.5 * gravityScale
+                            gravityAcceleration: gravityAcceleration
                         }
                     ));
                 }
@@ -352,19 +356,42 @@
                 }
                 moveDtSec = this._getMotionDtSec(b, moveDtSec);
                 if (moveDtSec <= 0) continue;
-                if (b.angularVelocity !== 0) {
+                if (b.gravityAcceleration > 0) {
+                    const maxDownwardVelocity = Math.sqrt(Math.max(
+                        0,
+                        b.speed * b.speed - b.vx * b.vx
+                    ));
+                    const accelerationTime = Math.min(
+                        moveDtSec,
+                        Math.max(0, (maxDownwardVelocity - b.vy) / b.gravityAcceleration)
+                    );
+                    b.y += b.vy * accelerationTime +
+                        0.5 * b.gravityAcceleration * accelerationTime * accelerationTime;
+                    b.vy += b.gravityAcceleration * accelerationTime;
+
+                    const remainingTime = moveDtSec - accelerationTime;
+                    if (remainingTime > 0 || b.vy >= maxDownwardVelocity) {
+                        b.vy = maxDownwardVelocity;
+                        b.gravityAcceleration = 0;
+                        b.y += b.vy * remainingTime;
+                    }
+                    b.x += b.vx * moveDtSec;
+                    b.angle = Math.atan2(b.vy, b.vx);
+                } else if (b.angularVelocity !== 0) {
                     const newAngle = b.angle + b.angularVelocity * moveDtSec;
                     const targetAngle = b.vx > 0 ? 80 : 100;
 
-                    if(!DanmakuEngine.crossAngle(b.angle, newAngle, targetAngle)){
+                    if (!DanmakuEngine.crossAngle(b.angle, newAngle, targetAngle)) {
                         b.angle = newAngle;
                     }
-
                     b.vx = Math.cos(b.angle) * b.speed;
                     b.vy = Math.sin(b.angle) * b.speed;
+                    b.x += b.vx * moveDtSec;
+                    b.y += b.vy * moveDtSec;
+                } else {
+                    b.x += b.vx * moveDtSec;
+                    b.y += b.vy * moveDtSec;
                 }
-                b.x += b.vx * moveDtSec;
-                b.y += b.vy * moveDtSec;
                 if (b.x < -margin || b.x > w + margin || b.y < -margin || b.y > h + margin) {
                     b.active = false;
                 }

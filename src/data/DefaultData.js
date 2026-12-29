@@ -107,7 +107,7 @@
             bulletShape: 'needle',
             bulletColor: '#ec407a',
             bulletRadius: 5,
-            gravityScale: 1.0,
+            gravityAcceleration: 100,
             baseAngleDeg: 270,
             spreadDeg: 90
         }

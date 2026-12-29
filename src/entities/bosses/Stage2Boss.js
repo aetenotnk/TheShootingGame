@@ -204,8 +204,12 @@
             const pattern = {
                 ways: 5,
                 intervalMs: 300,
-                gravityScale: 5.0,
-                spreadDeg: 60
+                gravityAcceleration: 300,
+                minSpeed: 200,
+                maxSpeed: 250,
+                bulletShape: "image",
+                bulletRadius: 8,
+                image: "stage2_bullet" + (Math.floor(1 + Math.random() * 9)).toString(),
             };
             this._firePattern("boss2_karasu_phase4", "random-parabola", pattern, dtMs, bulletManager, playerPos);
 
