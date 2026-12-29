@@ -68,9 +68,45 @@
             this.phaseThreeDirection = 1;
             this.phaseThreeElapsedMs = 0;
             this.phaseThreeTrailElapsedMs = 0;
+
+            this.phaseFourData = {
+                centerX: DanmakuEngine.CONFIG.WIDTH / 2,
+                centerY: 235,
+                horizontalRadius: 145,
+                verticalRadius: 75,
+                angularSpeed: 0.9,
+                droneOne: {
+                    intervalMs: 500,
+                    type: 'spread',
+                    ways: 12,
+                    baseAngleDeg: 90,
+                    spreadDeg: 328,
+                    speed: 200,
+                    bulletShape: 'circle',
+                    bulletColor: '#ffc918',
+                    bulletRadius: 8
+                },
+                droneTwo: {
+                    intervalMs: 1200,
+                    type: 'aimed-burst',
+                    burstCount: 5,
+                    burstIntervalMs: 100,
+                    ways: 5,
+                    spreadDeg: 52,
+                    speed: 240,
+                    bulletShape: 'circle',
+                    bulletColor: '#18ffb2',
+                    bulletRadius: 8
+                }
+            };
+            this.phaseFourDrones = null;
         }
 
         updatePhase(dtMs, bulletManager, playerPos) {
+            if (this.currentPhaseIndex === 3) {
+                this._updatePhaseFour(dtMs, bulletManager, playerPos);
+                return;
+            }
             if (this.currentPhaseIndex === 1) {
                 this._updatePhaseTwo(dtMs, bulletManager, playerPos);
                 return;
@@ -123,7 +159,85 @@
                 const direction = Math.random() < 0.5 ? -1 : 1;
                 this.x = -999; // 画面外に
                 this._beginPhaseThreeCycle(direction, true);
+            } else if (nextPhaseIndex === 3) {
+                this._beginPhaseFour();
             }
+        }
+
+        _beginPhaseFour() {
+            const startOnLeft = Math.random() < 0.5;
+            const direction = Math.random() < 0.5 ? -1 : 1;
+            const startAngle = startOnLeft ? -Math.PI / 2 : Math.PI / 2;
+            const data = this.phaseFourData;
+
+            this.phaseFourDrones = [
+                this.scene.add.image(0, 0, 'drone').setDepth(22),
+                this.scene.add.image(0, 0, 'drone').setDepth(22)
+            ];
+            this.phaseFourDrones[0].phaseAngle = startAngle;
+            this.phaseFourDrones[1].phaseAngle = startAngle + Math.PI;
+            this.phaseFourDirection = direction;
+            this.phaseFourDrones.forEach(drone => {
+                drone.setPosition(
+                    data.centerX + data.horizontalRadius * Math.sin(drone.phaseAngle),
+                    data.centerY + data.verticalRadius * Math.sin(2 * drone.phaseAngle)
+                );
+            });
+        }
+
+        _updatePhaseFour(dtMs, bulletManager, playerPos) {
+            if (!this.phaseFourDrones) {
+                throw new Error('Stage2Boss phase four drones were not initialized.');
+            }
+
+            const dtSec = dtMs / 1000;
+            const data = this.phaseFourData;
+            this.phaseFourDrones.forEach((drone, index) => {
+                drone.phaseAngle += this.phaseFourDirection * data.angularSpeed * dtSec;
+                const x = data.centerX + data.horizontalRadius * Math.sin(drone.phaseAngle);
+                const y = data.centerY + data.verticalRadius * Math.sin(2 * drone.phaseAngle);
+                const nextX = data.centerX + data.horizontalRadius *
+                    Math.sin(drone.phaseAngle + this.phaseFourDirection * 0.01);
+                drone.setPosition(x, y);
+                drone.setFlipX(nextX < x);
+
+                this._firePhaseFourDrone(
+                    index === 0 ? 'stage2boss-phase-four-drone-one' : 'stage2boss-phase-four-drone-two',
+                    drone,
+                    index === 0 ? data.droneOne : data.droneTwo,
+                    dtMs,
+                    bulletManager,
+                    playerPos
+                );
+            });
+        }
+
+        _firePhaseFourDrone(key, drone, pattern, dtMs, bulletManager, playerPos) {
+            let timer = this.attackTimers[key];
+            if (!timer) {
+                timer = new DanmakuEngine.BossTimer(pattern.intervalMs);
+                timer.start();
+                this.attackTimers[key] = timer;
+            } else if (timer.intervalMs !== pattern.intervalMs) {
+                throw new Error(`Boss attack timer "${key}" cannot change its interval.`);
+            }
+
+            if (!timer.update(dtMs, 'preserve')) return;
+            bulletManager.firePattern(
+                drone.x,
+                drone.y,
+                pattern,
+                playerPos,
+                this.bulletStates[key]
+            );
+        }
+
+        destroy() {
+            if (this.phaseFourDrones) {
+                this.phaseFourDrones.forEach(drone => drone.destroy());
+                this.phaseFourDrones = null;
+            }
+            super.destroy();
         }
 
         _updatePhaseTwo(dtMs, bulletManager, playerPos) {

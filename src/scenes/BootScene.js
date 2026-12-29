@@ -24,7 +24,7 @@
             });
 
             [
-                'crow_boss', "kakashi_boss"
+                'crow_boss', "kakashi_boss", "drone"
             ].forEach((key) => {
                 this.load.image(key, `../assets/character/enemy/stage2/${key}.png`);
             });
