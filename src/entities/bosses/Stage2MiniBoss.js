@@ -261,6 +261,8 @@
                     }
                 );
             });
+
+            this.scene.createMuzzleEffect(x, y);
             plant.grainShotCount++;
         }
 
