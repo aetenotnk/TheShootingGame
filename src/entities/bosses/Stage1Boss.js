@@ -214,7 +214,7 @@
                         "spreadDeg": 60,
                         "speed": 220,
                         "bulletShape": "circle",
-                        "bulletColor": "#ffd12a",
+                        "bulletColor": "amber",
                         "bulletRadius": 5
                     },
                     { x: attackData.aimed.playerX, y: attackData.aimed.playerY },
@@ -261,7 +261,7 @@
                     0,
                     {
                         shape: "diamond",
-                        color: "#29b6f6",
+                        color: "sky",
                         radius: 5
                     }
                 );
@@ -285,7 +285,7 @@
                         "spreadDeg": 360,
                         "speed": 220,
                         "bulletRadius": 5,
-                        "bulletColor": "#ffd12a",
+                        "bulletColor": "amber",
                     }
                 );
                 spread.counter--;
@@ -329,14 +329,14 @@
 
         _fireBulletRandom(bulletManager, random, count) {
             const colors = [
-                "#FF5252", // レッド
-                "#FF9800", // オレンジ
-                "#FFEB3B", // イエロー
-                "#4CAF50", // グリーン
-                "#00BCD4", // シアン
-                "#2196F3", // ブルー
-                "#9C27B0", // パープル
-                "#E91E63"  // ピンク
+                "coral_red",
+                "orange",
+                "amber",
+                "leaf_green",
+                "cyan",
+                "sky",
+                "orchid",
+                "rose"
             ];
 
             for (let i = 0; i < count; i++) {
@@ -409,7 +409,7 @@
                             "spreadDeg": 30,
                             "speed": 250,
                             "bulletRadius": 5,
-                            "bulletColor": "#ffd12a",
+                            "bulletColor": "amber",
                         },
                         { x: playerPos.x, y: playerPos.y }
                     );

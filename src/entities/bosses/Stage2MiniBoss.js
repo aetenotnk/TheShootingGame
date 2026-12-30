@@ -121,7 +121,7 @@
                             shape: "rectangle",
                             width: 8,
                             height: 1,
-                            color: "#789443"
+                            color: "olive"
                         }
                     );
                     plant.stalkBulletGeneration = plant.stalkBullet
@@ -254,7 +254,7 @@
                     Math.sin(angle) * speed,
                     {
                         shape: "needle",
-                        color: "#f5c451",
+                        color: "amber",
                         radius: 4,
                         angularVelocity: y < 100 ? 0 : direction * 0.5,
                         speed: speed
@@ -271,7 +271,7 @@
                 intervalMs: 100,
                 shape: "circle",
                 bulletRadius: 8,
-                bulletColor: "#82e46f",
+                bulletColor: "leaf_green",
                 spreadDeg: 288,
                 baseAngleDeg: this.spiralDeg,
                 speed: 250,
@@ -280,7 +280,7 @@
                 intervalMs: 500,
                 shape: "needle",
                 bulletRadius: 5,
-                bulletColor: "#f5c451",
+                bulletColor: "amber",
                 spreadDeg: 288,
                 baseAngleDeg: -this.spiralDeg,
                 speed: 200,

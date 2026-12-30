@@ -3,6 +3,13 @@
 
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
+    function resolveBulletColor(color) {
+        const colorMap = DanmakuEngine.BULLET_COLOR_HEX;
+        return colorMap && Object.prototype.hasOwnProperty.call(colorMap, color)
+            ? colorMap[color]
+            : color;
+    }
+
     /**
      * オブジェクトプール方式の弾幕マネージャ
      * 自機弾・敵弾の生成、移動、パターン展開、一括図形描画を行う
@@ -134,10 +141,11 @@
             b.width = width;
             b.height = height;
             if(b.type === 'oval'){
-                b.color = opts.color || DanmakuEngine.BULLET_COLOR_ENUM.yellow;
+                b.color = opts.color || DanmakuEngine.BULLET_COLORS.yellow;
             }
             else{
-                b.color = DanmakuEngine.ShapeRenderer.parseColor(opts.color, 0xff5252);
+                const color = resolveBulletColor(opts.color);
+                b.color = DanmakuEngine.ShapeRenderer.parseColor(color, 0xff5252);
             }
             b.shape = shape;
             b.image = image || null;
@@ -177,10 +185,7 @@
             const speed = pattern.speed || 180;
             const bulletOpts = {
                 radius: pattern.bulletRadius || 5,
-                color: (DanmakuEngine.BULLET_COLOR_HEX
-                    && DanmakuEngine.BULLET_COLOR_HEX[pattern.bulletColor])
-                    || pattern.bulletColor
-                    || '#ff5252',
+                color: resolveBulletColor(pattern.bulletColor) || '#ff5252',
                 shape: pattern.bulletShape || pattern.shape || 'circle',
                 image: pattern.image
             };

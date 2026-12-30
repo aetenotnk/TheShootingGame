@@ -274,6 +274,11 @@
         sky:       "#29b6f6",
         mint:      "#52ffd4",
         aqua:      "#52fffc",
+        orange:     "#ff9800",
+        leaf_green: "#82e46f",
+        olive:      "#789443",
+        cyan:       "#00bcd4",
+        lime:       "#18ff24",
     };
 
     /**

@@ -31,9 +31,9 @@
                     angularStepDeg: 12,
                     bulletShape: 'circle',
                     bulletRoadius: 5,
-                    bulletColor: "#ffc918",
-                    rightColor: '#ffc918',
-                    leftColor: "#18ff24",
+                    bulletColor: "amber",
+                    rightColor: 'amber',
+                    leftColor: "lime",
                     bulletRadius: 8
                 },
                 fiveWay: {
@@ -88,7 +88,7 @@
                     spreadDeg: 328,
                     speed: 200,
                     bulletShape: 'circle',
-                    bulletColor: '#ffc918',
+                    bulletColor: 'amber',
                     bulletRadius: 8
                 },
                 droneTwo: {
@@ -100,7 +100,7 @@
                     spreadDeg: 52,
                     speed: 240,
                     bulletShape: 'circle',
-                    bulletColor: '#18ffb2',
+                    bulletColor: 'mint',
                     bulletRadius: 8
                 }
             };
