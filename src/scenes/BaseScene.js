@@ -110,7 +110,7 @@
             }
         }
 
-        createPopExplosion(x, y, scale = 1) {
+        createPopExplosion(x, y, scale = 1, shake = false) {
             this.ensurePopTextures();
 
             const palette = [0xff6b9d, 0xffe66d, 0x4ecdc4, 0xa66cff, 0xffffff];
@@ -152,6 +152,55 @@
             });
             bits.explode(Math.round(10 * scale));
             this.time.delayedCall(780, () => bits.destroy());
+
+            // 軽いカメラシェイク
+            if (shake) {
+                this.cameras.main.shake(120, 0.006 * scale);
+            }
+        }
+
+        createHitEffect(x, y, angle = null, scale = 1, color = 0xffe66d) {
+            this.ensurePopTextures();
+
+            // 1. 一瞬の白い芯（ヒット感が一番出る）
+            const flash = this.add.circle(x, y, 8 * scale, 0xffffff, 0.95);
+            this.tweens.add({
+                targets: flash,
+                scale: 1.9,
+                alpha: 0,
+                duration: 90,
+                ease: 'Cubic.easeOut',
+                onComplete: () => flash.destroy(),
+            });
+
+            // 2. 小さな弾けリング
+            const ring = this.add.circle(x, y, 6 * scale, 0xffffff, 0)
+                .setStrokeStyle(3 * scale, color, 0.9);
+            this.tweens.add({
+                targets: ring,
+                scale: 2.2,
+                alpha: 0,
+                duration: 140,
+                ease: 'Quad.easeOut',
+                onComplete: () => ring.destroy(),
+            });
+
+            // 3. ヒット粒（弾の進行方向があれば、少し反対側／扇状に散らす）
+            const deg = angle !== null ? Phaser.Math.RadToDeg(angle) : null;
+            const angleConfig = deg !== null ? { min: deg - 45, max: deg + 45 } : { min: 0, max: 360 };
+
+            const sparks = this.add.particles(x, y, 'dot', {
+                speed: { min: 120 * scale, max: 260 * scale },
+                angle: angleConfig,
+                drag: 700,
+                scale: { start: 0.75 * scale, end: 0 },
+                alpha: { start: 1, end: 0 },
+                lifespan: { min: 120, max: 220 },
+                tint: [0xffffff, color, 0xff6b9d],
+                emitting: false,
+            });
+            sparks.explode(Math.round(7 * scale));
+            this.time.delayedCall(260, () => sparks.destroy());
         }
     };
 })(window);

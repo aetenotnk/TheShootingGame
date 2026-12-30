@@ -271,6 +271,7 @@
                         b.active = false;
                         hit = true;
                         const killed = e.takeDamage(b.damage);
+                        this.createHitEffect(b.x, b.y, b.angle, 1.0, b.color);
                         if (killed) {
                             this.score += e.score;
                             this.createPopExplosion(e.x, e.y, 0.8);
@@ -293,7 +294,9 @@
                             hit = true;
                             const defeated = boss.takeDamage(b.damage);
                             this.score += 10;
+                            this.createHitEffect(b.x, b.y, b.angle, 1.0, b.color);
                             if (defeated) {
+                                this.createPopExplosion(boss.x, boss.y, 1.4, true);
                                 boss.destroy();
                                 this._onWaveBossDefeated(j);
                             }
@@ -310,6 +313,7 @@
                         b.active = false;
                         const defeated = this.boss.takeDamage(b.damage);
                         this.score += 10;
+                        this.createHitEffect(b.x, b.y, b.angle, 1.0, b.color);
                         if (defeated) {
                             this._onBossDefeated();
                         }
