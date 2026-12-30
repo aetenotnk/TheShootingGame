@@ -1,654 +1,933 @@
 [
-    {
-        "wave": {
-            "time": 0,
-            "enemyType": "none",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 100,
-                    "y": 150
-                },
-                "count": 5,
-                "spacing": 60,
-                "overrides": {
-                    "0": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    },
-                    "2": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "enter_and_leave_cross",
-                "from": {
-                    "x": 100,
-                    "y": -50
-                },
-                "duration": 800,
-                "interval": 1000,
-                "stayDuration": 0
-            }
+  {
+    "wave": {
+      "time": 0,
+      "enemyType": "none",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 100,
+          "y": 150
         },
-        "enemyOverride": {
-            "hp": 5
-        }
-    },
-    {
-        "wave": {
-            "time": 2.5,
-            "enemyType": "none",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 200,
-                    "y": 150
-                },
-                "count": 5,
-                "spacing": 60,
-                "overrides": {
-                    "0": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    },
-                    "2": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "straight_line",
-                "from": {
-                    "x": 450,
-                    "y": 225
-                },
-                "duration": 1000,
-                "interval": 1000,
-                "moveSpeedX": -100
-            }
-        },
-        "enemyOverride": {
-            "hp": 5
-        }
-    },
-    {
-        "wave": {
-            "time": 5,
-            "enemyType": "none",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 300,
-                    "y": 150
-                },
-                "count": 5,
-                "spacing": 60,
-                "overrides": {
-                    "0": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    },
-                    "2": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "enter_and_leave_cross",
-                "from": {
-                    "x": 300,
-                    "y": -50
-                },
-                "duration": 800,
-                "interval": 1000,
-                "stayDuration": 0
-            }
-        },
-        "enemyOverride": {
-            "hp": 5
-        }
-    },
-    {
-        "wave": {
-            "time": 5,
-            "enemyType": "scout",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 100,
-                    "y": 150
-                },
-                "count": 1,
-                "spacing": 60,
-                "overrides": {
-                    "0": {
-                        "bulletPattern": {
-                            "type": "aimed",
-                            "ways": 3,
-                            "spreadDeg": 45,
-                            "speed": 165,
-                            "intervalMs": 1000
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "enter_and_descend",
-                "from": {
-                    "x": 100,
-                    "y": -50
-                },
-                "duration": 1000,
-                "interval": 150,
-                "stayDuration": 10000
-            }
-        },
-        "enemyOverride": {
-            "hp": 30
-        }
-    },
-    {
-        "wave": {
-            "time": 7.5,
-            "enemyType": "none",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 200,
-                    "y": 150
-                },
-                "count": 5,
-                "spacing": 60,
-                "overrides": {
-                    "0": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    },
-                    "2": {
-                        "bulletPattern": {
-                            "type": "radial",
-                            "ways": 12,
-                            "spreadDeg": 30,
-                            "speed": 165,
-                            "intervalMs": 1000,
-                            "bulletShape": "ring",
-                            "bulletColor": "#ab47bc",
-                            "bulletRadius": 5,
-                            "angularStepDeg": 18
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "straight_line",
-                "from": {
-                    "x": -50,
-                    "y": 250
-                },
-                "duration": 1000,
-                "interval": 1000,
-                "moveSpeedX": 100
-            }
-        },
-        "enemyOverride": {
-            "hp": 5
-        }
-    },
-    {
-        "wave": {
-            "time": 10,
-            "enemyType": "scout",
-            "formation": {
-                "type": "line",
-                "center": {
-                    "x": 300,
-                    "y": 150
-                },
-                "count": 1,
-                "spacing": 60
-            },
-            "movement": {
-                "type": "enter_and_descend",
-                "from": {
-                    "x": 300,
-                    "y": -50
-                },
-                "duration": 1000,
-                "interval": 150,
-                "stayDuration": 10000
-            }
-        },
-        "enemyOverride": {
-            "hp": 30,
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "0": {
             "bulletPattern": {
-                "type": "aimed",
-                "ways": 3,
-                "spreadDeg": 45,
-                "speed": 165,
-                "intervalMs": 1000
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
             }
-        }
-    },
-    {
-        "wave": {
-            "time": 60,
-            "enemyType": "scout",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 300,
-                    "y": 200
-                },
-                "count": 10,
-                "spacing": 60,
-                "overrides": {
-                    "even": {
-                        "bulletPattern": {
-                            "type": "aimed",
-                            "ways": 3,
-                            "spreadDeg": 45,
-                            "baseAngleDeg": 90,
-                            "speed": 220,
-                            "intervalMs": 750,
-                            "minSpeed": 130,
-                            "maxSpeed": 230,
-                            "angularStepDeg": 18,
-                            "bulletShape": "circle",
-                            "bulletColor": "#ff5252",
-                            "bulletRadius": 5
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "enter_and_leave_cross",
-                "from": {
-                    "x": 50,
-                    "y": -50
-                },
-                "duration": 1000,
-                "interval": 500,
-                "stayDuration": 0,
-                "moveSpeedX": 0,
-                "moveSpeedY": 0
-            }
-        },
-        "enemyOverride": {
-            "hp": 5,
-            "speed": 300,
+          },
+          "2": {
             "bulletPattern": {
-                "type": "aimed",
-                "ways": 1,
-                "spreadDeg": 30,
-                "baseAngleDeg": 90,
-                "speed": 220,
-                "intervalMs": 750,
-                "minSpeed": 130,
-                "maxSpeed": 230,
-                "angularStepDeg": 18,
-                "bulletShape": "circle",
-                "bulletColor": "#ff5252",
-                "bulletRadius": 8
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
             }
+          }
         }
+      },
+      "movement": {
+        "type": "enter_and_leave_cross",
+        "from": {
+          "x": 100,
+          "y": -50
+        },
+        "duration": 800,
+        "interval": 1000,
+        "stayDuration": 0
+      }
     },
-    {
-        "wave": {
-            "time": 60,
-            "enemyType": "scout",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 100,
-                    "y": 200
-                },
-                "count": 10,
-                "spacing": 60,
-                "overrides": {
-                    "even": {
-                        "bulletPattern": {
-                            "type": "aimed",
-                            "ways": 3,
-                            "spreadDeg": 45,
-                            "baseAngleDeg": 90,
-                            "speed": 220,
-                            "intervalMs": 750,
-                            "minSpeed": 130,
-                            "maxSpeed": 230,
-                            "angularStepDeg": 18,
-                            "bulletShape": "circle",
-                            "bulletColor": "#ff5252",
-                            "bulletRadius": 5
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "enter_and_leave_cross",
-                "from": {
-                    "x": 250,
-                    "y": -50
-                },
-                "duration": 1000,
-                "interval": 500,
-                "stayDuration": 0,
-                "moveSpeedX": 0,
-                "moveSpeedY": 0
-            }
-        },
-        "enemyOverride": {
-            "hp": 5,
-            "speed": 300,
-            "bulletRadius": 8
-        }
-    },
-    {
-        "wave": {
-            "time": 62.5,
-            "enemyType": "scout",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 200,
-                    "y": 150
-                },
-                "count": 5,
-                "spacing": 60,
-                "overrides": {
-                    "odd": {
-                        "bulletPattern": {
-                            "type": "aimed",
-                            "ways": 3,
-                            "spreadDeg": 45,
-                            "baseAngleDeg": 90,
-                            "speed": 220,
-                            "intervalMs": 750,
-                            "minSpeed": 130,
-                            "maxSpeed": 230,
-                            "angularStepDeg": 18,
-                            "bulletShape": "circle",
-                            "bulletColor": "#ff5252",
-                            "bulletRadius": 5
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "straight_line",
-                "from": {
-                    "x": 450,
-                    "y": 150
-                },
-                "duration": 1000,
-                "interval": 1000,
-                "stayDuration": 4500,
-                "moveSpeedX": -100,
-                "moveSpeedY": 0
-            }
-        },
-        "enemyOverride": {
-            "hp": 5,
-            "speed": 300,
-            "bulletRadius": 8
-        }
-    },
-    {
-        "wave": {
-            "time": 65,
-            "enemyType": "scout",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 200,
-                    "y": 150
-                },
-                "count": 5,
-                "spacing": 60,
-                "overrides": {
-                    "odd": {
-                        "bulletPattern": {
-                            "type": "aimed",
-                            "ways": 3,
-                            "spreadDeg": 45,
-                            "baseAngleDeg": 90,
-                            "speed": 220,
-                            "intervalMs": 750,
-                            "minSpeed": 130,
-                            "maxSpeed": 230,
-                            "angularStepDeg": 18,
-                            "bulletShape": "circle",
-                            "bulletColor": "#ff5252",
-                            "bulletRadius": 5
-                        }
-                    }
-                }
-            },
-            "movement": {
-                "type": "straight_line",
-                "from": {
-                    "x": -50,
-                    "y": 150
-                },
-                "duration": 1000,
-                "interval": 1000,
-                "stayDuration": 4500,
-                "moveSpeedX": 100,
-                "moveSpeedY": 0
-            }
-        },
-        "enemyOverride": {
-            "hp": 5,
-            "speed": 300,
-            "bulletRadius": 8
-        }
-    },
-    {
-        "wave": {
-            "time": 120,
-            "enemyType": "scout",
-            "formation": {
-                "type": "train",
-                "center": {
-                    "x": 200,
-                    "y": 150
-                },
-                "count": 1,
-                "spacing": 60
-            },
-            "movement": {
-                "type": "crow",
-                "from": {
-                    "x": -50,
-                    "y": 100
-                },
-                "duration": 1500,
-                "interval": 0,
-                "stayDuration": 4500,
-                "moveSpeedX": 0,
-                "moveSpeedY": 0
-            }
-        },
-        "enemyOverride": {
-            "hp": 30,
-            "speed": 200,
-            "bulletPattern": {
-                "type": "burst",
-                "ways": 3,
-                "spreadDeg": 30,
-                "baseAngleDeg": 0,
-                "speed": 220,
-                "intervalMs": 150,
-                "minSpeed": 130,
-                "maxSpeed": 230,
-                "angularStepDeg": 360,
-                "burstCount": 3,
-                "burstIntervalMs": 120,
-                "bulletShape": "circle",
-                "bulletColor": "#ff5252",
-                "bulletRadius": 8
-            }
-        }
-    },
-    {
-        "time": 125,
-        "enemyType": "none",
-        "formation": {
-            "type": "line",
-            "center": {
-                "x": 200,
-                "y": 150
-            },
-            "count": 5,
-            "spacing": 60,
-            "overrides": {
-                "odd": {
-                    "hp": 10,
-                    "bulletPattern": {
-                        "type": "aimed-burst",
-                        "ways": 3,
-                        "spreadDeg": 30,
-                        "baseAngleDeg": 90,
-                        "speed": 220,
-                        "intervalMs": 1200,
-                        "minSpeed": 130,
-                        "maxSpeed": 230,
-                        "angularStepDeg": 18,
-                        "burstCount": 3,
-                        "burstIntervalMs": 120,
-                        "bulletShape": "circle",
-                        "bulletColor": "#ff5252",
-                        "bulletRadius": 5
-                    }
-                }
-            }
-        },
-        "movement": {
-            "type": "straight_line",
-            "from": {
-                "x": 450,
-                "y": 100
-            },
-            "duration": 1000,
-            "interval": 750,
-            "stayDuration": 4500,
-            "moveSpeedX": -100,
-            "moveSpeedY": 0
-        },
-        "hp": 5
-    },
-    {
-        "time": 127.5,
-        "enemyType": "none",
-        "formation": {
-            "type": "line",
-            "center": {
-                "x": 200,
-                "y": 150
-            },
-            "count": 5,
-            "spacing": 60,
-            "overrides": {
-                "odd": {
-                    "hp": 10,
-                    "bulletPattern": {
-                        "type": "aimed-burst",
-                        "ways": 3,
-                        "spreadDeg": 30,
-                        "baseAngleDeg": 90,
-                        "speed": 220,
-                        "intervalMs": 1200,
-                        "minSpeed": 130,
-                        "maxSpeed": 230,
-                        "angularStepDeg": 18,
-                        "burstCount": 3,
-                        "burstIntervalMs": 120,
-                        "bulletShape": "circle",
-                        "bulletColor": "#ff5252",
-                        "bulletRadius": 5
-                    }
-                }
-            }
-        },
-        "movement": {
-            "type": "straight_line",
-            "from": {
-                "x": -50,
-                "y": 200
-            },
-            "duration": 1000,
-            "interval": 750,
-            "stayDuration": 4500,
-            "moveSpeedX": 100,
-            "moveSpeedY": 0
-        },
-        "hp": 5
+    "enemyOverride": {
+      "hp": 5
     }
+  },
+  {
+    "wave": {
+      "time": 2.5,
+      "enemyType": "none",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          },
+          "2": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "straight_line",
+        "from": {
+          "x": 450,
+          "y": 225
+        },
+        "duration": 1000,
+        "interval": 1000,
+        "moveSpeedX": -100
+      }
+    },
+    "enemyOverride": {
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 5,
+      "enemyType": "none",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 300,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          },
+          "2": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "enter_and_leave_cross",
+        "from": {
+          "x": 300,
+          "y": -50
+        },
+        "duration": 800,
+        "interval": 1000,
+        "stayDuration": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 5,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 100,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": {
+              "type": "aimed",
+              "ways": 3,
+              "spreadDeg": 45,
+              "speed": 165,
+              "intervalMs": 1000
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "enter_and_descend",
+        "from": {
+          "x": 100,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 10000
+      }
+    },
+    "enemyOverride": {
+      "hp": 30
+    }
+  },
+  {
+    "wave": {
+      "time": 7.5,
+      "enemyType": "none",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          },
+          "2": {
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 12,
+              "spreadDeg": 30,
+              "speed": 165,
+              "intervalMs": 1000,
+              "bulletShape": "ring",
+              "bulletColor": "#ab47bc",
+              "bulletRadius": 5,
+              "angularStepDeg": 18
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "straight_line",
+        "from": {
+          "x": -50,
+          "y": 250
+        },
+        "duration": 1000,
+        "interval": 1000,
+        "moveSpeedX": 100
+      }
+    },
+    "enemyOverride": {
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 10,
+      "enemyType": "scout",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 300,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60
+      },
+      "movement": {
+        "type": "enter_and_descend",
+        "from": {
+          "x": 300,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 10000
+      }
+    },
+    "enemyOverride": {
+      "hp": 30,
+      "bulletPattern": {
+        "type": "aimed",
+        "ways": 3,
+        "spreadDeg": 45,
+        "speed": 165,
+        "intervalMs": 1000
+      }
+    }
+  },
+  {
+    "wave": {
+      "time": 60,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 300,
+          "y": 200
+        },
+        "count": 10,
+        "spacing": 60,
+        "overrides": {
+          "even": {
+            "bulletPattern": {
+              "type": "aimed",
+              "ways": 3,
+              "spreadDeg": 45,
+              "baseAngleDeg": 90,
+              "speed": 220,
+              "intervalMs": 750,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "bulletShape": "circle",
+              "bulletColor": "#ff5252",
+              "bulletRadius": 5
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "enter_and_leave_cross",
+        "from": {
+          "x": 50,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 500,
+        "stayDuration": 0,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "speed": 300,
+      "bulletPattern": {
+        "type": "aimed",
+        "ways": 1,
+        "spreadDeg": 30,
+        "baseAngleDeg": 90,
+        "speed": 220,
+        "intervalMs": 750,
+        "minSpeed": 130,
+        "maxSpeed": 230,
+        "angularStepDeg": 18,
+        "bulletShape": "circle",
+        "bulletColor": "#ff5252",
+        "bulletRadius": 8
+      }
+    }
+  },
+  {
+    "wave": {
+      "time": 60,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 100,
+          "y": 200
+        },
+        "count": 10,
+        "spacing": 60,
+        "overrides": {
+          "even": {
+            "bulletPattern": {
+              "type": "aimed",
+              "ways": 3,
+              "spreadDeg": 45,
+              "baseAngleDeg": 90,
+              "speed": 220,
+              "intervalMs": 750,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "bulletShape": "circle",
+              "bulletColor": "#ff5252",
+              "bulletRadius": 5
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "enter_and_leave_cross",
+        "from": {
+          "x": 250,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 500,
+        "stayDuration": 0,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "speed": 300,
+      "bulletRadius": 8
+    }
+  },
+  {
+    "wave": {
+      "time": 62.5,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "odd": {
+            "bulletPattern": {
+              "type": "aimed",
+              "ways": 3,
+              "spreadDeg": 45,
+              "baseAngleDeg": 90,
+              "speed": 220,
+              "intervalMs": 750,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "bulletShape": "circle",
+              "bulletColor": "#ff5252",
+              "bulletRadius": 5
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "straight_line",
+        "from": {
+          "x": 450,
+          "y": 150
+        },
+        "duration": 1000,
+        "interval": 1000,
+        "stayDuration": 4500,
+        "moveSpeedX": -100,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "speed": 300,
+      "bulletRadius": 8
+    }
+  },
+  {
+    "wave": {
+      "time": 65,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "odd": {
+            "bulletPattern": {
+              "type": "aimed",
+              "ways": 3,
+              "spreadDeg": 45,
+              "baseAngleDeg": 90,
+              "speed": 220,
+              "intervalMs": 750,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "bulletShape": "circle",
+              "bulletColor": "#ff5252",
+              "bulletRadius": 5
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "straight_line",
+        "from": {
+          "x": -50,
+          "y": 150
+        },
+        "duration": 1000,
+        "interval": 1000,
+        "stayDuration": 4500,
+        "moveSpeedX": 100,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "speed": 300,
+      "bulletRadius": 8
+    }
+  },
+  {
+    "wave": {
+      "time": 120,
+      "enemyType": "scout",
+      "formation": {
+        "type": "train",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": -50,
+          "y": 100
+        },
+        "duration": 1500,
+        "interval": 0,
+        "stayDuration": 4500,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    },
+    "enemyOverride": {
+      "hp": 45,
+      "speed": 200,
+      "bulletPattern": {
+        "type": "burst",
+        "ways": 3,
+        "spreadDeg": 30,
+        "baseAngleDeg": 0,
+        "speed": 220,
+        "intervalMs": 150,
+        "minSpeed": 130,
+        "maxSpeed": 230,
+        "angularStepDeg": 360,
+        "burstCount": 3,
+        "burstIntervalMs": 120,
+        "bulletShape": "circle",
+        "bulletColor": "#ff5252",
+        "bulletRadius": 8
+      }
+    }
+  },
+  {
+    "time": 125,
+    "enemyType": "none",
+    "formation": {
+      "type": "line",
+      "center": {
+        "x": 200,
+        "y": 150
+      },
+      "count": 5,
+      "spacing": 60,
+      "overrides": {
+        "odd": {
+          "hp": 10,
+          "bulletPattern": {
+            "type": "aimed-burst",
+            "ways": 3,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 220,
+            "intervalMs": 1200,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "#ff5252",
+            "bulletRadius": 5
+          }
+        }
+      }
+    },
+    "movement": {
+      "type": "straight_line",
+      "from": {
+        "x": 450,
+        "y": 100
+      },
+      "duration": 1000,
+      "interval": 750,
+      "stayDuration": 4500,
+      "moveSpeedX": -100,
+      "moveSpeedY": 0
+    },
+    "hp": 5
+  },
+  {
+    "time": 127.5,
+    "enemyType": "none",
+    "formation": {
+      "type": "line",
+      "center": {
+        "x": 200,
+        "y": 150
+      },
+      "count": 5,
+      "spacing": 60,
+      "overrides": {
+        "odd": {
+          "hp": 10,
+          "bulletPattern": {
+            "type": "aimed-burst",
+            "ways": 3,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 220,
+            "intervalMs": 1200,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "#ff5252",
+            "bulletRadius": 5
+          }
+        }
+      }
+    },
+    "movement": {
+      "type": "straight_line",
+      "from": {
+        "x": -50,
+        "y": 200
+      },
+      "duration": 1000,
+      "interval": 750,
+      "stayDuration": 4500,
+      "moveSpeedX": 100,
+      "moveSpeedY": 0
+    },
+    "hp": 5
+  },
+  {
+    "event": {
+      "type": "wait",
+      "time": 179,
+      "duration": 2000
+    }
+  },
+  {
+    "comment": "Stage2_wave3_boss",
+    "wave": {
+      "time": 180,
+      "enemyType": "boss",
+      "bossId": "stage2_mini_boss"
+    }
+  },
+  {
+    "wave": {
+      "time": 6000,
+      "enemyType": "scout",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 350,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": "aimed_3way_burst"
+          }
+        }
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": 450,
+          "y": 50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 30000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      },
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 6001,
+      "enemyType": "scout",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 275,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": "aimed_3way_burst"
+          }
+        }
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": 300,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 30000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      },
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 6002,
+      "enemyType": "scout",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": "aimed_3way_burst"
+          }
+        }
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": 200,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 30000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      },
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 6003,
+      "enemyType": "scout",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 125,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": "aimed_3way_burst"
+          }
+        }
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": 50,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 30000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      },
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 6004,
+      "enemyType": "scout",
+      "formation": {
+        "type": "line",
+        "center": {
+          "x": 50,
+          "y": 150
+        },
+        "count": 1,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "bulletPattern": "aimed_3way_burst"
+          }
+        }
+      },
+      "movement": {
+        "type": "crow",
+        "from": {
+          "x": -50,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 30000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      },
+      "hp": 5
+    }
+  },
+  {
+    "wave": {
+      "time": 6008,
+      "enemyType": "scout",
+      "formation": {
+        "type": "circle",
+        "center": {
+          "x": 200,
+          "y": 150
+        },
+        "count": 5,
+        "spacing": 120,
+        "overrides": {
+          "odd": {
+            "hp": 20,
+            "bulletPattern": {
+              "type": "burst",
+              "ways": 5,
+              "spreadDeg": 30,
+              "baseAngleDeg": 90,
+              "speed": 220,
+              "intervalMs": 300,
+              "minSpeed": 150,
+              "maxSpeed": 180,
+              "angularStepDeg": 18,
+              "burstCount": 3,
+              "burstIntervalMs": 120,
+              "bulletShape": "circle",
+              "bulletColor": "#ff5252",
+              "bulletRadius": 5
+            }
+          }
+        }
+      },
+      "movement": {
+        "type": "orbit",
+        "from": {
+          "x": 450,
+          "y": 150
+        },
+        "duration": 1000,
+        "interval": 0,
+        "stayDuration": 30000,
+        "moveSpeedX": -30,
+        "moveSpeedY": 0
+      },
+      "hp": 20
+    }
+  },
+  {
+    "time": 6060,
+    "enemyType": "none",
+    "formation": {
+      "type": "grid",
+      "center": {
+        "x": 200,
+        "y": 250
+      },
+      "count": 12,
+      "spacing": 100,
+      "overrides": {
+        "4": {
+          "hp": 30,
+          "bulletPattern": {
+            "type": "spiral",
+            "ways": 3,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 180,
+            "intervalMs": 100,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "#52fffc",
+            "bulletRadius": 5
+          }
+        },
+        "7": {
+          "hp": 30,
+          "bulletPattern": "aimed_3way_burst"
+        }
+      }
+    },
+    "movement": {
+      "type": "enter_and_leave",
+      "from": {
+        "x": 200,
+        "y": -50
+      },
+      "duration": 1000,
+      "interval": 150,
+      "stayDuration": 30000,
+      "moveSpeedX": 0,
+      "moveSpeedY": 0
+    }
+  }
 ]
