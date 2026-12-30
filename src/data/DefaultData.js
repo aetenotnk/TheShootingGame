@@ -15,7 +15,7 @@
             speed: 220,
             intervalMs: 1400,
             bulletShape: 'circle',
-            bulletColor: '#ff5252',
+            bulletColor: 'coral_red',
             bulletRadius: 5
         },
         aimed_single: {
@@ -26,7 +26,7 @@
             speed: 220,
             intervalMs: 1400,
             bulletShape: 'circle',
-            bulletColor: '#ff5252',
+            bulletColor: 'coral_red',
             bulletRadius: 5
         },
         aimed_3way: {
@@ -37,7 +37,7 @@
             speed: 210,
             intervalMs: 1600,
             bulletShape: 'diamond',
-            bulletColor: '#ff7043',
+            bulletColor: 'tangerine',
             bulletRadius: 6
         },
         aimed_3way_burst: {
@@ -50,7 +50,7 @@
             speed: 210,
             intervalMs: 1800,
             bulletShape: 'diamond',
-            bulletColor: '#ff7043',
+            bulletColor: 'tangerine',
             bulletRadius: 6
         },
         spread_5way: {
@@ -62,7 +62,7 @@
             speed: 190,
             intervalMs: 1500,
             bulletShape: 'circle',
-            bulletColor: '#ffca28',
+            bulletColor: 'amber',
             bulletRadius: 5
         },
         radial_12: {
@@ -72,7 +72,7 @@
             speed: 165,
             intervalMs: 1800,
             bulletShape: 'ring',
-            bulletColor: '#ab47bc',
+            bulletColor: 'orchid',
             bulletRadius: 6
         },
         spiral_stream: {
@@ -83,7 +83,7 @@
             speed: 175,
             intervalMs: 220,
             bulletShape: 'needle',
-            bulletColor: '#29b6f6',
+            bulletColor: 'sky',
             bulletRadius: 5
         },
         random_burst: {
@@ -94,7 +94,7 @@
             maxSpeed: 230,
             intervalMs: 1300,
             bulletShape: 'circle',
-            bulletColor: '#ec407a',
+            bulletColor: 'rose',
             bulletRadius: 5
         },
         'random-parabola': {
@@ -105,7 +105,7 @@
             maxSpeed: 200,
             intervalMs: 1300,
             bulletShape: 'needle',
-            bulletColor: '#ec407a',
+            bulletColor: 'rose',
             bulletRadius: 5,
             gravityAcceleration: 100,
             baseAngleDeg: 270,
@@ -263,6 +263,17 @@
 
     DanmakuEngine.BULLET_COLORS = {
         yellow: 0,
+    };
+
+    DanmakuEngine.BULLET_COLOR_HEX = {
+        coral_red: "#ff5252",
+        tangerine: "#ff7043",
+        amber:     "#ffca28",
+        orchid:    "#ab47bc",
+        rose:      "#ec407a",
+        sky:       "#29b6f6",
+        mint:      "#52ffd4",
+        aqua:      "#52fffc",
     };
 
     /**

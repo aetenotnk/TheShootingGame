@@ -177,7 +177,10 @@
             const speed = pattern.speed || 180;
             const bulletOpts = {
                 radius: pattern.bulletRadius || 5,
-                color: pattern.bulletColor || '#ff5252',
+                color: (DanmakuEngine.BULLET_COLOR_HEX
+                    && DanmakuEngine.BULLET_COLOR_HEX[pattern.bulletColor])
+                    || pattern.bulletColor
+                    || '#ff5252',
                 shape: pattern.bulletShape || pattern.shape || 'circle',
                 image: pattern.image
             };

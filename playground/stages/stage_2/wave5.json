@@ -26,7 +26,7 @@
             "burstCount": 3,
             "burstIntervalMs": 120,
             "bulletShape": "circle",
-            "bulletColor": "#52fffc",
+            "bulletColor": "aqua",
             "bulletRadius": 5
           },
           "image": "fighter_green",

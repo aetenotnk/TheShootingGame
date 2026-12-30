@@ -38,7 +38,7 @@
         "speed": 220,
         "intervalMs": 500,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -84,7 +84,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },

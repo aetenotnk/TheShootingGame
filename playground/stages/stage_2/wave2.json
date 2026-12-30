@@ -24,7 +24,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "#ff5252",
+              "bulletColor": "coral_red",
               "bulletRadius": 5
             },
             "image": "fighter_blue"
@@ -58,7 +58,7 @@
         "maxSpeed": 230,
         "angularStepDeg": 18,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 8
       },
       "image": "fighter_red"
@@ -89,7 +89,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "#ff5252",
+              "bulletColor": "coral_red",
               "bulletRadius": 5
             },
             "image": "fighter_blue"
@@ -141,7 +141,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "#ff5252",
+              "bulletColor": "coral_red",
               "bulletRadius": 5
             },
             "image": "fighter_green"
@@ -193,7 +193,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "#ff5252",
+              "bulletColor": "coral_red",
               "bulletRadius": 5
             },
             "image": "fighter_purple"

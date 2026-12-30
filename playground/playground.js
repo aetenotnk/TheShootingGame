@@ -1216,7 +1216,10 @@
         els.sbBulletSpeed.value = pat.speed || 180;
         els.sbBulletInterval.value = pat.intervalMs || 1200;
         els.sbBulletShape.value = pat.bulletShape || 'circle';
-        els.sbBulletColor.value = pat.bulletColor || '#ff5252';
+        els.sbBulletColor.value = (DanmakuEngine.BULLET_COLOR_HEX
+            && DanmakuEngine.BULLET_COLOR_HEX[pat.bulletColor])
+            || pat.bulletColor
+            || '#ff5252';
     }
 
     function buildSandboxConfigs() {

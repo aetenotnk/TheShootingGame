@@ -21,7 +21,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -35,7 +35,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -80,7 +80,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -94,7 +94,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -139,7 +139,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -153,7 +153,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -239,7 +239,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }
@@ -253,7 +253,7 @@
               "speed": 165,
               "intervalMs": 1000,
               "bulletShape": "ring",
-              "bulletColor": "#ab47bc",
+              "bulletColor": "orchid",
               "bulletRadius": 5,
               "angularStepDeg": 18
             }

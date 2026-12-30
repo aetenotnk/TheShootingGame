@@ -38,7 +38,7 @@
         "speed": 165,
         "intervalMs": 1800,
         "bulletShape": "ring",
-        "bulletColor": "#ab47bc",
+        "bulletColor": "orchid",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },

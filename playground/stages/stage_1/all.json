@@ -37,7 +37,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18,
         "image": "mouse_grey"
@@ -110,7 +110,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -155,7 +155,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -201,7 +201,7 @@
         "speed": 220,
         "intervalMs": 500,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -247,7 +247,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -378,7 +378,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "diamond",
-        "bulletColor": "#52ffd4",
+        "bulletColor": "mint",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -529,7 +529,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -575,7 +575,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -621,7 +621,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -667,7 +667,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -713,7 +713,7 @@
         "speed": 220,
         "intervalMs": 1000,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -759,7 +759,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -805,7 +805,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -851,7 +851,7 @@
         "speed": 220,
         "intervalMs": 1400,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },
@@ -897,7 +897,7 @@
         "speed": 165,
         "intervalMs": 1800,
         "bulletShape": "ring",
-        "bulletColor": "#ab47bc",
+        "bulletColor": "orchid",
         "bulletRadius": 5,
         "angularStepDeg": 18
       },

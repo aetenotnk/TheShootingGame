@@ -212,7 +212,7 @@
               "burstCount": 3,
               "burstIntervalMs": 120,
               "bulletShape": "circle",
-              "bulletColor": "#ff5252",
+              "bulletColor": "coral_red",
               "bulletRadius": 5
             }
           }

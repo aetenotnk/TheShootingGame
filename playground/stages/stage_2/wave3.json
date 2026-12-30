@@ -41,7 +41,7 @@
         "burstCount": 3,
         "burstIntervalMs": 120,
         "bulletShape": "circle",
-        "bulletColor": "#ff5252",
+        "bulletColor": "coral_red",
         "bulletRadius": 8
       },
       "image": "fighter_black",
@@ -75,7 +75,7 @@
             "burstCount": 3,
             "burstIntervalMs": 120,
             "bulletShape": "circle",
-            "bulletColor": "#ff5252",
+            "bulletColor": "coral_red",
             "bulletRadius": 5
           },
           "image": "fighter_blue"
@@ -126,7 +126,7 @@
             "burstCount": 3,
             "burstIntervalMs": 120,
             "bulletShape": "circle",
-            "bulletColor": "#ff5252",
+            "bulletColor": "coral_red",
             "bulletRadius": 5
           },
           "image": "fighter_blue"
