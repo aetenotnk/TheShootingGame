@@ -307,6 +307,19 @@
                 }
             }
 
+            // 共通発射エフェクト
+            if(type !== 'none'){
+                this.scene.createMuzzleEffect(x, y);
+            }
+
+            // n点バースト
+            if(type === 'aimed-burst'){
+                // 1回目は共通で表示しているので2回目以降
+                for(let i = 1; i < pattern.burstCount; i++){
+                    this.scene.createMuzzleEffect(x, y, 1, 0.5, pattern.burstIntervalMs * i);
+                }
+            }
+
             return bulletList;
         }
 

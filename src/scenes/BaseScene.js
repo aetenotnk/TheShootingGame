@@ -202,5 +202,19 @@
             sparks.explode(Math.round(7 * scale));
             this.time.delayedCall(260, () => sparks.destroy());
         }
+
+        createMuzzleEffect(x, y, scale = 1, alpha = 1, delay = 0) {
+            const flash = this.add.circle(x, y, 16 * scale, 0xffffff, 0.80 * alpha);
+
+            this.tweens.add({
+                targets: flash,
+                scale: 1.75,
+                alpha: 0,
+                duration: 150,
+                ease: 'Quad.easeOut',
+                delay: delay,
+                onComplete: () => flash.destroy(),
+            });
+        }
     };
 })(window);
