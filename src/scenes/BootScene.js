@@ -24,7 +24,8 @@
             });
 
             [
-                'crow_boss', "kakashi_boss", "drone"
+                'crow_boss', "kakashi_boss", "drone", "fighter_black", "fighter_blue", "fighter_green", "fighter_grey",
+                "fighter_pink", "fighter_purple", "fighter_red", "fighter_yellow",
             ].forEach((key) => {
                 this.load.image(key, `../assets/character/enemy/stage2/${key}.png`);
             });

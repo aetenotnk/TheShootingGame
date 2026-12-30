@@ -277,7 +277,7 @@
             }
             this.sprite = this.image
                 ? scene.add.image(this.x, this.y, this.image)
-                    .setDisplaySize(this.radius * 2, this.radius * 2)
+                    .setDisplaySize(this.radius * 2 * 1.2, this.radius * 2 * 1.2)
                     .setDepth(20)
                 : null;
             this.faceDir = "left";

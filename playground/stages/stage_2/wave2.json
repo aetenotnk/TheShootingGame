@@ -26,7 +26,8 @@
               "bulletShape": "circle",
               "bulletColor": "#ff5252",
               "bulletRadius": 5
-            }
+            },
+            "image": "fighter_blue"
           }
         }
       },
@@ -59,7 +60,8 @@
         "bulletShape": "circle",
         "bulletColor": "#ff5252",
         "bulletRadius": 8
-      }
+      },
+      "image": "fighter_red"
     }
   },
   {
@@ -89,7 +91,8 @@
               "bulletShape": "circle",
               "bulletColor": "#ff5252",
               "bulletRadius": 5
-            }
+            },
+            "image": "fighter_blue"
           }
         }
       },
@@ -109,7 +112,8 @@
     "enemyOverride": {
       "hp": 5,
       "speed": 300,
-      "bulletRadius": 8
+      "bulletRadius": 8,
+      "image": "fighter_red"
     }
   },
   {
@@ -139,7 +143,8 @@
               "bulletShape": "circle",
               "bulletColor": "#ff5252",
               "bulletRadius": 5
-            }
+            },
+            "image": "fighter_green"
           }
         }
       },
@@ -159,7 +164,8 @@
     "enemyOverride": {
       "hp": 5,
       "speed": 300,
-      "bulletRadius": 8
+      "bulletRadius": 8,
+      "image": "fighter_red"
     }
   },
   {
@@ -189,7 +195,8 @@
               "bulletShape": "circle",
               "bulletColor": "#ff5252",
               "bulletRadius": 5
-            }
+            },
+            "image": "fighter_purple"
           }
         }
       },
@@ -197,7 +204,7 @@
         "type": "straight_line",
         "from": {
           "x": -50,
-          "y": 150
+          "y": 250
         },
         "duration": 1000,
         "interval": 1000,
@@ -209,7 +216,8 @@
     "enemyOverride": {
       "hp": 5,
       "speed": 300,
-      "bulletRadius": 8
+      "bulletRadius": 8,
+      "image": "fighter_red"
     }
   }
 ]
