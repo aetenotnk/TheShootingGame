@@ -243,5 +243,99 @@
             });
             layer.add(flash);
         }
+
+        createImplosionEffect(
+            x,
+            y,
+            radius = 120,
+            duration = 320,
+            scale = 1,
+            palette = [0xff6b9d, 0xffe66d, 0x4ecdc4, 0xa66cff, 0xffffff],
+            lines = 10,
+            dots = 14,
+        ) {
+            const layer = this.ensureFxLayer();
+            this.ensurePopTextures();
+
+            // 1. 外から縮むリング（吸い込まれる空気感の軸）
+            const ring = this.add.circle(x, y, radius * scale, 0xffffff, 0)
+                .setStrokeStyle(3.5 * scale, palette[0], 0.85);
+            layer.add(ring);
+
+            this.tweens.add({
+                targets: ring,
+                scale: 0.12,
+                alpha: 0.1,
+                duration,
+                ease: 'Cubic.easeIn',
+                onComplete: () => ring.destroy(),
+            });
+
+            // 2. 放射状の集中線（外周 → 中心へ伸びながら収束）
+            for (let i = 0; i < lines; i++) {
+                const baseAngle = (Math.PI * 2 * i) / lines + Phaser.Math.FloatBetween(-0.12, 0.12);
+                const startDist = radius * scale * Phaser.Math.FloatBetween(0.85, 1.15);
+                const sx = x + Math.cos(baseAngle) * startDist;
+                const sy = y + Math.sin(baseAngle) * startDist;
+
+                const color = palette[i % palette.length];
+                const line = this.add.rectangle(sx, sy, 26 * scale, 3.5 * scale, color, 0.9)
+                    .setRotation(baseAngle + Math.PI); // 中心を向く
+                layer.add(line);
+
+                this.tweens.add({
+                    targets: line,
+                    x,
+                    y,
+                    scaleX: 0.35,
+                    scaleY: 0.6,
+                    alpha: 0,
+                    duration: duration * Phaser.Math.FloatBetween(0.75, 1.05),
+                    delay: Phaser.Math.Between(0, 60),
+                    ease: 'Quart.easeIn',
+                    onComplete: () => line.destroy(),
+                });
+            }
+
+            // 3. 吸い込まれるポップ粒（少し遅れて中心へ）
+            for (let i = 0; i < dots; i++) {
+                const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
+                const dist = radius * scale * Phaser.Math.FloatBetween(0.65, 1.25);
+                const sx = x + Math.cos(angle) * dist;
+                const sy = y + Math.sin(angle) * dist;
+
+                const dot = this.add.image(sx, sy, 'dot')
+                    .setTint(palette[i % palette.length])
+                    .setScale(Phaser.Math.FloatBetween(0.45, 0.85) * scale)
+                    .setAlpha(0.95);
+                layer.add(dot);
+
+                this.tweens.add({
+                    targets: dot,
+                    x,
+                    y,
+                    scale: 0.05,
+                    alpha: 0,
+                    duration: duration * Phaser.Math.FloatBetween(0.8, 1.15),
+                    delay: Phaser.Math.Between(0, 90),
+                    ease: 'Cubic.easeIn',
+                    onComplete: () => dot.destroy(),
+                });
+            }
+
+            // 4. 収束した瞬間の「パチン！」という芯（終わりの合図）
+            this.time.delayedCall(duration * 0.88, () => {
+                const core = this.add.circle(x, y, 10 * scale, 0xffffff, 0.95);
+                layer.add(core);
+                this.tweens.add({
+                    targets: core,
+                    scale: 2.2,
+                    alpha: 0,
+                    duration: 110,
+                    ease: 'Quad.easeOut',
+                    onComplete: () => core.destroy(),
+                });
+            });
+        }
     };
 })(window);

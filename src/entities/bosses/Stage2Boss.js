@@ -139,6 +139,8 @@
             if (this.phaseOneState === 'stopped' && this.phaseOneElapsedMs >= this.phaseOneStopMs) {
                 this.phaseOneElapsedMs = 0;
                 this.phaseOneState = 'absorb';
+
+                this.scene.createImplosionEffect(this.x, this.y, 120, 320, 1.0, [0xFFFFFF]);
             } else if (this.phaseOneState === 'absorb') {
                 this._updateAbsorbingBullets();
             } else if (this.phaseOneState === 'cooldown' && this.phaseOneElapsedMs >= this.phaseOneCooldownMs) {
@@ -418,11 +420,12 @@
                         }
                     }
                 );
+                this.scene.createMuzzleEffect(this.x, this.y);
             });
         }
 
         _firePhaseThreeImageBullet(bulletManager, pauseMs) {
-            for(let i = 0; i < 5; i++) {
+            for (let i = 0; i < 5; i++) {
                 bulletManager.spawnEnemyBullet(
                     this.x,
                     this.y,
@@ -439,6 +442,7 @@
                     }
                 );
             }
+            this.scene.createMuzzleEffect(this.x, this.y);
         }
 
         render(graphics) {
@@ -481,8 +485,8 @@
             };
             const leftStateKey = `${timerKey}-left`;
             const rightStateKey = `${timerKey}-right`;
-            const leftAngularStep = spiral.angularStepDeg -5 + Math.random() * 10;
-            const rightAngularStep = -spiral.angularStepDeg -5 + Math.random() * 10;
+            const leftAngularStep = spiral.angularStepDeg - 5 + Math.random() * 10;
+            const rightAngularStep = -spiral.angularStepDeg - 5 + Math.random() * 10;
             if (!this.bulletStates[leftStateKey]) {
                 this.bulletStates[leftStateKey] = { spiralAngle: 0 };
                 this.bulletStates[rightStateKey] = { spiralAngle: Math.PI };
@@ -509,7 +513,7 @@
             const additionalBullets = this._firePattern(
                 'stage2boss1phase',
                 'random_burst',
-                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 8, ways: 16},
+                { intervalMs: this.phaseOneFireIntervalMs, bulletShape: "image", image: image, radius: 8, ways: 16 },
                 dtMs,
                 bulletManager,
                 playerPos
