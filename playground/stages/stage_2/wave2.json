@@ -24,7 +24,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "coral_red",
+              "bulletColor": "sky",
               "bulletRadius": 5
             },
             "image": "fighter_blue"
@@ -89,7 +89,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "coral_red",
+              "bulletColor": "sky",
               "bulletRadius": 5
             },
             "image": "fighter_blue"
@@ -112,7 +112,20 @@
     "enemyOverride": {
       "hp": 5,
       "speed": 300,
-      "bulletRadius": 8,
+      "bulletPattern": {
+        "type": "aimed",
+        "ways": 1,
+        "spreadDeg": 30,
+        "baseAngleDeg": 90,
+        "speed": 220,
+        "intervalMs": 750,
+        "minSpeed": 130,
+        "maxSpeed": 230,
+        "angularStepDeg": 18,
+        "bulletShape": "circle",
+        "bulletColor": "coral_red",
+        "bulletRadius": 8
+      },
       "image": "fighter_red"
     }
   },
@@ -141,7 +154,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "coral_red",
+              "bulletColor": "sky",
               "bulletRadius": 5
             },
             "image": "fighter_green"
@@ -164,7 +177,20 @@
     "enemyOverride": {
       "hp": 5,
       "speed": 300,
-      "bulletRadius": 8,
+      "bulletPattern": {
+        "type": "aimed",
+        "ways": 1,
+        "spreadDeg": 30,
+        "baseAngleDeg": 90,
+        "speed": 220,
+        "intervalMs": 750,
+        "minSpeed": 130,
+        "maxSpeed": 230,
+        "angularStepDeg": 18,
+        "bulletShape": "circle",
+        "bulletColor": "coral_red",
+        "bulletRadius": 8
+      },
       "image": "fighter_red"
     }
   },
@@ -193,7 +219,7 @@
               "maxSpeed": 230,
               "angularStepDeg": 18,
               "bulletShape": "circle",
-              "bulletColor": "coral_red",
+              "bulletColor": "sky",
               "bulletRadius": 5
             },
             "image": "fighter_purple"
@@ -216,7 +242,20 @@
     "enemyOverride": {
       "hp": 5,
       "speed": 300,
-      "bulletRadius": 8,
+      "bulletPattern": {
+        "type": "aimed",
+        "ways": 1,
+        "spreadDeg": 30,
+        "baseAngleDeg": 90,
+        "speed": 220,
+        "intervalMs": 750,
+        "minSpeed": 130,
+        "maxSpeed": 230,
+        "angularStepDeg": 18,
+        "bulletShape": "circle",
+        "bulletColor": "coral_red",
+        "bulletRadius": 8
+      },
       "image": "fighter_red"
     }
   }

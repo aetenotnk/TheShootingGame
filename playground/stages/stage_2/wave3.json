@@ -41,7 +41,7 @@
         "burstCount": 3,
         "burstIntervalMs": 120,
         "bulletShape": "circle",
-        "bulletColor": "coral_red",
+        "bulletColor": "orchid",
         "bulletRadius": 8
       },
       "image": "fighter_black",
