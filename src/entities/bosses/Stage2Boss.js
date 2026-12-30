@@ -33,7 +33,7 @@
                     bulletRoadius: 5,
                     bulletColor: "amber",
                     rightColor: 'amber',
-                    leftColor: "lime",
+                    leftColor: "leaf_green",
                     bulletRadius: 8
                 },
                 fiveWay: {

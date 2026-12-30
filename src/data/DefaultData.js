@@ -37,7 +37,7 @@
             speed: 210,
             intervalMs: 1600,
             bulletShape: 'diamond',
-            bulletColor: 'tangerine',
+            bulletColor: 'orange',
             bulletRadius: 6
         },
         aimed_3way_burst: {
@@ -50,7 +50,7 @@
             speed: 210,
             intervalMs: 1800,
             bulletShape: 'diamond',
-            bulletColor: 'tangerine',
+            bulletColor: 'orange',
             bulletRadius: 6
         },
         spread_5way: {
@@ -267,18 +267,14 @@
 
     DanmakuEngine.BULLET_COLOR_HEX = {
         coral_red: "#ff5252",
-        tangerine: "#ff7043",
         amber:     "#ffca28",
         orchid:    "#ab47bc",
         rose:      "#ec407a",
         sky:       "#29b6f6",
         mint:      "#52ffd4",
-        aqua:      "#52fffc",
         orange:     "#ff9800",
         leaf_green: "#82e46f",
         olive:      "#789443",
-        cyan:       "#00bcd4",
-        lime:       "#18ff24",
     };
 
     /**

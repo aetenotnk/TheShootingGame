@@ -103,7 +103,7 @@
                         "spreadDeg": 30,
                         "speed": 220,
                         "bulletShape": "circle",
-                        "bulletColor": "aqua",
+                        "bulletColor": "mint",
                         "bulletRadius": 5
                     },
                     { x: this.attackList.aimed.playerX, y: this.attackList.aimed.playerY },

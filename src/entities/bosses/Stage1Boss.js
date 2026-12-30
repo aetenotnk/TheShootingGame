@@ -333,7 +333,7 @@
                 "orange",
                 "amber",
                 "leaf_green",
-                "cyan",
+                "mint",
                 "sky",
                 "orchid",
                 "rose"

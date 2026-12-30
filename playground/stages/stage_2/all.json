@@ -963,7 +963,7 @@
             "burstCount": 3,
             "burstIntervalMs": 120,
             "bulletShape": "circle",
-            "bulletColor": "aqua",
+            "bulletColor": "mint",
             "bulletRadius": 5
           },
           "image": "fighter_green",
