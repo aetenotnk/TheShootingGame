@@ -11,7 +11,7 @@
       "count": 12,
       "spacing": 100,
       "overrides": {
-        "4": {
+        "5": {
           "hp": 30,
           "bulletPattern": {
             "type": "spiral",
@@ -28,11 +28,24 @@
             "bulletShape": "circle",
             "bulletColor": "#52fffc",
             "bulletRadius": 5
-          }
+          },
+          "image": "fighter_green",
+          "radius": 25
         },
-        "7": {
+        "6": {
           "hp": 30,
-          "bulletPattern": "aimed_3way_burst"
+          "bulletPattern": "aimed_3way_burst",
+          "image": "fighter_yellow",
+          "radius": 25
+        },
+        "<=3": {
+          "image": "fighter_purple"
+        },
+        "4<=i<=7": {
+          "image": "fighter_pink"
+        },
+        "8<=i<=11": {
+          "image": "fighter_red"
         }
       }
     },

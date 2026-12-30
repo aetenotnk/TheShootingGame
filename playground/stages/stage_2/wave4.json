@@ -28,8 +28,12 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      },
-      "hp": 5
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_black",
+      "radius": 25
     }
   },
   {
@@ -61,8 +65,12 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      },
-      "hp": 5
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_black",
+      "radius": 25
     }
   },
   {
@@ -94,8 +102,12 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      },
-      "hp": 5
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_black",
+      "radius": 25
     }
   },
   {
@@ -127,8 +139,12 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      },
-      "hp": 5
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_black",
+      "radius": 25
     }
   },
   {
@@ -160,8 +176,12 @@
         "stayDuration": 30000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
-      },
-      "hp": 5
+      }
+    },
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_black",
+      "radius": 25
     }
   },
   {
@@ -209,8 +229,11 @@
         "stayDuration": 30000,
         "moveSpeedX": -30,
         "moveSpeedY": 0
-      },
-      "hp": 20
+      }
+    },
+    "enemyOverride": {
+      "hp": 20,
+      "image": "fighter_red"
     }
   }
 ]

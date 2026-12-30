@@ -20,7 +20,7 @@
         },
         "duration": 1500,
         "interval": 0,
-        "stayDuration": 4500,
+        "stayDuration": 60000,
         "moveSpeedX": 0,
         "moveSpeedY": 0
       }
@@ -43,7 +43,9 @@
         "bulletShape": "circle",
         "bulletColor": "#ff5252",
         "bulletRadius": 8
-      }
+      },
+      "image": "fighter_black",
+      "radius": 25
     }
   },
   {
@@ -75,7 +77,8 @@
             "bulletShape": "circle",
             "bulletColor": "#ff5252",
             "bulletRadius": 5
-          }
+          },
+          "image": "fighter_blue"
         }
       }
     },
@@ -91,7 +94,10 @@
       "moveSpeedX": -100,
       "moveSpeedY": 0
     },
-    "hp": 5
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_red"
+    }
   },
   {
     "time": 7.5,
@@ -122,7 +128,8 @@
             "bulletShape": "circle",
             "bulletColor": "#ff5252",
             "bulletRadius": 5
-          }
+          },
+          "image": "fighter_blue"
         }
       }
     },
@@ -138,7 +145,10 @@
       "moveSpeedX": 100,
       "moveSpeedY": 0
     },
-    "hp": 5
+    "enemyOverride": {
+      "hp": 5,
+      "image": "fighter_red"
+    }
   },
   {
     "event": {

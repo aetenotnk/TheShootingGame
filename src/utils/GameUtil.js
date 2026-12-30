@@ -18,6 +18,20 @@
     DanmakuEngine.matchIndexRule = function(expr, i){
         const s = expr.trim();
         let m;
+
+        // 範囲指定: x < i <= y / x <= i < y / x < i < y / x <= i <= y
+        m = s.match(/^(-?\d+(?:\.\d+)?)\s*(<=|<)\s*i\s*(<=|<)\s*(-?\d+(?:\.\d+)?)$/);
+        if (m) {
+            const left = Number(m[1]);
+            const leftOp = m[2];
+            const rightOp = m[3];
+            const right = Number(m[4]);
+
+            const leftOk = leftOp === "<=" ? left <= i : left < i;
+            const rightOk = rightOp === "<=" ? i <= right : i < right;
+            return leftOk && rightOk;
+        }
+
         if ((m = s.match(/^<=\s*(\d+)$/))) return i <= Number(m[1]); // i <= n 以下
         if ((m = s.match(/^<\s*(\d+)$/)))  return i < Number(m[1]); // i < n より小さい
         if ((m = s.match(/^>=\s*(\d+)$/))) return i >= Number(m[1]); // i >= n 以上
