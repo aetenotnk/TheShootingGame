@@ -6,7 +6,7 @@
     /**
      * 本番用・試作用共通のメインシューティングシーン
      */
-    DanmakuEngine.GameScene = class GameScene extends Phaser.Scene {
+    DanmakuEngine.GameScene = class GameScene extends DanmakuEngine.BaseScene {
         constructor() {
             super({ key: 'GameScene' });
         }
@@ -345,6 +345,7 @@
                     b.grazed = true;
                     this.grazeCount++;
                     this.score += 20;
+                    this.createParticle(px, py, 0xFFFFFF);
                 }
             }
 
