@@ -24,12 +24,12 @@
             g.destroy();
         }
 
-        createParticle(x, y, color = 0xfff0a8, count = 10, lifespan = 300) {
+        createParticle(x, y, color = 0xfff0a8, count = 10, lifespan = 300, scale = 1) {
             const layer = this.ensureFxLayer();
             this.ensureDotTexture();
             const emitter = this.add.particles(x, y, 'dot', {
                 speed: { min: 40, max: 140 },
-                scale: { start: 0.7, end: 0 },
+                scale: { start: 0.7 * scale, end: 0 },
                 lifespan,
                 tint: color,
                 blendMode: 'ADD',
@@ -336,6 +336,10 @@
                     onComplete: () => core.destroy(),
                 });
             });
+        }
+
+        createEraseBulletEffect(x, y, color = 0xFFFFFF){
+            this.createParticle(x, y, color, 6, 300, 0.5);
         }
     };
 })(window);
