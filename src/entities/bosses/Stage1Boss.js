@@ -266,6 +266,8 @@
                     }
                 );
 
+                this.scene.createMuzzleEffect(curtain.startX, curtain.startY);
+
                 curtain.bulletList.push(bullet);
                 curtain.counter--;
 
@@ -353,6 +355,8 @@
                             delay: 30 * i
                         }
                     );
+
+                this.scene.createMuzzleEffect(random.spawnX + xRnd, 150 + yRnd);
 
                 random.bulletList.push(bullet);
             }
