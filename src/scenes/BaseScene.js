@@ -2,9 +2,19 @@
     'use strict';
 
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
+    const EFFET_LAYER_DEPTH = 10000;
 
     DanmakuEngine.BaseScene = class BaseScene extends Phaser.Scene {
         /* エフェクト関連 */
+        ensureFxLayer() {
+            if (this.fxLayer && this.fxLayer.scene) {
+                this.fxLayer.setDepth(EFFET_LAYER_DEPTH);
+                return this.fxLayer;
+            }
+            this.fxLayer = this.add.layer().setDepth(EFFET_LAYER_DEPTH);
+            return this.fxLayer;
+        }
+
         ensureDotTexture() {
             if (this.textures.exists('dot')) return;
             const g = this.add.graphics();
@@ -15,6 +25,7 @@
         }
 
         createParticle(x, y, color = 0xfff0a8, count = 10, lifespan = 300) {
+            const layer = this.ensureFxLayer();
             this.ensureDotTexture();
             const emitter = this.add.particles(x, y, 'dot', {
                 speed: { min: 40, max: 140 },
@@ -24,12 +35,14 @@
                 blendMode: 'ADD',
                 emitting: false,
             });
+            layer.add(emitter);
             emitter.explode(count);
             this.time.delayedCall(lifespan + 50, () => emitter.destroy());
             return emitter;
         }
 
         createExplosion(x, y, scale = 1, shake = true) {
+            const layer = this.ensureFxLayer();
             this.ensureDotTexture();
 
             // 1. 中心の閃光
@@ -43,6 +56,7 @@
                 ease: 'Cubic.easeOut',
                 onComplete: () => flash.destroy(),
             });
+            layer.add(flash);
 
             // 2. 衝撃波リング（外に広がる輪）
             const ring = this.add.circle(x, y, 10 * scale, 0xffd166, 0)
@@ -56,6 +70,7 @@
                 ease: 'Quad.easeOut',
                 onComplete: () => ring.destroy(),
             });
+            layer.add(ring);
 
             // 3. 火花パーティクル（減速させて弾け感を出す）
             const sparks = this.add.particles(x, y, 'dot', {
@@ -69,6 +84,7 @@
                 blendMode: 'ADD',
                 emitting: false,
             });
+            layer.add(sparks);
             sparks.explode(Math.round(24 * scale));
             this.time.delayedCall(520, () => sparks.destroy());
 
@@ -83,6 +99,7 @@
                 tint: 0x3b3b3b,
                 emitting: false,
             });
+            layer.add(smoke);
             smoke.explode(Math.round(10 * scale));
             this.time.delayedCall(850, () => smoke.destroy());
 
@@ -111,6 +128,7 @@
         }
 
         createPopExplosion(x, y, scale = 1, shake = false) {
+            const layer = this.ensureFxLayer();
             this.ensurePopTextures();
 
             const palette = [0xff6b9d, 0xffe66d, 0x4ecdc4, 0xa66cff, 0xffffff];
@@ -126,6 +144,7 @@
                 ease: 'Back.easeOut',
                 onComplete: () => ring.destroy(),
             });
+            layer.add(ring);
 
             // 2. 丸粒（キャンディ弾け）
             const dots = this.add.particles(x, y, 'dot', {
@@ -137,6 +156,7 @@
                 tint: palette,
                 emitting: false,
             });
+            layer.add(dots);
             dots.explode(Math.round(16 * scale));
             this.time.delayedCall(620, () => dots.destroy());
 
@@ -150,6 +170,7 @@
                 tint: palette,
                 emitting: false,
             });
+            layer.add(bits);
             bits.explode(Math.round(10 * scale));
             this.time.delayedCall(780, () => bits.destroy());
 
@@ -160,6 +181,7 @@
         }
 
         createHitEffect(x, y, angle = null, scale = 1, color = 0xffe66d) {
+            const layer = this.ensureFxLayer();
             this.ensurePopTextures();
 
             // 1. 一瞬の白い芯（ヒット感が一番出る）
@@ -172,6 +194,7 @@
                 ease: 'Cubic.easeOut',
                 onComplete: () => flash.destroy(),
             });
+            layer.add(flash);
 
             // 2. 小さな弾けリング
             const ring = this.add.circle(x, y, 6 * scale, 0xffffff, 0)
@@ -184,6 +207,7 @@
                 ease: 'Quad.easeOut',
                 onComplete: () => ring.destroy(),
             });
+            layer.add(ring);
 
             // 3. ヒット粒（弾の進行方向があれば、少し反対側／扇状に散らす）
             const deg = angle !== null ? Phaser.Math.RadToDeg(angle) : null;
@@ -199,11 +223,13 @@
                 tint: [0xffffff, color, 0xff6b9d],
                 emitting: false,
             });
+            layer.add(sparks);
             sparks.explode(Math.round(7 * scale));
             this.time.delayedCall(260, () => sparks.destroy());
         }
 
         createMuzzleEffect(x, y, scale = 1, alpha = 1, delay = 0) {
+            const layer = this.ensureFxLayer();
             const flash = this.add.circle(x, y, 16 * scale, 0xffffff, 0.80 * alpha);
 
             this.tweens.add({
@@ -215,6 +241,7 @@
                 delay: delay,
                 onComplete: () => flash.destroy(),
             });
+            layer.add(flash);
         }
     };
 })(window);
