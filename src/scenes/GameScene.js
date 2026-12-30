@@ -273,7 +273,7 @@
                         const killed = e.takeDamage(b.damage);
                         if (killed) {
                             this.score += e.score;
-                            this._spawnParticles(e.x, e.y, e.color, 12);
+                            this.createPopExplosion(e.x, e.y, 0.8);
                             e.destroy();
                             this.enemies.splice(j, 1);
                         }

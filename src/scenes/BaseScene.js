@@ -14,7 +14,7 @@
             g.destroy();
         }
 
-        createParticle(x, y, color = 0xfff0a8, count = 10, lifespan = 300 ) {
+        createParticle(x, y, color = 0xfff0a8, count = 10, lifespan = 300) {
             this.ensureDotTexture();
             const emitter = this.add.particles(x, y, 'dot', {
                 speed: { min: 40, max: 140 },
@@ -27,6 +27,131 @@
             emitter.explode(count);
             this.time.delayedCall(lifespan + 50, () => emitter.destroy());
             return emitter;
+        }
+
+        createExplosion(x, y, scale = 1, shake = true) {
+            this.ensureDotTexture();
+
+            // 1. 中心の閃光
+            const flash = this.add.circle(x, y, 16 * scale, 0xfff8d6, 1)
+                .setBlendMode('ADD');
+            this.tweens.add({
+                targets: flash,
+                scale: 2.6,
+                alpha: 0,
+                duration: 160,
+                ease: 'Cubic.easeOut',
+                onComplete: () => flash.destroy(),
+            });
+
+            // 2. 衝撃波リング（外に広がる輪）
+            const ring = this.add.circle(x, y, 10 * scale, 0xffd166, 0)
+                .setStrokeStyle(4 * scale, 0xffd166, 0.9)
+                .setBlendMode('ADD');
+            this.tweens.add({
+                targets: ring,
+                scale: 4.2,
+                alpha: 0,
+                duration: 280,
+                ease: 'Quad.easeOut',
+                onComplete: () => ring.destroy(),
+            });
+
+            // 3. 火花パーティクル（減速させて弾け感を出す）
+            const sparks = this.add.particles(x, y, 'dot', {
+                speed: { min: 100 * scale, max: 340 * scale },
+                angle: { min: 0, max: 360 },
+                scale: { start: 1.0 * scale, end: 0 },
+                alpha: { start: 1, end: 0 },
+                lifespan: { min: 220, max: 480 },
+                drag: 650,
+                tint: [0xffffff, 0xffd166, 0xf77f00, 0xd62828],
+                blendMode: 'ADD',
+                emitting: false,
+            });
+            sparks.explode(Math.round(24 * scale));
+            this.time.delayedCall(520, () => sparks.destroy());
+
+            // 4. 煙（ADDにしない＋少し遅く大きく消える）
+            const smoke = this.add.particles(x, y, 'dot', {
+                speed: { min: 20 * scale, max: 90 * scale },
+                angle: { min: 0, max: 360 },
+                scale: { start: 1.2 * scale, end: 2.6 * scale },
+                alpha: { start: 0.45, end: 0 },
+                lifespan: { min: 450, max: 800 },
+                drag: 200,
+                tint: 0x3b3b3b,
+                emitting: false,
+            });
+            smoke.explode(Math.round(10 * scale));
+            this.time.delayedCall(850, () => smoke.destroy());
+
+            // 5. 軽いカメラシェイク
+            if (shake) {
+                this.cameras.main.shake(120, 0.006 * scale);
+            }
+        }
+
+        ensurePopTextures() {
+            if (!this.textures.exists('dot')) {
+                const g = this.add.graphics();
+                g.fillStyle(0xffffff, 1);
+                g.fillCircle(8, 8, 8);
+                g.generateTexture('dot', 16, 16);
+                g.destroy();
+            }
+
+            if (!this.textures.exists('confetti')) {
+                const g = this.add.graphics();
+                g.fillStyle(0xffffff, 1);
+                g.fillRoundedRect(0, 2, 16, 12, 4);
+                g.generateTexture('confetti', 16, 16);
+                g.destroy();
+            }
+        }
+
+        createPopExplosion(x, y, scale = 1) {
+            this.ensurePopTextures();
+
+            const palette = [0xff6b9d, 0xffe66d, 0x4ecdc4, 0xa66cff, 0xffffff];
+
+            // 1. 輪郭つきのポップなリング（ADDなしでパキッと出す）
+            const ring = this.add.circle(x, y, 12 * scale, 0xffffff, 0)
+                .setStrokeStyle(5 * scale, 0xff6b9d, 0.95);
+            this.tweens.add({
+                targets: ring,
+                scale: 3.4,
+                alpha: 0,
+                duration: 240,
+                ease: 'Back.easeOut',
+                onComplete: () => ring.destroy(),
+            });
+
+            // 2. 丸粒（キャンディ弾け）
+            const dots = this.add.particles(x, y, 'dot', {
+                speed: { min: 120 * scale, max: 300 * scale },
+                angle: { min: 0, max: 360 },
+                drag: 220,
+                scale: { start: 1.05 * scale, end: 0 },
+                lifespan: { min: 320, max: 560 },
+                tint: palette,
+                emitting: false,
+            });
+            dots.explode(Math.round(16 * scale));
+            this.time.delayedCall(620, () => dots.destroy());
+
+            // 3. 紙吹雪・おはじき感（回転つき）
+            const bits = this.add.particles(x, y, 'confetti', {
+                speed: { min: 120 * scale, max: 260 * scale },
+                angle: { min: -160, max: 20 },
+                rotate: { min: -360, max: 360 },
+                scale: { start: 0.95 * scale, end: 0.1 },
+                lifespan: { min: 420, max: 720 },
+                tint: palette,
+                emitting: false,
+            });
+            bits.explode(Math.round(10 * scale));
+            this.time.delayedCall(780, () => bits.destroy());
         }
     };
 })(window);
