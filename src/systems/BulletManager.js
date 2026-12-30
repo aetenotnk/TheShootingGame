@@ -434,7 +434,9 @@
         clearEnemyBullets() {
             for (let i = 0; i < this.enemyBullets.length; i++) {
                 const b = this.enemyBullets[i];
-                this.scene.createEraseBulletEffect(b.x, b.y);
+                if(b.active){
+                    this.scene.createEraseBulletEffect(b.x, b.y);
+                }
                 b.active = false;
             }
         }
