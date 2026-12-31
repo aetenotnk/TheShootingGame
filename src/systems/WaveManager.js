@@ -169,7 +169,9 @@
             movement: movement,
             bulletPattern: w.bulletPattern,
             hp: w.hp,
-            speed: w.speed
+            speed: w.speed,
+            splitCount: w.splitCount,
+            jumpIntervalMs: w.jumpIntervalMs
         };
     };
 
@@ -367,6 +369,16 @@
             const mergedBase = Object.assign({}, basePreset, customEnemyOverride || {}, {
                 hp: wave.hp !== undefined ? Number(wave.hp) : (customEnemyOverride && customEnemyOverride.hp !== undefined ? Number(customEnemyOverride.hp) : basePreset.hp),
                 speed: wave.speed !== undefined ? Number(wave.speed) : (customEnemyOverride && customEnemyOverride.speed !== undefined ? Number(customEnemyOverride.speed) : basePreset.speed),
+                splitCount: wave.splitCount !== undefined
+                    ? Number(wave.splitCount)
+                    : (customEnemyOverride && customEnemyOverride.splitCount !== undefined
+                        ? Number(customEnemyOverride.splitCount)
+                        : basePreset.splitCount),
+                jumpIntervalMs: wave.jumpIntervalMs !== undefined
+                    ? Number(wave.jumpIntervalMs)
+                    : (customEnemyOverride && customEnemyOverride.jumpIntervalMs !== undefined
+                        ? Number(customEnemyOverride.jumpIntervalMs)
+                        : basePreset.jumpIntervalMs),
                 bulletPattern: bulletPattern
             });
 
@@ -399,6 +411,7 @@
                     y: wave.movement.from.y,
                     targetX: target.x,
                     targetY: target.y,
+                    enemyType: wave.enemyType,
                     orbitCenterX: wave.formation.center.x,
                     orbitCenterY: wave.formation.center.y,
                     movement: Object.assign({}, wave.movement),

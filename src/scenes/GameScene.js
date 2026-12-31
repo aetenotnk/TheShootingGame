@@ -275,6 +275,7 @@
                         if (killed) {
                             this.score += e.score;
                             this.createPopExplosion(e.x, e.y, 0.8);
+                            this._spawnEnemySplits(e);
                             e.destroy();
                             this.enemies.splice(j, 1);
                         }
@@ -418,6 +419,7 @@
                 if (e.takeDamage(DanmakuEngine.CONFIG.BOMB_DAMAGE.ENEMY)) {
                     this.score += e.score;
                     this._spawnParticles(e.x, e.y, e.color, 10);
+                    this._spawnEnemySplits(e);
                     e.destroy();
                     this.enemies.splice(i, 1);
                 }
@@ -538,13 +540,25 @@
 
         // ====== 外部 / Playground 連携API ======
 
+        _spawnEnemySplits(enemy) {
+            if (typeof enemy.createSplitConfigs !== 'function') return;
+
+            const splitConfigs = enemy.createSplitConfigs();
+            for (let i = 0; i < splitConfigs.length; i++) {
+                this.spawnEnemyFromConfig(splitConfigs[i]);
+            }
+        }
+
         spawnEnemyFromConfig(config) {
             const isCrow = config.movement && config.movement.type === 'crow';
-            const EnemyClass = isCrow
-                ? DanmakuEngine.EnemyCrow
-                : DanmakuEngine.Enemy;
+            const EnemyClass = config.enemyType === 'slime'
+                ? DanmakuEngine.EnemySlime
+                : (isCrow ? DanmakuEngine.EnemyCrow : DanmakuEngine.Enemy);
             if (!EnemyClass) {
-                throw new Error(isCrow ? 'EnemyCrow class is not loaded.' : 'Enemy class is not loaded.');
+                const enemyName = config.enemyType === 'slime'
+                    ? 'EnemySlime'
+                    : (isCrow ? 'EnemyCrow' : 'Enemy');
+                throw new Error(`${enemyName} class is not loaded.`);
             }
             const enemy = new EnemyClass(this, config);
             this.enemies.push(enemy);

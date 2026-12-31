@@ -183,6 +183,19 @@
             score: 600,
             bulletPattern: 'spiral_stream',
             fireDelayMs: 400
+        },
+        slime: {
+            label: 'スライム（分裂）',
+            shape: 'circle',
+            color: '#82e46f',
+            radius: 16,
+            hp: 3,
+            speed: 130,
+            score: 150,
+            bulletPattern: 'aimed_single',
+            fireDelayMs: 700,
+            splitCount: 1,
+            jumpIntervalMs: 1000
         }
     };
 
