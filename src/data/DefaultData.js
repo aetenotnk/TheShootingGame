@@ -280,6 +280,16 @@
             radius: 40,
             score: 10000,
             phaseHp: [200, 200]
+        },
+        stage3_mini_boss: {
+            id: 'stage3_mini_boss',
+            name: 'ステージ3中ボス',
+            shape: 'boss_core',
+            color: '#ffc918',
+            accentColor: '#fcee9e',
+            radius: 40,
+            score: 10000,
+            phaseHp: [200]
         }
     };
 
