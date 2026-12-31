@@ -33,15 +33,16 @@
             // 0=> yellow
             ['oval_bullet0']
                 .forEach((key) => {
-                this.load.image(key, `../assets/bullet/common/${key}.png`);
-            });
+                    this.load.image(key, `../assets/bullet/common/${key}.png`);
+                });
             ['stage2_bullet1', 'stage2_bullet2', 'stage2_bullet3', 'stage2_bullet4',
                 'stage2_bullet5', 'stage2_bullet6', 'stage2_bullet7', 'stage2_bullet8', 'stage2_bullet9']
                 .forEach((key) => {
-                this.load.image(key, `../assets/bullet/stage2/${key}.png`);
-            });
+                    this.load.image(key, `../assets/bullet/stage2/${key}.png`);
+                });
 
             this.createBeamBulletTexture(this);
+            this.createBeamCoreTexture(this);
         }
 
         create() {
@@ -110,6 +111,36 @@
             coreGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
             ctx.fillStyle = coreGrad;
             ctx.fill();
+
+            scene.textures.addCanvas(key, canvas);
+            return key;
+        }
+        createBeamCoreTexture(scene, key = "bullet_beam_core", width = 80, height = 12) {
+            if (scene.textures.exists(key)) return key;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+
+            const cx = width / 2;
+            const cy = height / 2;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(width * 0.45, height * 0.42);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 1, 0, Math.PI * 2);
+
+            const grad = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1);
+            grad.addColorStop(0.0, "rgba(255, 255, 255, 1)");
+            grad.addColorStop(0.55, "rgba(255, 255, 255, 0.85)");
+            grad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
 
             scene.textures.addCanvas(key, canvas);
             return key;

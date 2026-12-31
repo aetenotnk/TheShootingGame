@@ -55,6 +55,7 @@
                     shape: 'circle',
                     image: null,
                     imageSprite: null,
+                    coreSprite: null,
                     angle: 0,
                     motion: null,
                     generation: 0,
@@ -535,6 +536,7 @@
             for (let i = 0; i < this.enemyBullets.length; i++) {
                 const b = this.enemyBullets[i];
                 if (b.imageSprite) b.imageSprite.setVisible(false);
+                if (b.coreSprite) b.coreSprite.setVisible(false);
                 let alpha = 1.0;
                 if (b.delayMs > 0) continue;
                 if (!b.active){
@@ -641,13 +643,26 @@
                     } else if (b.imageSprite.texture.key !== 'bullet_beam') {
                         b.imageSprite.setTexture('bullet_beam');
                     }
+                    if(!b.coreSprite){
+                        b.coreSprite = this.scene.add.image(b.x, b.y, 'bullet_beam_core').setDepth(26);
+                    }
+                    else if(b.coreSprite.texture.key !== 'bullet_beam_core'){
+                        b.coreSprite.setTexture('bullet_beam_core');
+                    }
                     b.imageSprite
                         .setPosition(b.x, b.y)
-                        .setDisplaySize(b.width * 1.5, b.height)
+                        .setDisplaySize(b.width, b.height * 1.5)
                         .setRotation(b.angle)
                         .setAlpha(alpha)
                         .setVisible(true)
                         .setTint(b.color);
+                    b.coreSprite
+                        .setPosition(b.x, b.y)
+                        .setDisplaySize(b.width, b.height * 0.5)
+                        .setRotation(b.angle)
+                        .setAlpha(alpha * 0.8)
+                        .setVisible(true)
+                        .setBlendMode(Phaser.BlendModes.ADD);
                 } else if (b.shape === 'oval') {
                     if (!b.imageSprite) {
                         b.imageSprite = this.scene.add.image(b.x, b.y, `oval_bullet${b.color}`).setDepth(25);
