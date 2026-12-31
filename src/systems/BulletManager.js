@@ -639,17 +639,18 @@
                     eg.fillCircle(b.x, b.y, r * 0.48);
                 } else if (b.shape === 'beam') {
                     if (!b.imageSprite) {
-                        b.imageSprite = this.scene.add.image(b.x, b.y, 'bullet_beam').setDepth(25);
+                        b.imageSprite = this.scene.add.image(b.x, b.y, 'bullet_beam').setDepth(23);
                     } else if (b.imageSprite.texture.key !== 'bullet_beam') {
                         b.imageSprite.setTexture('bullet_beam');
                     }
                     if(!b.coreSprite){
-                        b.coreSprite = this.scene.add.image(b.x, b.y, 'bullet_beam_core').setDepth(26);
+                        b.coreSprite = this.scene.add.image(b.x, b.y, 'bullet_beam_core').setDepth(24);
                     }
                     else if(b.coreSprite.texture.key !== 'bullet_beam_core'){
                         b.coreSprite.setTexture('bullet_beam_core');
                     }
                     b.imageSprite
+                        .setDepth(23)
                         .setPosition(b.x, b.y)
                         .setDisplaySize(b.width, b.height * 1.5)
                         .setRotation(b.angle)
@@ -657,6 +658,7 @@
                         .setVisible(true)
                         .setTint(b.color);
                     b.coreSprite
+                        .setDepth(24)
                         .setPosition(b.x, b.y)
                         .setDisplaySize(b.width, b.height * 0.5)
                         .setRotation(b.angle)
@@ -670,6 +672,7 @@
                         b.imageSprite.setTexture(`oval_bullet${b.color}`);
                     }
                     b.imageSprite
+                        .setDepth(25)
                         .setPosition(b.x, b.y)
                         .setDisplaySize(2 * r, 4 * r)
                         .setRotation(b.angle - Math.PI / 2)

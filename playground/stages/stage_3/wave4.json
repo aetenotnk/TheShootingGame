@@ -1,0 +1,152 @@
+[
+  {
+    "wave": {
+      "time": 0,
+      "enemyType": "scout",
+      "formation": {
+        "type": "vertical",
+        "center": {
+          "x": 300,
+          "y": 200
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "hp": 50,
+            "bulletPattern": {
+              "type": "aimed-burst",
+              "ways": 3,
+              "spreadDeg": 60,
+              "baseAngleDeg": 90,
+              "speed": 300,
+              "intervalMs": 1600,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "burstCount": 5,
+              "burstIntervalMs": 100,
+              "bulletShape": "beam",
+              "bulletColor": "orchid",
+              "gravityAcceleration": 100,
+              "bulletRadius": 5,
+              "bulletLength": 100,
+              "bulletWidth": 24
+            }
+          },
+          "odd": {
+            "hp": 10,
+            "bulletPattern": {
+              "type": "spiral",
+              "ways": 8,
+              "spreadDeg": 30,
+              "baseAngleDeg": 90,
+              "speed": 250,
+              "intervalMs": 600,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "burstCount": 3,
+              "burstIntervalMs": 120,
+              "bulletShape": "ring",
+              "bulletColor": "mint",
+              "gravityAcceleration": 100,
+              "bulletRadius": 5
+            }
+          },
+          "even": {
+            "hp": 10,
+            "bulletPattern": "none"
+          }
+        }
+      },
+      "movement": {
+        "type": "enter",
+        "from": {
+          "x": 200,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 60000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    }
+  },
+  {
+    "wave": {
+      "time": 2,
+      "enemyType": "scout",
+      "formation": {
+        "type": "vertical",
+        "center": {
+          "x": 100,
+          "y": 200
+        },
+        "count": 5,
+        "spacing": 60,
+        "overrides": {
+          "0": {
+            "hp": 50,
+            "bulletPattern": {
+              "type": "aimed-burst",
+              "ways": 3,
+              "spreadDeg": 60,
+              "baseAngleDeg": 90,
+              "speed": 300,
+              "intervalMs": 1600,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "burstCount": 5,
+              "burstIntervalMs": 100,
+              "bulletShape": "beam",
+              "bulletColor": "orchid",
+              "gravityAcceleration": 100,
+              "bulletRadius": 5,
+              "bulletLength": 100,
+              "bulletWidth": 24
+            }
+          },
+          "odd": {
+            "hp": 10,
+            "bulletPattern": {
+              "type": "radial",
+              "ways": 8,
+              "spreadDeg": 30,
+              "baseAngleDeg": 90,
+              "speed": 250,
+              "intervalMs": 600,
+              "minSpeed": 130,
+              "maxSpeed": 230,
+              "angularStepDeg": 18,
+              "burstCount": 3,
+              "burstIntervalMs": 120,
+              "bulletShape": "ring",
+              "bulletColor": "sky",
+              "gravityAcceleration": 100,
+              "bulletRadius": 5
+            }
+          },
+          "even": {
+            "hp": 10,
+            "bulletPattern": "none"
+          }
+        }
+      },
+      "movement": {
+        "type": "enter",
+        "from": {
+          "x": 200,
+          "y": -50
+        },
+        "duration": 1000,
+        "interval": 150,
+        "stayDuration": 60000,
+        "moveSpeedX": 0,
+        "moveSpeedY": 0
+      }
+    }
+  }
+]

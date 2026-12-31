@@ -246,10 +246,10 @@
       "enter", "orbit", "straight_line", "enter_and_leave", "enter_and_descend",
       "enter_and_leave_side", "enter_and_leave_cross", "pass_through", "zigzag_descent", "left_right_sweep", "crow"
     ];
-    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "spread_5way", "radial_12", "spiral_stream", "random_burst", "random-parabola"];
+    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "beam_aimed", "spread_5way", "radial_12", "beam_radial", "spiral_stream", "beam_spiral", "random_burst", "random-parabola"];
     const BULLET_TYPES = ["none", "aimed", "aimed-burst", "spread", "radial", "spiral", "burst", "parabola"];
     const BULLET_COLORS = ["coral_red", "amber", "orchid", "rose", "sky", "mint", "orange", "leaf_green", "olive"];
-    const BULLET_SHAPES = ["circle", "diamond", "needle", "ring", "oval", "rectangle", "image"];
+    const BULLET_SHAPES = ["circle", "diamond", "needle", "ring", "oval", "beam", "rectangle", "image"];
     const BULLET_IMAGES = ["", "stage2_bullet1", "stage2_bullet2", "stage2_bullet3", "stage2_bullet4", "stage2_bullet5", "stage2_bullet6", "stage2_bullet7", "stage2_bullet8", "stage2_bullet9"];
     const SHAPES = ["", "triangle_down", "triangle_up", "diamond", "hexagon", "star", "square", "circle", "boss_core"];
     const IMAGES = ["", "mouse_white", "mouse_brown", "mouse_grey", "mouse_red", "mouse_green", "mouse_rainbow", "mouse_boss", "mouse_mini_boss"];
@@ -317,6 +317,8 @@
         bulletColor: "coral_red",
         gravityAcceleration: 100,
         bulletRadius: 5,
+        bulletLength: 28,
+        bulletWidth: 8,
         image: ""
       };
     }
@@ -324,6 +326,10 @@
     function buildCustomBullet(bullet) {
       const pattern = { ...bullet };
       if (!pattern.image) delete pattern.image;
+      if (pattern.bulletShape !== "beam") {
+        delete pattern.bulletLength;
+        delete pattern.bulletWidth;
+      }
       return pattern;
     }
 
@@ -565,11 +571,17 @@
                     <label>maxSpeed <input type="number" value="${ov.bpCustom.maxSpeed}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.maxSpeed=Number(this.value);syncJson()"></label>
                   </div>
                   <div class="grid-4">
-                    <label>bulletShape <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;syncJson()">${options(BULLET_SHAPES, ov.bpCustom.bulletShape)}</select></label>
+                    <label>bulletShape <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;render()">${options(BULLET_SHAPES, ov.bpCustom.bulletShape)}</select></label>
                     <label>bulletColor <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()">${options(BULLET_COLORS, ov.bpCustom.bulletColor)}</select></label>
                     <label>bulletRadius <input type="number" value="${ov.bpCustom.bulletRadius}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
                     <label>image <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.image=this.value;syncJson()">${options(BULLET_IMAGES, ov.bpCustom.image)}</select></label>
                   </div>
+                  ${ov.bpCustom.bulletShape === "beam" ? `
+                    <div class="grid-2">
+                      <label>bulletLength (px) <input type="number" min="1" step="1" value="${ov.bpCustom.bulletLength}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletLength=Number(this.value);syncJson()"></label>
+                      <label>bulletWidth (px) <input type="number" min="1" step="1" value="${ov.bpCustom.bulletWidth}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletWidth=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                 ` : ""}
               `).join("")}
             </div>
@@ -664,11 +676,17 @@
                     <label>maxSpeed <input type="number" value="${eo.bpCustom.maxSpeed}" oninput="items[${i}].enemyOverride.bpCustom.maxSpeed=Number(this.value);syncJson()"></label>
                   </div>
                   <div class="grid-4">
-                    <label>bulletShape <select onchange="items[${i}].enemyOverride.bpCustom.bulletShape=this.value;syncJson()">${options(BULLET_SHAPES, eo.bpCustom.bulletShape)}</select></label>
+                    <label>bulletShape <select onchange="items[${i}].enemyOverride.bpCustom.bulletShape=this.value;render()">${options(BULLET_SHAPES, eo.bpCustom.bulletShape)}</select></label>
                     <label>bulletColor <select onchange="items[${i}].enemyOverride.bpCustom.bulletColor=this.value;syncJson()">${options(BULLET_COLORS, eo.bpCustom.bulletColor)}</select></label>
                     <label>bulletRadius <input type="number" value="${eo.bpCustom.bulletRadius}" oninput="items[${i}].enemyOverride.bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
                     <label>image <select onchange="items[${i}].enemyOverride.bpCustom.image=this.value;syncJson()">${options(BULLET_IMAGES, eo.bpCustom.image)}</select></label>
                   </div>
+                  ${eo.bpCustom.bulletShape === "beam" ? `
+                    <div class="grid-2">
+                      <label>bulletLength (px) <input type="number" min="1" step="1" value="${eo.bpCustom.bulletLength}" oninput="items[${i}].enemyOverride.bpCustom.bulletLength=Number(this.value);syncJson()"></label>
+                      <label>bulletWidth (px) <input type="number" min="1" step="1" value="${eo.bpCustom.bulletWidth}" oninput="items[${i}].enemyOverride.bpCustom.bulletWidth=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                 ` : ""}
               ` : ""}
             </div>
