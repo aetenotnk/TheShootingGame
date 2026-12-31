@@ -237,7 +237,9 @@
   </div>
 
   <script>
-    const ENEMY_TYPES = ["none", "scout", "zigzag_fighter", "side_gunner", "sniper", "elite_core"];
+    const ENEMY_TYPES = ["none", "scout", "zigzag_fighter", "side_gunner", "sniper", "elite_core", "slime"];
+    const DEFAULT_SLIME_SPLIT_COUNT = 1;
+    const DEFAULT_SLIME_JUMP_INTERVAL_MS = 1000;
     const BOSS_IDS = ["stage1_mini_boss", "stage1_boss", "stage2_mini_boss", "stage2_boss"];
     const FORMATIONS = ["line", "v_shape", "vertical", "circle", "grid", "train"];
     const MOVEMENTS = [
@@ -474,6 +476,7 @@
         const f = it.formation;
         const m = it.movement;
         const eo = it.enemyOverride;
+        const isSlime = it.enemyType === "slime";
 
         return `
           <div class="card ${isExpanded ? "expanded" : "collapsed"}">
@@ -491,12 +494,12 @@
               <div id="card-content-${i}" class="card-body">
             <div class="grid-3">
               <label>time (秒) <input type="number" step="0.5" value="${it.time}" oninput="items[${i}].time=Number(this.value);syncJson()"></label>
-              <label>enemyType <select onchange="items[${i}].enemyType=this.value;syncJson()">${options(ENEMY_TYPES, it.enemyType)}</select></label>
-              <label>wave.bulletPattern <select onchange="items[${i}].bulletPattern=this.value;syncJson()">${options(BULLET_PRESETS, it.bulletPattern)}</select></label>
+              <label>enemyType <select onchange="items[${i}].enemyType=this.value;render()">${options(ENEMY_TYPES, it.enemyType)}</select></label>
+              <label>wave.bulletPattern${isSlime ? " (スライムは自機狙い固定)" : ""} <select ${isSlime ? "disabled" : ""} onchange="items[${i}].bulletPattern=this.value;syncJson()">${options(BULLET_PRESETS, it.bulletPattern)}</select></label>
             </div>
 
             <div class="grid-2">
-              <label>wave.hp (最優先・任意) <input type="number" value="${it.hp}" placeholder="空なら既定値" oninput="items[${i}].hp=this.value;syncJson()"></label>
+              <label>wave.hp${isSlime ? " (スライムは固定)" : " (最優先・任意)"} <input type="number" value="${it.hp}" placeholder="空なら既定値" ${isSlime ? "disabled" : ""} oninput="items[${i}].hp=this.value;syncJson()"></label>
               <label>wave.speed (最優先・任意) <input type="number" value="${it.speed}" placeholder="空なら既定値" oninput="items[${i}].speed=this.value;syncJson()"></label>
             </div>
 
@@ -571,18 +574,33 @@
             <div class="sub-box">
               <div class="sub-title"><span>移動 (movement)</span></div>
               <div class="grid-4">
-                <label>type <select onchange="items[${i}].movement.type=this.value;syncJson()">${options(MOVEMENTS, m.type)}</select></label>
+                <label>type${isSlime ? " (スライム固有移動)" : ""} <select ${isSlime ? "disabled" : ""} onchange="items[${i}].movement.type=this.value;syncJson()">${options(MOVEMENTS, m.type)}</select></label>
                 <label>from.x <input type="number" value="${m.fromX}" oninput="items[${i}].movement.fromX=Number(this.value);syncJson()"></label>
                 <label>from.y <input type="number" value="${m.fromY}" oninput="items[${i}].movement.fromY=Number(this.value);syncJson()"></label>
-                <label>duration (ms) <input type="number" value="${m.duration}" oninput="items[${i}].movement.duration=Number(this.value);syncJson()"></label>
+                <label>duration (ms)${isSlime ? " (未使用)" : ""} <input type="number" value="${m.duration}" ${isSlime ? "disabled" : ""} oninput="items[${i}].movement.duration=Number(this.value);syncJson()"></label>
               </div>
               <div class="grid-4">
                 <label>interval (ms) <input type="number" value="${m.interval}" oninput="items[${i}].movement.interval=Number(this.value);syncJson()"></label>
                 <label>stayDuration (ms) <input type="number" value="${m.stayDuration}" oninput="items[${i}].movement.stayDuration=Number(this.value);syncJson()"></label>
-                <label>moveSpeedX <input type="number" value="${m.moveSpeedX}" oninput="items[${i}].movement.moveSpeedX=Number(this.value);syncJson()"></label>
-                <label>moveSpeedY <input type="number" value="${m.moveSpeedY}" oninput="items[${i}].movement.moveSpeedY=Number(this.value);syncJson()"></label>
+                <label>moveSpeedX${isSlime ? " (未使用)" : ""} <input type="number" value="${m.moveSpeedX}" ${isSlime ? "disabled" : ""} oninput="items[${i}].movement.moveSpeedX=Number(this.value);syncJson()"></label>
+                <label>moveSpeedY${isSlime ? " (未使用)" : ""} <input type="number" value="${m.moveSpeedY}" ${isSlime ? "disabled" : ""} oninput="items[${i}].movement.moveSpeedY=Number(this.value);syncJson()"></label>
               </div>
             </div>
+
+            ${isSlime ? `
+              <div class="sub-box">
+                <div class="sub-title"><span>スライム設定</span></div>
+                <div class="grid-2">
+                  <label>分裂回数 (splitCount)
+                    <input type="number" min="0" step="1" value="${it.splitCount ?? DEFAULT_SLIME_SPLIT_COUNT}" oninput="items[${i}].splitCount=Math.max(0,Math.floor(Number(this.value)||0));syncJson()">
+                  </label>
+                  <label>着地後ジャンプ間隔 (jumpIntervalMs)
+                    <input type="number" min="0" step="50" value="${it.jumpIntervalMs ?? DEFAULT_SLIME_JUMP_INTERVAL_MS}" oninput="items[${i}].jumpIntervalMs=Math.max(0,Number(this.value)||0);syncJson()">
+                  </label>
+                </div>
+                <div style="font-size:11px;color:var(--muted);">HPと弾幕は固定です。移動先はformation.center、開始位置と滞在時間はmovementから設定します。</div>
+              </div>
+            ` : ""}
 
             <div class="sub-box">
               <div class="sub-title">
@@ -693,6 +711,10 @@
         if (it.hp !== "") wave.hp = Number(it.hp);
         if (it.speed !== "") wave.speed = Number(it.speed);
         if (it.bulletPattern) wave.bulletPattern = it.bulletPattern;
+        if (it.enemyType === "slime") {
+          wave.splitCount = Number(it.splitCount ?? DEFAULT_SLIME_SPLIT_COUNT);
+          wave.jumpIntervalMs = Number(it.jumpIntervalMs ?? DEFAULT_SLIME_JUMP_INTERVAL_MS);
+        }
 
         if (it.formation.overrides.length) {
           wave.formation.overrides = {};
@@ -767,6 +789,8 @@
             hp: w.hp ?? "",
             speed: w.speed ?? "",
             bulletPattern: typeof w.bulletPattern === "string" ? w.bulletPattern : "",
+            splitCount: w.splitCount ?? DEFAULT_SLIME_SPLIT_COUNT,
+            jumpIntervalMs: w.jumpIntervalMs ?? DEFAULT_SLIME_JUMP_INTERVAL_MS,
             formation: {
               type: f.type || "line",
               centerX: f.center?.x ?? 200,

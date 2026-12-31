@@ -632,6 +632,36 @@
                 syncJsonFromWaves();
             }));
 
+            let slimeTag = null;
+            let slimeRow = null;
+            if (wave.enemyType === 'slime') {
+                const slimePreset = DanmakuEngine.ENEMY_PRESETS.slime;
+                slimeTag = document.createElement('div');
+                slimeTag.className = 'wave-group-tag';
+                slimeTag.textContent = 'スライム設定';
+
+                slimeRow = document.createElement('div');
+                slimeRow.className = 'wave-subrow movement-row';
+                slimeRow.appendChild(createNumberField(
+                    '分裂回数 (splitCount)',
+                    wave.splitCount !== undefined ? wave.splitCount : slimePreset.splitCount,
+                    { min: 0, step: 1 },
+                    (v) => {
+                        wave.splitCount = Math.max(0, Math.floor(v));
+                        syncJsonFromWaves();
+                    }
+                ));
+                slimeRow.appendChild(createNumberField(
+                    '着地後ジャンプ間隔 ms (jumpIntervalMs)',
+                    wave.jumpIntervalMs !== undefined ? wave.jumpIntervalMs : slimePreset.jumpIntervalMs,
+                    { min: 0, step: 50 },
+                    (v) => {
+                        wave.jumpIntervalMs = Math.max(0, v);
+                        syncJsonFromWaves();
+                    }
+                ));
+            }
+
             card.appendChild(headerRow);
             if (wave.enemyType !== 'boss') {
                 card.appendChild(fTag);
@@ -640,6 +670,10 @@
                 card.appendChild(overridesLabel);
                 card.appendChild(mTag);
                 card.appendChild(mRow);
+                if (slimeTag && slimeRow) {
+                    card.appendChild(slimeTag);
+                    card.appendChild(slimeRow);
+                }
             }
             els.waveList.appendChild(card);
         });
@@ -669,6 +703,10 @@
             if (w.bulletPattern) out.bulletPattern = w.bulletPattern;
             if (w.hp !== undefined) out.hp = w.hp;
             if (w.speed !== undefined) out.speed = w.speed;
+            if (w.enemyType === 'slime') {
+                if (w.splitCount !== undefined) out.splitCount = w.splitCount;
+                if (w.jumpIntervalMs !== undefined) out.jumpIntervalMs = w.jumpIntervalMs;
+            }
             if (currentEnemyOverrides[index] || w.comment !== undefined) {
                 const entry = { wave: out };
                 if (w.comment !== undefined) entry.comment = w.comment;

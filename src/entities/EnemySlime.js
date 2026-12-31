@@ -17,7 +17,9 @@
                 targetX: config.targetX !== undefined ? config.targetX : config.centerX,
                 targetY: config.targetY !== undefined ? config.targetY : config.centerY,
                 hp: Number.isFinite(config.hp) ? Number(config.hp) : FIXED_HP,
-                bulletPattern: DanmakuEngine.BULLET_PATTERNS.aimed_single
+                bulletPattern: config.bulletPattern !== undefined ?
+                    config.bulletPattern :
+                    DanmakuEngine.BULLET_PATTERNS.aimed_single
             });
 
             if (config.stayDuration !== undefined &&
@@ -31,6 +33,7 @@
 
             this.startX = this.x;
             this.startY = this.y;
+            this.maxHp = this.hp;
             this.centerX = config.centerX !== undefined ? config.centerX : this.targetX;
             this.centerY = config.centerY !== undefined ? config.centerY : this.targetY;
             this.splitCount = config.splitCount !== undefined ? Number(config.splitCount) : 1;
@@ -177,6 +180,7 @@
                 enemyType: 'slime',
                 x: this.x,
                 y: this.y,
+                hp: this.maxHp / 2,
                 centerX: this.x + diagonal.x,
                 centerY: this.y + diagonal.y,
                 radius: this.radius * SPLIT_RADIUS_FACTOR,
