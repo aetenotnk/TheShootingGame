@@ -90,7 +90,7 @@
             }
 
             if (this.state === 'move') {
-                this.boss.move(dtMs);
+                this.boss.move(dtMs / 1000);
                 if (this.boss.moveData.isEnd) {
                     this.state = 'parabola';
                     this.stateElapsedMs = 0;
