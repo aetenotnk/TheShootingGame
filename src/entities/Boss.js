@@ -91,6 +91,7 @@
                 this.hp = this.maxHp;
                 this.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
                 this.invincibleCounter = DanmakuEngine.CONFIG.BOSS.INVINCIBLE_MS_ON_PHASE_CHANGED;
+                this.scene.shakeCamera();
                 bulletManager.clearEnemyBullets();
             }
 

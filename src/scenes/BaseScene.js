@@ -341,5 +341,9 @@
         createEraseBulletEffect(x, y, color = 0xFFFFFF){
             this.createParticle(x, y, color, 6, 300, 0.5);
         }
+
+        shakeCamera(scale = 1){
+            this.cameras.main.shake(120, 0.006 * scale);
+        }
     };
 })(window);
