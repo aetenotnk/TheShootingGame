@@ -280,6 +280,41 @@
                         delayMs
                     ));
                 }
+            }  else if (type === 'radial-burst') {
+                const burstCount = pattern.burstCount === undefined ? 3 : Number(pattern.burstCount);
+                const burstIntervalMs = pattern.burstIntervalMs === undefined
+                    ? 120
+                    : Number(pattern.burstIntervalMs);
+                const intervalMs = pattern.intervalMs === undefined ? 1400 : Number(pattern.intervalMs);
+                const lastShotOffsetMs = (burstCount - 1) * burstIntervalMs;
+                if (
+                    !Number.isInteger(burstCount) ||
+                    burstCount < 1 ||
+                    !Number.isFinite(burstIntervalMs) ||
+                    burstIntervalMs < 0 ||
+                    (burstCount > 1 && burstIntervalMs === 0) ||
+                    !Number.isFinite(intervalMs) ||
+                    intervalMs <= 0 ||
+                    intervalMs < lastShotOffsetMs
+                ) {
+                    throw new RangeError('Invalid radial-burst timing or burstCount.');
+                }
+
+                const baseAngle = Phaser.Math.DegToRad(pattern.baseAngleDeg !== undefined ? pattern.baseAngleDeg : 90);
+                const spreadDeg = ways > 1 ? 360 - 360 / ways : 0;
+                for (let shot = 0; shot < burstCount; shot++) {
+                    const delayMs = shot * burstIntervalMs;
+                    bulletList.push(...this._spawnFan(
+                        x,
+                        y,
+                        baseAngle,
+                        ways,
+                        spreadDeg || 0,
+                        speed,
+                        bulletOpts,
+                        delayMs
+                    ));
+                }
             } else if (type === 'spread') {
                 const baseAngle = Phaser.Math.DegToRad(pattern.baseAngleDeg !== undefined ? pattern.baseAngleDeg : 90);
                 bulletList.push(...this._spawnFan(x, y, baseAngle, ways, pattern.spreadDeg || 60, speed, bulletOpts));

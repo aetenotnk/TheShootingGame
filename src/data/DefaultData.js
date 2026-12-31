@@ -135,6 +135,18 @@
             bulletColor: 'rose',
             bulletRadius: 5
         },
+        radial_burst: {
+            label: '全方位バースト',
+            type: 'radial-burst',
+            ways: 12,
+            speed: 165,
+            intervalMs: 1500,
+            bulletShape: 'ring',
+            bulletColor: 'ffca28',
+            bulletRadius: 6,
+            burstCount: 5,
+            burstIntervalMs: 100
+        },
         'random-parabola': {
             label: 'ランダム打ち上げ',
             type: 'parabola',

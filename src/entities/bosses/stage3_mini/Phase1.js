@@ -7,7 +7,7 @@
         type: 'parabola',
         minSpeed: 160,
         maxSpeed: 220,
-        gravityAcceleration: 110,
+        gravityAcceleration: 200,
         baseAngleDeg: 270,
         spreadDeg: 80,
         bulletShape: 'needle',
@@ -37,6 +37,17 @@
         },
         deadDelay: 500
     };
+    const RADIAL_BURST_PATTERN = {
+        type: 'radial-burst',
+        ways: 12,
+        speed: 165,
+        intervalMs: 1500,
+        bulletShape: 'ring',
+        bulletColor: 'ffca28',
+        bulletRadius: 6,
+        burstCount: 5,
+        burstIntervalMs: 100
+    };
     const PARABOLA_DURATION_MS = 1200;
     const SPLAT_INTERVAL_MS = 800;
     const SPLAT_EXPLOSION_RADIUS = 36;
@@ -54,13 +65,14 @@
 
         update(dtMs, bulletManager, playerPos) {
             this._updateSplatBullets(bulletManager, playerPos);
+            this._fireRadialBurst(dtMs, bulletManager, playerPos);
 
             if (this.state === 'parabola') {
                 if (!this.parabolaFired) {
                     bulletManager.firePattern(
                         this.boss.x,
                         this.boss.y + 12,
-                        { ...PARABOLA_PATTERN, ways: 5 + Math.floor(Math.random() * 4) },
+                        { ...PARABOLA_PATTERN, ways: 15 + Math.floor(Math.random() * 4) },
                         playerPos
                     );
                     this.parabolaFired = true;
@@ -153,6 +165,10 @@
                     }
                 });
             }
+        }
+
+        _fireRadialBurst(dtMs, bulletManager, playerPos){
+            this.boss._firePattern("boss3_phase1_radial", "radial_burst", RADIAL_BURST_PATTERN, dtMs, bulletManager, playerPos);
         }
 
         _moveToOtherSide() {
