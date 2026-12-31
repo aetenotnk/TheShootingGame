@@ -40,6 +40,8 @@
                 .forEach((key) => {
                 this.load.image(key, `../assets/bullet/stage2/${key}.png`);
             });
+
+            this.createBeamBulletTexture(this);
         }
 
         create() {
@@ -63,6 +65,54 @@
                 repeat: -1
             });
             this.scene.start('GameScene');
+        }
+
+        createBeamBulletTexture(scene, key = "bullet_beam", width = 128, height = 24) {
+            if (scene.textures.exists(key)) return key;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+
+            const cx = width / 2;
+            const cy = height / 2;
+
+            // 1. 外周グロー（紡錘形のシルエットを二次ベジェで作成）
+            const drawSpindle = (halfLen, halfThick) => {
+                ctx.beginPath();
+                ctx.moveTo(cx - halfLen, cy);
+                ctx.quadraticCurveTo(cx, cy - halfThick, cx + halfLen, cy);
+                ctx.quadraticCurveTo(cx, cy + halfThick, cx - halfLen, cy);
+                ctx.closePath();
+            };
+
+            ctx.save();
+            ctx.filter = "blur(3px)";
+            drawSpindle(width * 0.46, height * 0.44);
+            const outerGrad = ctx.createLinearGradient(0, cy, width, cy);
+            outerGrad.addColorStop(0.0, "rgba(255, 255, 255, 0)");
+            outerGrad.addColorStop(0.25, "rgba(255, 255, 255, 0.55)");
+            outerGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.85)");
+            outerGrad.addColorStop(0.75, "rgba(255, 255, 255, 0.55)");
+            outerGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = outerGrad;
+            ctx.fill();
+            ctx.restore();
+
+            // 2. 中心の芯（白く鋭く残す）
+            drawSpindle(width * 0.42, height * 0.16);
+            const coreGrad = ctx.createLinearGradient(0, cy, width, cy);
+            coreGrad.addColorStop(0.0, "rgba(255, 255, 255, 0)");
+            coreGrad.addColorStop(0.2, "rgba(255, 255, 255, 0.95)");
+            coreGrad.addColorStop(0.5, "rgba(255, 255, 255, 1)");
+            coreGrad.addColorStop(0.8, "rgba(255, 255, 255, 0.95)");
+            coreGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = coreGrad;
+            ctx.fill();
+
+            scene.textures.addCanvas(key, canvas);
+            return key;
         }
     };
 })(window);

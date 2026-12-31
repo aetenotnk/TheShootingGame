@@ -110,7 +110,12 @@
                     throw new RangeError(`Enemy bullet image "${image || ''}" is not loaded.`);
                 }
             }
-            const radius = opts.radius || 5;
+            if (shape === 'beam' && !this.scene.textures.exists('bullet_beam')) {
+                throw new Error('Enemy bullet beam texture "bullet_beam" is not loaded.');
+            }
+            const radius = opts.radius === undefined
+                ? (shape === 'beam' && opts.height !== undefined ? opts.height / 2 : 5)
+                : opts.radius;
             const width = opts.width === undefined ? radius * 2 : opts.width;
             const height = opts.height === undefined ? radius * 2 : opts.height;
             if (
@@ -118,6 +123,14 @@
                 (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0)
             ) {
                 throw new RangeError('Rectangle bullet width and height must be finite numbers greater than 0.');
+            }
+            if (
+                shape === 'beam' &&
+                (!Number.isFinite(radius) || radius <= 0 ||
+                    !Number.isFinite(width) || width <= 0 ||
+                    !Number.isFinite(height) || height <= 0)
+            ) {
+                throw new RangeError('Beam bullet radius, length, and width must be finite numbers greater than 0.');
             }
             if(opts.image && !Object.hasOwn(DanmakuEngine.ENEMY_BULLET_BASE_SIZE, opts.image)){
                 throw new Error(`ENEMY_BULLET_SIZE does not contain Image Key ${opts.image}`);
@@ -191,11 +204,36 @@
             if (!pattern) return [];
             const ways = Math.max(1, pattern.ways || 1);
             const speed = pattern.speed || 180;
+            const shape = pattern.bulletShape || pattern.shape || 'circle';
+            const hasBeamLength = pattern.bulletLength !== undefined;
+            const hasBeamWidth = pattern.bulletWidth !== undefined;
+            if (shape === 'beam' && hasBeamLength !== hasBeamWidth) {
+                throw new RangeError('Beam bulletLength and bulletWidth must be specified together.');
+            }
+            const beamLength = hasBeamLength ? Number(pattern.bulletLength) : undefined;
+            const beamWidth = hasBeamWidth ? Number(pattern.bulletWidth) : undefined;
+            if (
+                shape === 'beam' &&
+                hasBeamLength &&
+                (!Number.isFinite(beamLength) || beamLength <= 0 ||
+                    !Number.isFinite(beamWidth) || beamWidth <= 0)
+            ) {
+                throw new RangeError('Beam bulletLength and bulletWidth must be finite numbers greater than 0.');
+            }
+            const bulletRadius = pattern.bulletRadius === undefined
+                ? (shape === 'beam' && beamWidth !== undefined ? beamWidth / 2 : 5)
+                : pattern.bulletRadius;
             const bulletOpts = {
-                radius: pattern.bulletRadius || 5,
+                radius: bulletRadius,
                 color: resolveBulletColor(pattern.bulletColor) || '#ff5252',
-                shape: pattern.bulletShape || pattern.shape || 'circle',
-                image: pattern.image
+                shape,
+                image: pattern.image,
+                ...(shape === 'beam'
+                    ? {
+                        width: beamLength === undefined ? bulletRadius * 4 : beamLength,
+                        height: beamWidth === undefined ? bulletRadius * 2 : beamWidth
+                    }
+                    : {})
             };
             const bulletList = [];
 
@@ -597,6 +635,19 @@
                     eg.strokeCircle(b.x, b.y, r);
                     eg.fillStyle(0xffffff, 0.95);
                     eg.fillCircle(b.x, b.y, r * 0.48);
+                } else if (b.shape === 'beam') {
+                    if (!b.imageSprite) {
+                        b.imageSprite = this.scene.add.image(b.x, b.y, 'bullet_beam').setDepth(25);
+                    } else if (b.imageSprite.texture.key !== 'bullet_beam') {
+                        b.imageSprite.setTexture('bullet_beam');
+                    }
+                    b.imageSprite
+                        .setPosition(b.x, b.y)
+                        .setDisplaySize(b.width * 1.5, b.height)
+                        .setRotation(b.angle)
+                        .setAlpha(alpha)
+                        .setVisible(true)
+                        .setTint(b.color);
                 } else if (b.shape === 'oval') {
                     if (!b.imageSprite) {
                         b.imageSprite = this.scene.add.image(b.x, b.y, `oval_bullet${b.color}`).setDepth(25);

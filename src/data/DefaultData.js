@@ -86,6 +86,44 @@
             bulletColor: 'sky',
             bulletRadius: 5
         },
+        beam_aimed: {
+            label: '自機狙いビーム弾',
+            type: 'aimed',
+            ways: 1,
+            spreadDeg: 0,
+            speed: 220,
+            intervalMs: 1200,
+            bulletShape: 'beam',
+            bulletColor: 'coral_red',
+            bulletLength: 28,
+            bulletWidth: 8,
+            bulletRadius: 4
+        },
+        beam_radial: {
+            label: '全方位ビーム弾',
+            type: 'radial',
+            ways: 8,
+            speed: 165,
+            intervalMs: 1800,
+            bulletShape: 'beam',
+            bulletColor: 'orchid',
+            bulletLength: 24,
+            bulletWidth: 7,
+            bulletRadius: 3.5
+        },
+        beam_spiral: {
+            label: '渦巻きビーム弾',
+            type: 'spiral',
+            ways: 1,
+            angularStepDeg: 18,
+            speed: 175,
+            intervalMs: 220,
+            bulletShape: 'beam',
+            bulletColor: 'sky',
+            bulletLength: 28,
+            bulletWidth: 8,
+            bulletRadius: 4
+        },
         random_burst: {
             label: 'ランダムばら撒き',
             type: 'burst',
