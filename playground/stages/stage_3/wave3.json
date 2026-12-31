@@ -1,0 +1,89 @@
+[
+  {
+    "time": 0,
+    "enemyType": "scout",
+    "formation": {
+      "type": "v_shape",
+      "center": {
+        "x": 200,
+        "y": 150
+      },
+      "count": 5,
+      "spacing": 60,
+      "overrides": {
+        "2": {
+          "hp": 50,
+          "bulletPattern": {
+            "type": "parabola",
+            "ways": 10,
+            "spreadDeg": 60,
+            "baseAngleDeg": 270,
+            "speed": 220,
+            "intervalMs": 1400,
+            "minSpeed": 180,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "needle",
+            "bulletColor": "mint",
+            "gravityAcceleration": 250,
+            "bulletRadius": 6
+          }
+        },
+        "odd": {
+          "hp": 30,
+          "bulletPattern": {
+            "type": "aimed",
+            "ways": 4,
+            "spreadDeg": 60,
+            "baseAngleDeg": 90,
+            "speed": 220,
+            "intervalMs": 1400,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "diamond",
+            "bulletColor": "orchid",
+            "gravityAcceleration": 100,
+            "bulletRadius": 8
+          }
+        },
+        "even": {
+          "hp": 30,
+          "bulletPattern": {
+            "type": "radial",
+            "ways": 6,
+            "spreadDeg": 30,
+            "baseAngleDeg": 90,
+            "speed": 220,
+            "intervalMs": 600,
+            "minSpeed": 130,
+            "maxSpeed": 230,
+            "angularStepDeg": 18,
+            "burstCount": 3,
+            "burstIntervalMs": 120,
+            "bulletShape": "circle",
+            "bulletColor": "coral_red",
+            "gravityAcceleration": 100,
+            "bulletRadius": 8
+          }
+        }
+      }
+    },
+    "movement": {
+      "type": "enter",
+      "from": {
+        "x": 200,
+        "y": -50
+      },
+      "duration": 1000,
+      "interval": 0,
+      "stayDuration": 4500,
+      "moveSpeedX": 0,
+      "moveSpeedY": 0
+    }
+  }
+]

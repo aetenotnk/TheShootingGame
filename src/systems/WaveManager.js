@@ -369,6 +369,11 @@
             const mergedBase = Object.assign({}, basePreset, customEnemyOverride || {}, {
                 hp: wave.hp !== undefined ? Number(wave.hp) : (customEnemyOverride && customEnemyOverride.hp !== undefined ? Number(customEnemyOverride.hp) : basePreset.hp),
                 speed: wave.speed !== undefined ? Number(wave.speed) : (customEnemyOverride && customEnemyOverride.speed !== undefined ? Number(customEnemyOverride.speed) : basePreset.speed),
+                fireDelayMs: wave.fireDelayMs !== undefined
+                    ? Number(wave.fireDelayMs)
+                    : (customEnemyOverride && customEnemyOverride.fireDelayMs !== undefined
+                        ? Number(customEnemyOverride.fireDelayMs)
+                        : basePreset.fireDelayMs),
                 splitCount: wave.splitCount !== undefined
                     ? Number(wave.splitCount)
                     : (customEnemyOverride && customEnemyOverride.splitCount !== undefined

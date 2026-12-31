@@ -262,6 +262,7 @@
         enemyType: "scout",
         hp: "",
         speed: "",
+        fireDelayMs: "",
         bulletPattern: "",
         formation: {
           type: "line",
@@ -339,6 +340,7 @@
         enemyType: "scout",
         hp: "",
         speed: "",
+        fireDelayMs: "",
         bulletPattern: "",
         formation: { type: "line", centerX: 200, centerY: 150, count: 5, spacing: 60, overrides: [] },
         movement: { type: "enter", fromX: 200, fromY: -50, duration: 1000, interval: 150, stayDuration: 4500, moveSpeedX: 0, moveSpeedY: 0 },
@@ -498,9 +500,10 @@
               <label>wave.bulletPattern${isSlime ? " (スライムは自機狙い固定)" : ""} <select ${isSlime ? "disabled" : ""} onchange="items[${i}].bulletPattern=this.value;syncJson()">${options(BULLET_PRESETS, it.bulletPattern)}</select></label>
             </div>
 
-            <div class="grid-2">
+            <div class="grid-3">
               <label>wave.hp${isSlime ? " (スライムは固定)" : " (最優先・任意)"} <input type="number" value="${it.hp}" placeholder="空なら既定値" ${isSlime ? "disabled" : ""} oninput="items[${i}].hp=this.value;syncJson()"></label>
               <label>wave.speed (最優先・任意) <input type="number" value="${it.speed}" placeholder="空なら既定値" oninput="items[${i}].speed=this.value;syncJson()"></label>
+              <label>wave.fireDelayMs (最優先・任意) <input type="number" min="0" value="${it.fireDelayMs}" placeholder="空なら既定値" oninput="items[${i}].fireDelayMs=this.value;syncJson()"></label>
             </div>
 
             <div class="sub-box">
@@ -710,6 +713,7 @@
         };
         if (it.hp !== "") wave.hp = Number(it.hp);
         if (it.speed !== "") wave.speed = Number(it.speed);
+        if (it.fireDelayMs !== "") wave.fireDelayMs = Number(it.fireDelayMs);
         if (it.bulletPattern) wave.bulletPattern = it.bulletPattern;
         if (it.enemyType === "slime") {
           wave.splitCount = Number(it.splitCount ?? DEFAULT_SLIME_SPLIT_COUNT);
@@ -788,6 +792,7 @@
             enemyType: w.enemyType || "scout",
             hp: w.hp ?? "",
             speed: w.speed ?? "",
+            fireDelayMs: w.fireDelayMs ?? "",
             bulletPattern: typeof w.bulletPattern === "string" ? w.bulletPattern : "",
             splitCount: w.splitCount ?? DEFAULT_SLIME_SPLIT_COUNT,
             jumpIntervalMs: w.jumpIntervalMs ?? DEFAULT_SLIME_JUMP_INTERVAL_MS,
