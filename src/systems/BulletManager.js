@@ -140,7 +140,7 @@
             if (motion !== undefined && (motion === null || typeof motion !== 'object' || Array.isArray(motion))) {
                 throw new TypeError('Enemy bullet motion must be an object.');
             }
-            if (motion && motion.type !== 'pauseThenResume') {
+            if (motion && !['pauseThenResume', 'pauseThenVanish'].includes(motion.type)) {
                 throw new Error(`Unknown enemy bullet motion "${motion.type || ''}".`);
             }
             if (motion && (!Number.isFinite(motion.pauseMs) || motion.pauseMs < 0)) {
@@ -173,19 +173,16 @@
             b.image = image || null;
             b.angle = Math.atan2(vy, vx);
             b.grazed = false;
-            b.motion = motion && motion.pauseMs > 0
+            b.motion = motion && (motion.pauseMs > 0 || motion.type === 'pauseThenVanish')
                 ? {
                     type: motion.type,
                     pauseMs: motion.pauseMs,
+                    moveMs: motion.moveMs || 0,
                     elapsedMs: 0,
                     resumeVx: vx,
                     resumeVy: vy
                 }
                 : null;
-            if (b.motion) {
-                b.vx = 0;
-                b.vy = 0;
-            }
             b.delayMs = opts.delay || 0;
             b.deadDelay = opts.deadDelay || (shape === "rectangle" ? 500 : 0);
             b.deadTimer = b.deadDelay;
@@ -229,6 +226,8 @@
                 color: resolveBulletColor(pattern.bulletColor) || '#ff5252',
                 shape,
                 image: pattern.image,
+                motion: pattern.motion,
+                deadDelay: pattern.deadDelay,
                 ...(shape === 'beam'
                     ? {
                         width: beamLength === undefined ? bulletRadius * 4 : beamLength,
@@ -470,19 +469,17 @@
             const motion = bullet.motion;
             if (!motion) return dtSec;
 
-            if (motion.type !== 'pauseThenResume') {
-                throw new Error(`Unknown enemy bullet motion "${motion.type}".`);
+            const start = motion.elapsedMs;
+            const end = start + dtSec * 1000;
+            const pauseEnd = motion.moveMs + motion.pauseMs;
+            motion.elapsedMs = end;
+
+            // このフレームのうち、停止期間に重なる時間を引く
+            const pausedMs = Math.max(0, Math.min(end, pauseEnd) - Math.max(start, motion.moveMs));
+            if (end >= pauseEnd) {
+                if (motion.type === 'pauseThenVanish') bullet.active = false;
+                bullet.motion = null;
             }
-
-            const dtMs = dtSec * 1000;
-            const pauseRemainingMs = Math.max(0, motion.pauseMs - motion.elapsedMs);
-            const pausedMs = Math.min(dtMs, pauseRemainingMs);
-            motion.elapsedMs += dtMs;
-            if (motion.elapsedMs < motion.pauseMs) return 0;
-
-            bullet.vx = motion.resumeVx;
-            bullet.vy = motion.resumeVy;
-            bullet.motion = null;
             return dtSec - pausedMs / 1000;
         }
 
@@ -680,9 +677,9 @@
                         .setVisible(true)
                         .clearTint();
                 } else {
-                    eg.fillStyle(b.color, 0.95);
+                    eg.fillStyle(b.color, 0.95 * alpha);
                     eg.fillCircle(b.x, b.y, r);
-                    eg.fillStyle(0xffffff, 0.95);
+                    eg.fillStyle(0xffffff, 0.95 * alpha);
                     eg.fillCircle(b.x, b.y, r * 0.5);
                 }
             }

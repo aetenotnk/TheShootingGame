@@ -24,17 +24,22 @@
     };
     const SCATTER_PATTERN = {
         type: 'burst',
-        ways: 10,
-        minSpeed: 110,
+        ways: 15,
+        minSpeed: 50,
         maxSpeed: 190,
         bulletShape: 'circle',
         bulletColor: 'leaf_green',
-        bulletRadius: 5
+        bulletRadius: 20,
+        motion: {
+            type: 'pauseThenVanish',
+            moveMs: 300,
+            pauseMs: 5000
+        },
+        deadDelay: 500
     };
     const PARABOLA_DURATION_MS = 1200;
-    const SPLAT_INTERVAL_MS = 400;
+    const SPLAT_INTERVAL_MS = 800;
     const SPLAT_EXPLOSION_RADIUS = 36;
-    const SCATTER_LIFETIME_MS = 1800;
 
     DanmakuEngine.Stage3MiniBossPhase1 = class Stage3MiniBossPhase1 extends DanmakuEngine.BossBehavior {
         constructor(boss) {
@@ -49,7 +54,6 @@
 
         update(dtMs, bulletManager, playerPos) {
             this._updateSplatBullets(bulletManager, playerPos);
-            this._updateScatterBullets(dtMs);
 
             if (this.state === 'parabola') {
                 if (!this.parabolaFired) {
@@ -148,23 +152,6 @@
                         });
                     }
                 });
-            }
-        }
-
-        _updateScatterBullets(dtMs) {
-            for (let i = this.scatterBullets.length - 1; i >= 0; i--) {
-                const scatter = this.scatterBullets[i];
-                const bullet = scatter.bullet;
-                if (!bullet.active || bullet.generation !== scatter.generation) {
-                    this.scatterBullets.splice(i, 1);
-                    continue;
-                }
-
-                scatter.elapsedMs += dtMs;
-                if (scatter.elapsedMs >= SCATTER_LIFETIME_MS) {
-                    bullet.active = false;
-                    this.scatterBullets.splice(i, 1);
-                }
             }
         }
 
