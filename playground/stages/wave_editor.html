@@ -238,16 +238,17 @@
 
   <script>
     const ENEMY_TYPES = ["none", "scout", "zigzag_fighter", "side_gunner", "sniper", "elite_core"];
-    const BOSS_IDS = ["stage1_mini_boss", "stage1_boss"];
+    const BOSS_IDS = ["stage1_mini_boss", "stage1_boss", "stage2_mini_boss", "stage2_boss"];
     const FORMATIONS = ["line", "v_shape", "vertical", "circle", "grid", "train"];
     const MOVEMENTS = [
       "enter", "orbit", "straight_line", "enter_and_leave", "enter_and_descend",
       "enter_and_leave_side", "enter_and_leave_cross", "pass_through", "zigzag_descent", "left_right_sweep", "crow"
     ];
-    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "spread_5way", "radial_12", "spiral_stream", "random_burst"];
-    const BULLET_TYPES = ["none", "aimed", "aimed-burst", "spread", "radial", "spiral", "burst"];
-    const BULLET_SHAPES = ["circle", "diamond", "needle", "ring", "image"];
-    const BULLET_IMAGES = ["", "stage2_bullet1", "stage2_bullet2", "stage2_bullet3", "stage2_bullet4"];
+    const BULLET_PRESETS = ["", "none", "aimed_single", "aimed_3way", "aimed_3way_burst", "spread_5way", "radial_12", "spiral_stream", "random_burst", "random-parabola"];
+    const BULLET_TYPES = ["none", "aimed", "aimed-burst", "spread", "radial", "spiral", "burst", "parabola"];
+    const BULLET_COLORS = ["coral_red", "amber", "orchid", "rose", "sky", "mint", "orange", "leaf_green", "olive"];
+    const BULLET_SHAPES = ["circle", "diamond", "needle", "ring", "oval", "rectangle", "image"];
+    const BULLET_IMAGES = ["", "stage2_bullet1", "stage2_bullet2", "stage2_bullet3", "stage2_bullet4", "stage2_bullet5", "stage2_bullet6", "stage2_bullet7", "stage2_bullet8", "stage2_bullet9"];
     const SHAPES = ["", "triangle_down", "triangle_up", "diamond", "hexagon", "star", "square", "circle", "boss_core"];
     const IMAGES = ["", "mouse_white", "mouse_brown", "mouse_grey", "mouse_red", "mouse_green", "mouse_rainbow", "mouse_boss", "mouse_mini_boss"];
 
@@ -310,7 +311,8 @@
         burstCount: 3,
         burstIntervalMs: 120,
         bulletShape: "circle",
-        bulletColor: "#ff5252",
+        bulletColor: "coral_red",
+        gravityAcceleration: 100,
         bulletRadius: 5,
         image: ""
       };
@@ -411,7 +413,10 @@
     }
 
     function options(list, selected) {
-      return list.map(v => `<option value="${v}" ${v === selected ? "selected" : ""}>${v || "(未指定)"}</option>`).join("");
+      const effectiveList = selected && !list.includes(selected)
+        ? [selected, ...list]
+        : list;
+      return effectiveList.map(v => `<option value="${v}" ${v === selected ? "selected" : ""}>${v || "(未指定)"}</option>`).join("");
     }
 
     function render() {
@@ -541,6 +546,12 @@
                       <label>burstIntervalMs <input type="number" min="1" value="${ov.bpCustom.burstIntervalMs}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.burstIntervalMs=Number(this.value);syncJson()"></label>
                     </div>
                   ` : ""}
+                  ${ov.bpCustom.type === "parabola" ? `
+                    <div class="grid-2">
+                      <label>baseAngleDeg <input type="number" value="${ov.bpCustom.baseAngleDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
+                      <label>gravityAcceleration <input type="number" min="0" value="${ov.bpCustom.gravityAcceleration}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.gravityAcceleration=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                   <div class="grid-4">
                     <label>baseAngleDeg <input type="number" value="${ov.bpCustom.baseAngleDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
                     <label>angularStepDeg <input type="number" value="${ov.bpCustom.angularStepDeg}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.angularStepDeg=Number(this.value);syncJson()"></label>
@@ -549,7 +560,7 @@
                   </div>
                   <div class="grid-4">
                     <label>bulletShape <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.bulletShape=this.value;syncJson()">${options(BULLET_SHAPES, ov.bpCustom.bulletShape)}</select></label>
-                    <label>bulletColor <input type="color" value="${esc(ov.bpCustom.bulletColor)}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()"></label>
+                    <label>bulletColor <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.bulletColor=this.value;syncJson()">${options(BULLET_COLORS, ov.bpCustom.bulletColor)}</select></label>
                     <label>bulletRadius <input type="number" value="${ov.bpCustom.bulletRadius}" oninput="items[${i}].formation.overrides[${oi}].bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
                     <label>image <select onchange="items[${i}].formation.overrides[${oi}].bpCustom.image=this.value;syncJson()">${options(BULLET_IMAGES, ov.bpCustom.image)}</select></label>
                   </div>
@@ -619,6 +630,12 @@
                       <label>burstIntervalMs <input type="number" min="1" value="${eo.bpCustom.burstIntervalMs}" oninput="items[${i}].enemyOverride.bpCustom.burstIntervalMs=Number(this.value);syncJson()"></label>
                     </div>
                   ` : ""}
+                  ${eo.bpCustom.type === "parabola" ? `
+                    <div class="grid-2">
+                      <label>baseAngleDeg <input type="number" value="${eo.bpCustom.baseAngleDeg}" oninput="items[${i}].enemyOverride.bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
+                      <label>gravityAcceleration <input type="number" min="0" value="${eo.bpCustom.gravityAcceleration}" oninput="items[${i}].enemyOverride.bpCustom.gravityAcceleration=Number(this.value);syncJson()"></label>
+                    </div>
+                  ` : ""}
                   <div class="grid-4">
                     <label>baseAngleDeg <input type="number" value="${eo.bpCustom.baseAngleDeg}" oninput="items[${i}].enemyOverride.bpCustom.baseAngleDeg=Number(this.value);syncJson()"></label>
                     <label>angularStepDeg <input type="number" value="${eo.bpCustom.angularStepDeg}" oninput="items[${i}].enemyOverride.bpCustom.angularStepDeg=Number(this.value);syncJson()"></label>
@@ -627,7 +644,7 @@
                   </div>
                   <div class="grid-4">
                     <label>bulletShape <select onchange="items[${i}].enemyOverride.bpCustom.bulletShape=this.value;syncJson()">${options(BULLET_SHAPES, eo.bpCustom.bulletShape)}</select></label>
-                    <label>bulletColor <input type="color" value="${esc(eo.bpCustom.bulletColor)}" oninput="items[${i}].enemyOverride.bpCustom.bulletColor=this.value;syncJson()"></label>
+                    <label>bulletColor <select onchange="items[${i}].enemyOverride.bpCustom.bulletColor=this.value;syncJson()">${options(BULLET_COLORS, eo.bpCustom.bulletColor)}</select></label>
                     <label>bulletRadius <input type="number" value="${eo.bpCustom.bulletRadius}" oninput="items[${i}].enemyOverride.bpCustom.bulletRadius=Number(this.value);syncJson()"></label>
                     <label>image <select onchange="items[${i}].enemyOverride.bpCustom.image=this.value;syncJson()">${options(BULLET_IMAGES, eo.bpCustom.image)}</select></label>
                   </div>
