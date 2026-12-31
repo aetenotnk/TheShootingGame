@@ -17,10 +17,10 @@
     const SPLAT_PATTERN = {
         type: 'aimed',
         ways: 1,
-        speed: 260,
+        speed: 300,
         bulletShape: 'circle',
         bulletColor: 'leaf_green',
-        bulletRadius: 9
+        bulletRadius: 20
     };
     const SCATTER_PATTERN = {
         type: 'burst',
@@ -29,7 +29,7 @@
         maxSpeed: 190,
         bulletShape: 'circle',
         bulletColor: 'leaf_green',
-        bulletRadius: 20,
+        bulletRadius: 15,
         motion: {
             type: 'pauseThenVanish',
             moveMs: 300,
@@ -65,7 +65,6 @@
 
         update(dtMs, bulletManager, playerPos) {
             this._updateSplatBullets(bulletManager, playerPos);
-            this._fireRadialBurst(dtMs, bulletManager, playerPos);
 
             if (this.state === 'parabola') {
                 if (!this.parabolaFired) {
