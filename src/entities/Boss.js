@@ -26,7 +26,7 @@
                 throw new Error(`Boss "${preset.id}" must define positive phaseHp values.`);
             }
 
-            this.maxHp = this.phaseHp.reduce((total, hp) => total + hp, 0);
+            this.maxHp = this.phaseHp[0];
             this.hp = this.maxHp;
 
             const cfg = DanmakuEngine.CONFIG;
@@ -87,6 +87,8 @@
             if (nextPhaseIndex !== this.currentPhaseIndex) {
                 const previousPhaseIndex = this.currentPhaseIndex;
                 this.currentPhaseIndex = nextPhaseIndex;
+                this.maxHp = this.phaseHp[nextPhaseIndex];
+                this.hp = this.maxHp;
                 this.onPhaseChanged(previousPhaseIndex, nextPhaseIndex);
                 this.invincibleCounter = DanmakuEngine.CONFIG.BOSS.INVINCIBLE_MS_ON_PHASE_CHANGED;
                 bulletManager.clearEnemyBullets();
@@ -96,14 +98,9 @@
         }
 
         _getPhaseIndex() {
-            let remainingHp = this.maxHp;
-            for (let i = 0; i < this.phaseHp.length; i++) {
-                remainingHp -= this.phaseHp[i];
-                if (this.hp > remainingHp) {
-                    return i;
-                }
-            }
-            return this.phaseHp.length - 1;
+            return this.hp <= 0
+                ? this.currentPhaseIndex + 1
+                : this.currentPhaseIndex;
         }
 
         onPhaseChanged(previousPhaseIndex, nextPhaseIndex) {
@@ -248,12 +245,15 @@
         takeDamage(amount) {
             if (this.invincibleCounter > 0) return false;
             if (this.entering) return false; // 登場中無敵
+            if (this.hp <= 0) return false;
             this.hp -= amount;
             this.hitFlashMs = 55;
             if (this.hp <= 0) {
                 this.hp = 0;
-                this.active = false;
-                return true;
+                if (this.currentPhaseIndex === this.phaseHp.length - 1) {
+                    this.active = false;
+                    return true;
+                }
             }
             return false;
         }
