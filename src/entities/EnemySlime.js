@@ -37,6 +37,9 @@
             this.centerX = config.centerX !== undefined ? config.centerX : this.targetX;
             this.centerY = config.centerY !== undefined ? config.centerY : this.targetY;
             this.splitCount = config.splitCount !== undefined ? Number(config.splitCount) : 1;
+            this.escapeDirection = config.escapeDirection === -1 || config.escapeDirection === 1
+                ? config.escapeDirection
+                : null;
             this.jumpIntervalMs = config.jumpIntervalMs !== undefined
                 ? Math.max(0, Number(config.jumpIntervalMs) || 0)
                 : JUMP_INTERVAL_MS;
@@ -137,7 +140,9 @@
 
         _beginEscape() {
             const width = DanmakuEngine.CONFIG.WIDTH;
-            const goLeft = this.x <= width / 2;
+            const goLeft = this.escapeDirection !== null
+                ? this.escapeDirection < 0
+                : this.x <= width / 2;
             this.movementTarget = {
                 x: goLeft ? -130 : width + 130,
                 y: this.centerY
@@ -165,6 +170,20 @@
             this.jumpElapsedMs = 0;
         }
 
+        onDead(scene, bulletManager){
+            const speed = 200;
+            const color = "leaf_green";
+
+            for(let i = 0; i < 8; i++){
+                const baseAngle = 45 * i;
+                const angle = (baseAngle - 5 + Math.random() * 10) * Math.PI / 180;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+
+                bulletManager.spawnEnemyBullet(this.x, this.y, vx, vy, {color: color});
+            }
+        }
+
         createSplitConfigs() {
             if (this.splitCount <= 0) return [];
 
@@ -190,6 +209,7 @@
                 shape: this.shape,
                 splitCount: this.splitCount - 1,
                 jumpIntervalMs: this.jumpIntervalMs,
+                escapeDirection: diagonal.x < 0 ? -1 : 1,
                 movement: { stayDuration: SPLIT_STAY_DURATION_MS }
             }));
         }

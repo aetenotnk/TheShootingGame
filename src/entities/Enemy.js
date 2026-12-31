@@ -347,6 +347,9 @@
             return false;
         }
 
+        onDead(scene, bulletManager){
+        }
+
         render(graphics) {
             if (!this.active) return;
             if (this.sprite) {

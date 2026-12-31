@@ -276,6 +276,7 @@
                             this.score += e.score;
                             this.createPopExplosion(e.x, e.y, 0.8);
                             this._spawnEnemySplits(e);
+                            e.onDead(this, this.bulletManager);
                             e.destroy();
                             this.enemies.splice(j, 1);
                         }
@@ -420,6 +421,7 @@
                     this.score += e.score;
                     this._spawnParticles(e.x, e.y, e.color, 10);
                     this._spawnEnemySplits(e);
+                    e.onDead(this, this.bulletManager);
                     e.destroy();
                     this.enemies.splice(i, 1);
                 }
@@ -538,8 +540,6 @@
             }
         }
 
-        // ====== 外部 / Playground 連携API ======
-
         _spawnEnemySplits(enemy) {
             if (typeof enemy.createSplitConfigs !== 'function') return;
 
@@ -548,6 +548,8 @@
                 this.spawnEnemyFromConfig(splitConfigs[i]);
             }
         }
+
+        // ====== 外部 / Playground 連携API ======
 
         spawnEnemyFromConfig(config) {
             const isCrow = config.movement && config.movement.type === 'crow';
