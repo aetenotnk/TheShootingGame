@@ -261,7 +261,7 @@
                 this._drawSlime(x, y, slime.landed);
             });
 
-            if (this.target) this._drawWarning(this.target.x, this.target.y, 36, blink);
+            if (this.target) this._drawReticle(this.target.x, this.target.y);
         }
 
         // カラスの予兆処理がある場合は、ここを差し替える
@@ -271,6 +271,36 @@
             g.fillCircle(x, y, radius);
             g.lineStyle(2, 0xff3040, alpha);
             g.strokeCircle(x, y, radius);
+        }
+
+        _drawReticle(x, y) {
+            const isDash = this.state === 'dash';
+            const alpha = isDash || Math.floor(this.elapsedMs / 180) % 2 === 1 ? 1 : 0;
+            const size = 6;
+            let width = 20;
+
+            if (isDash) {
+                const duration = 500;  // _enter_dash の 0.5秒に合わせる
+                const t = Math.max(0, Math.min(1, (duration - this.elapsedMs) / duration));
+                const curved = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                width = curved * 60;
+            }
+            if (width < 5) return;
+
+            const g = this.graphics;
+            g.lineStyle(size, 0xff5252, alpha);
+            g.beginPath();
+            for (const sx of [-1, 1]) {
+                for (const sy of [-1, 1]) {
+                    const cx = x + sx * width;
+                    const cy = y + sy * width;
+                    g.moveTo(cx, cy - sy * size);
+                    g.lineTo(cx, cy + sy * size / 2);
+                    g.moveTo(cx, cy);
+                    g.lineTo(cx - sx * size, cy);
+                }
+            }
+            g.strokePath();
         }
 
         _drawSlime(x, y, squashed) {
