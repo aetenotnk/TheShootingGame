@@ -1,0 +1,269 @@
+(function (global) {
+    'use strict';
+
+    const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
+
+    const HOME = { x: 200, y: 150 };
+    const AREA = { left: 40, top: 220, width: 320, height: 400, cols: 2, rows: 4, padding: 25 };
+
+    const TIME = {
+        warning: 1200,
+        radialInterval: 400,
+        slimeDelay: 250,
+        slimeFlight: 400,
+        slimeSquash: 150,
+        afterAimed: 500,
+        afterDrip: 600,
+        target: 800
+    };
+
+    const RADIAL_PATTERN = {
+        type: 'radial', ways: 12, speed: 150,
+        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 5
+    };
+    const AIMED_PATTERN = {
+        type: 'aimed-burst', ways: 5, spreadDeg: 60, speed: 240,
+        burstCount: 3, burstIntervalMs: 150,
+        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 5
+    };
+    const SPLASH_PATTERN = {
+        type: 'burst', ways: 7, minSpeed: 60, maxSpeed: 140,
+        bulletShape: 'blob', bulletColor: 'leaf_green', bulletRadius: 12
+    };
+    const DRIP = {
+        spreadMs: 300,
+        pauseMin: 800, pauseMax: 1600,
+        speedMin: 120, speedMax: 300,
+        gravity: 200
+    };
+
+    const between = (min, max) => min + Math.random() * (max - min);
+
+    DanmakuEngine.Stage3MiniBossPhase2 = class Stage3MiniBossPhase2 extends DanmakuEngine.BossBehavior {
+        constructor(boss) {
+            super(boss);
+            this.graphics = boss.scene.add.graphics().setDepth(22);
+            this.slimes = [];
+            this.drips = [];
+            this.target = null;
+            this._changeState('warning');
+        }
+
+        update(dtMs, bulletManager, playerPos) {
+            this.elapsedMs += dtMs;
+            this._updateMove(dtMs);
+            this._updateDrips();
+            this[`_update_${this.state}`](dtMs, bulletManager, playerPos);
+            this._draw();
+        }
+
+        destroy() {
+            if (this.graphics) this.graphics.destroy();
+            this.graphics = null;
+        }
+
+        /* ---------- ステート管理 ---------- */
+
+        _changeState(state) {
+            this.state = state;
+            this.elapsedMs = 0;
+            const enter = this[`_enter_${state}`];
+            if (enter) enter.call(this);
+        }
+
+        // 予兆を出しながら上部中央へ移動し、radialを3回
+        _enter_warning() {
+            this.slimes = this._createSlimes();
+            this.radialCount = 0;
+            this.radialState = {};
+            this._moveTo(HOME.x, HOME.y, 1);
+        }
+
+        _update_warning(dtMs, bulletManager, playerPos) {
+            if (this.radialCount < 3 && this.elapsedMs >= this.radialCount * TIME.radialInterval) {
+                bulletManager.firePattern(this.boss.x, this.boss.y, RADIAL_PATTERN, playerPos, this.radialState);
+                this.radialCount++;
+            }
+            if (this.elapsedMs >= TIME.warning) this._changeState('jump');
+        }
+
+        // 0.25秒ずつずらしてスライムが飛び込み、着地でばらまく
+        _update_jump(dtMs, bulletManager, playerPos) {
+            this.slimes.forEach((slime, i) => {
+                if (slime.landed || this.elapsedMs < i * TIME.slimeDelay + TIME.slimeFlight) return;
+                slime.landed = true;
+                this._splash(slime, bulletManager, playerPos);
+            });
+
+            const end = (this.slimes.length - 1) * TIME.slimeDelay + TIME.slimeFlight + TIME.slimeSquash;
+            if (this.elapsedMs >= end) this._changeState('aimed');
+        }
+
+        // ランダム位置へ移動して、自機狙い5way×3
+        _enter_aimed() {
+            this.slimes = [];
+            this.aimedFired = false;
+            this._moveTo(between(70, 330), between(100, 200), 0.8);
+        }
+
+        _update_aimed(dtMs, bulletManager, playerPos) {
+            if (!this.aimedFired) {
+                if (!this._isMoveEnd()) return;
+                bulletManager.firePattern(this.boss.x, this.boss.y, AIMED_PATTERN, playerPos);
+                this.aimedFired = true;
+                this.elapsedMs = 0;
+            }
+            if (this.elapsedMs >= TIME.afterAimed) this._changeState('waitDrip');
+        }
+
+        // 全部垂れ始めてから少し待つ
+        _update_waitDrip() {
+            if (this.drips.length > 0) {
+                this.elapsedMs = 0;
+                return;
+            }
+            if (this.elapsedMs >= TIME.afterDrip) this._changeState('target');
+        }
+
+        // 自機の上に予兆を出す（位置はここで固定）
+        _update_target(dtMs, bulletManager, playerPos) {
+            if (!this.target) this.target = { x: playerPos.x, y: playerPos.y };
+            if (this.elapsedMs >= TIME.target) this._changeState('dash');
+        }
+
+        _enter_dash() {
+            this._moveTo(this.target.x, this.target.y, 0.5);
+        }
+
+        _update_dash() {
+            if (this._isMoveEnd()) this._changeState('return');
+        }
+
+        _enter_return() {
+            this.target = null;
+            this._moveTo(HOME.x, HOME.y, 1);
+        }
+
+        _update_return() {
+            if (this._isMoveEnd()) this._changeState('warning');
+        }
+
+        /* ---------- 移動 ---------- */
+
+        _moveTo(x, y, duration) {
+            this.boss.setMoveData({
+                pattern: 'move_target_pos',
+                startX: this.boss.x,
+                startY: this.boss.y,
+                targetX: x,
+                targetY: y,
+                duration
+            });
+            this.moving = true;
+        }
+
+        _updateMove(dtMs) {
+            if (!this.moving) return;
+            this.boss.move(dtMs / 1000);
+            if (this.boss.moveData.isEnd) this.moving = false;
+        }
+
+        _isMoveEnd() {
+            return !this.moving;
+        }
+
+        /* ---------- スライムと弾 ---------- */
+
+        _createSlimes() {
+            const cellW = AREA.width / AREA.cols;
+            const cellH = AREA.height / AREA.rows;
+            const screenW = DanmakuEngine.CONFIG.WIDTH;
+            const slimes = [];
+            for (let row = 0; row < AREA.rows; row++) {
+                for (let col = 0; col < AREA.cols; col++) {
+                    slimes.push({
+                        x: AREA.left + col * cellW + between(AREA.padding, cellW - AREA.padding),
+                        y: AREA.top + row * cellH + between(AREA.padding, cellH - AREA.padding),
+                        startX: col === 0 ? -30 : screenW + 30,
+                        landed: false
+                    });
+                }
+            }
+            // 着地順をシャッフル
+            for (let i = slimes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [slimes[i], slimes[j]] = [slimes[j], slimes[i]];
+            }
+            return slimes;
+        }
+
+        _splash(slime, bulletManager, playerPos) {
+            const bullets = bulletManager.firePattern(slime.x, slime.y, SPLASH_PATTERN, playerPos);
+            bullets.forEach(bullet => {
+                if (!bullet) return;
+                bullet.motion = {
+                    type: 'pauseThenResume',
+                    moveMs: DRIP.spreadMs,
+                    pauseMs: between(DRIP.pauseMin, DRIP.pauseMax),
+                    elapsedMs: 0
+                };
+                this.drips.push({ bullet, generation: bullet.generation });
+            });
+        }
+
+        // 停止が終わった弾を、真下への落下に切り替える
+        _updateDrips() {
+            this.drips = this.drips.filter(({ bullet, generation }) => {
+                if (!bullet.active || bullet.generation !== generation) return false;
+                if (bullet.motion) return true;
+                bullet.vx = 0;
+                bullet.vy = 0;
+                bullet.speed = between(DRIP.speedMin, DRIP.speedMax);
+                bullet.gravityAcceleration = DRIP.gravity;
+                bullet.angle = Math.PI / 2;
+                return false;
+            });
+        }
+
+        /* ---------- 描画（見た目だけ。当たり判定なし） ---------- */
+
+        _draw() {
+            const g = this.graphics;
+            g.clear();
+            const blink = Math.floor(performance.now() / 120) % 2 === 0 ? 0.9 : 0.35;
+
+            this.slimes.forEach((slime, i) => {
+                const jumpMs = this.state === 'jump' ? this.elapsedMs - i * TIME.slimeDelay : -1;
+                if (!slime.landed) this._drawWarning(slime.x, slime.y, 24, blink);
+                if (jumpMs < 0 || jumpMs > TIME.slimeFlight + TIME.slimeSquash) return;
+
+                const t = Math.min(1, jumpMs / TIME.slimeFlight);
+                const x = slime.startX + (slime.x - slime.startX) * t;
+                const y = slime.y - Math.sin(Math.PI * t) * 120;
+                this._drawSlime(x, y, slime.landed);
+            });
+
+            if (this.target) this._drawWarning(this.target.x, this.target.y, 36, blink);
+        }
+
+        // カラスの予兆処理がある場合は、ここを差し替える
+        _drawWarning(x, y, radius, alpha) {
+            const g = this.graphics;
+            g.fillStyle(0xff3040, alpha * 0.25);
+            g.fillCircle(x, y, radius);
+            g.lineStyle(2, 0xff3040, alpha);
+            g.strokeCircle(x, y, radius);
+        }
+
+        _drawSlime(x, y, squashed) {
+            const g = this.graphics;
+            const w = squashed ? 52 : 34;
+            const h = squashed ? 16 : 28;
+            g.fillStyle(0x83e272, 0.9);
+            g.fillEllipse(x, y, w, h);
+            g.fillStyle(0x14331c, 1);
+            g.fillCircle(x - 6, y - 2, 2.5);
+            g.fillCircle(x + 6, y - 2, 2.5);
+        }
+    };
+})(window);
