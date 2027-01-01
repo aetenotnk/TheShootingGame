@@ -18,13 +18,13 @@
     };
 
     const RADIAL_PATTERN = {
-        type: 'radial', ways: 12, speed: 150,
-        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 5
+        type: 'radial', ways: 24, speed: 200,
+        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 8
     };
     const AIMED_PATTERN = {
-        type: 'aimed-burst', ways: 5, spreadDeg: 60, speed: 240,
+        type: 'aimed-burst', ways: 5, spreadDeg: 60, speed: 275,
         burstCount: 3, burstIntervalMs: 150,
-        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 5
+        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 8
     };
     const SPLASH_PATTERN = {
         type: 'burst', ways: 7, minSpeed: 60, maxSpeed: 140,
@@ -80,8 +80,8 @@
         }
 
         _update_warning(dtMs, bulletManager, playerPos) {
-            if (this.radialCount < 3 && this.elapsedMs >= this.radialCount * TIME.radialInterval) {
-                bulletManager.firePattern(this.boss.x, this.boss.y, RADIAL_PATTERN, playerPos, this.radialState);
+            if (this.radialCount < 5 && this.elapsedMs >= this.radialCount * TIME.radialInterval) {
+                bulletManager.firePattern(this.boss.x, this.boss.y, RADIAL_PATTERN, playerPos, { radialOffset: this.radialCount * Math.PI / 24 });
                 this.radialCount++;
             }
             if (this.elapsedMs >= TIME.warning) this._changeState('jump');
