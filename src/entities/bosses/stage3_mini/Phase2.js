@@ -4,7 +4,7 @@
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
     const HOME = { x: 200, y: 150 };
-    const AREA = { left: 40, top: 220, width: 320, height: 400, cols: 2, rows: 4, padding: 25 };
+    const AREA = { left: 40, top: 220, width: 320, height: 400, cols: 3, rows: 3, padding: 25 };
 
     const TIME = {
         warning: 1200,
@@ -14,17 +14,22 @@
         slimeSquash: 150,
         afterAimed: 500,
         afterDrip: 600,
-        target: 800
+        target: 800,
+        dashFireInterval: 80
     };
 
     const RADIAL_PATTERN = {
         type: 'radial', ways: 24, speed: 200,
-        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 8
+        bulletShape: 'diamond', bulletColor: 'canaria', bulletRadius: 8
+    };
+    const DASH_RADIAL_PATTERN = {
+        type: 'radial', ways: 12, speed: 150,
+        bulletShape: 'diamond', bulletColor: 'canaria', bulletRadius: 8
     };
     const AIMED_PATTERN = {
         type: 'aimed-burst', ways: 5, spreadDeg: 60, speed: 275,
         burstCount: 3, burstIntervalMs: 150,
-        bulletShape: 'diamond', bulletColor: 'sky', bulletRadius: 8
+        bulletShape: 'ring', bulletColor: 'sky', bulletRadius: 8
     };
     const SPLASH_PATTERN = {
         type: 'burst', ways: 7, minSpeed: 60, maxSpeed: 140,
@@ -46,6 +51,7 @@
             this.slimes = [];
             this.drips = [];
             this.target = null;
+            this.dashElapsedMs = 0;
             this._changeState('warning');
         }
 
@@ -132,10 +138,22 @@
         }
 
         _enter_dash() {
+            // 進行方向は突進開始時に決める
+            this.dashAngle = Math.atan2(this.target.y - this.boss.y, this.target.x - this.boss.x);
+            this.dashElapsedMs = 0;
             this._moveTo(this.target.x, this.target.y, 0.5);
         }
 
-        _update_dash() {
+        _update_dash(dtMs, bulletManager, playerPos) {
+            this.dashElapsedMs += dtMs;
+
+            if(this.dashElapsedMs >= TIME.dashFireInterval){
+                const offset = Math.PI / 180 * 10;
+                bulletManager.firePattern(this.boss.x, this.boss.y, DASH_RADIAL_PATTERN, playerPos, {radialOffset: offset});
+
+                this.dashElapsedMs = 0;
+            }
+
             if (this._isMoveEnd()) this._changeState('return');
         }
 

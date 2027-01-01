@@ -340,6 +340,7 @@
 
     DanmakuEngine.BULLET_COLOR_HEX = {
         coral_red: "#ff5252",
+        canaria:     "#FFFB19",
         amber:     "#ffca28",
         orchid:    "#ab47bc",
         rose:      "#ec407a",
