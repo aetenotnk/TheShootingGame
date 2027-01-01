@@ -33,6 +33,18 @@
 
             this.playerGraphics = scene.add.graphics().setDepth(15);
             this.enemyGraphics = scene.add.graphics().setDepth(25);
+
+            this.blobLayer = scene.add.container(0, 0).setDepth(20);
+            const nodes = scene.renderer.renderNodes;
+            if (nodes) {
+                if (!nodes.hasNode('FilterMetaball')) {
+                    nodes.addNodeConstructor('FilterMetaball', DanmakuEngine.MetaballNode);
+                }
+                this.blobLayer.enableFilters();
+                this.blobLayer.filters.external.add(
+                    new DanmakuEngine.MetaballController(this.blobLayer.filterCamera)
+                );
+            }
         }
 
         _createPool(size) {
@@ -569,6 +581,7 @@
                 const b = this.enemyBullets[i];
                 if (b.imageSprite) b.imageSprite.setVisible(false);
                 if (b.coreSprite) b.coreSprite.setVisible(false);
+                if (b.blobSprite) b.blobSprite.setVisible(false);
                 let alpha = 1.0;
                 if (b.delayMs > 0) continue;
                 if (!b.active){
@@ -711,6 +724,17 @@
                         .setAlpha(alpha)
                         .setVisible(true)
                         .clearTint();
+                } else if (b.shape === 'blob') {
+                    if (!b.blobSprite) {
+                        b.blobSprite = this.scene.add.image(b.x, b.y, 'blob');
+                        this.blobLayer.add(b.blobSprite);
+                    }
+                    b.blobSprite
+                        .setPosition(b.x, b.y)
+                        .setDisplaySize(r * 4, r * 4)
+                        .setTint(b.color)
+                        .setAlpha(alpha)
+                        .setVisible(true);
                 } else {
                     eg.fillStyle(b.color, 0.95 * alpha);
                     eg.fillCircle(b.x, b.y, r);

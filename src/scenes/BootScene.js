@@ -49,6 +49,7 @@
 
             this.createBeamBulletTexture(this);
             this.createBeamCoreTexture(this);
+            this.createBlobTexture();
         }
 
         create() {
@@ -150,6 +151,17 @@
 
             scene.textures.addCanvas(key, canvas);
             return key;
+        }
+        createBlobTexture(){
+            if (!this.textures.exists('blob')) {
+                const tex = this.textures.createCanvas('blob', 128, 128);
+                const g = tex.context.createRadialGradient(64, 64, 0, 64, 64, 64);
+                g.addColorStop(0, 'rgba(255,255,255,1)');
+                g.addColorStop(1, 'rgba(255,255,255,0)');
+                tex.context.fillStyle = g;
+                tex.context.fillRect(0, 0, 128, 128);
+                tex.refresh();
+            }
         }
     };
 })(window);

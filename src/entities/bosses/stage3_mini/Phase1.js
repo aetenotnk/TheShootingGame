@@ -29,7 +29,7 @@
         ways: 15,
         minSpeed: 100,
         maxSpeed: 250,
-        bulletShape: 'circle',
+        bulletShape: 'blob',
         bulletColor: 'leaf_green',
         bulletRadius: 15,
         motion: {
