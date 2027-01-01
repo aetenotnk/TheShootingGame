@@ -5,14 +5,16 @@
 
     const PARABOLA_PATTERN = {
         type: 'parabola',
-        minSpeed: 160,
-        maxSpeed: 220,
+        minSpeed: 200,
+        maxSpeed: 250,
+        intervalMs: 1000,
         gravityAcceleration: 200,
         baseAngleDeg: 270,
-        spreadDeg: 80,
-        bulletShape: 'needle',
-        bulletColor: 'rose',
-        bulletRadius: 5
+        spreadDeg: 30,
+        bulletShape: 'diamond',
+        bulletColor: 'sky',
+        bulletRadius: 5,
+        ways: 15
     };
     const SPLAT_PATTERN = {
         type: 'aimed',
@@ -25,14 +27,14 @@
     const SCATTER_PATTERN = {
         type: 'burst',
         ways: 15,
-        minSpeed: 50,
-        maxSpeed: 190,
+        minSpeed: 100,
+        maxSpeed: 250,
         bulletShape: 'circle',
         bulletColor: 'leaf_green',
         bulletRadius: 15,
         motion: {
             type: 'pauseThenVanish',
-            moveMs: 300,
+            moveMs: 200,
             pauseMs: 5000
         },
         deadDelay: 500
@@ -65,18 +67,9 @@
 
         update(dtMs, bulletManager, playerPos) {
             this._updateSplatBullets(bulletManager, playerPos);
+            this._fireParabola(dtMs, bulletManager, playerPos);
 
             if (this.state === 'parabola') {
-                if (!this.parabolaFired) {
-                    bulletManager.firePattern(
-                        this.boss.x,
-                        this.boss.y + 12,
-                        { ...PARABOLA_PATTERN, ways: 15 + Math.floor(Math.random() * 4) },
-                        playerPos
-                    );
-                    this.parabolaFired = true;
-                }
-
                 this.stateElapsedMs += dtMs;
                 if (this.stateElapsedMs >= PARABOLA_DURATION_MS) {
                     this.state = 'splat';
@@ -164,6 +157,10 @@
                     }
                 });
             }
+        }
+
+        _fireParabola(dtMs, bulletManager, playerPos){
+            this.boss._firePattern("boss3_phase1_parabola", "random-parabola", PARABOLA_PATTERN, dtMs, bulletManager, playerPos);
         }
 
         _fireRadialBurst(dtMs, bulletManager, playerPos){
