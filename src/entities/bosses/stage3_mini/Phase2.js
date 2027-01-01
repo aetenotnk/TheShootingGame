@@ -15,7 +15,8 @@
         afterAimed: 500,
         afterDrip: 600,
         target: 800,
-        dashFireInterval: 80
+        dashFireInterval: 80,
+        dashDuration: 500
     };
 
     const RADIAL_PATTERN = {
@@ -141,7 +142,7 @@
             // 進行方向は突進開始時に決める
             this.dashAngle = Math.atan2(this.target.y - this.boss.y, this.target.x - this.boss.x);
             this.dashElapsedMs = 0;
-            this._moveTo(this.target.x, this.target.y, 0.5);
+            this._moveTo(this.target.x, this.target.y, TIME.dashDuration);
         }
 
         _update_dash(dtMs, bulletManager, playerPos) {
@@ -280,7 +281,7 @@
             let width = 20;
 
             if (isDash) {
-                const duration = 500;  // _enter_dash の 0.5秒に合わせる
+                const duration = TIME.dashDuration;  // _enter_dash の 0.5秒に合わせる
                 const t = Math.max(0, Math.min(1, (duration - this.elapsedMs) / duration));
                 const curved = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
                 width = curved * 60;
