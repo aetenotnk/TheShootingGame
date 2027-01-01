@@ -4,7 +4,7 @@
     const DanmakuEngine = global.DanmakuEngine = global.DanmakuEngine || {};
 
     const HOME = { x: 200, y: 150 };
-    const AREA = { left: 40, top: 220, width: 320, height: 400, cols: 3, rows: 3, padding: 25 };
+    const AREA = { left: 40, top: 50, width: 310, height: 500, cols: 3, rows: 4, padding: 15 };
 
     const TIME = {
         warning: 1200,
@@ -15,8 +15,8 @@
         afterAimed: 500,
         afterDrip: 600,
         target: 800,
-        dashFireInterval: 80,
-        dashDuration: 500
+        dashFireInterval: 150,
+        dashDuration: 1000
     };
 
     const RADIAL_PATTERN = {
@@ -53,6 +53,7 @@
             this.drips = [];
             this.target = null;
             this.dashElapsedMs = 0;
+            this.dashSpiralCount = 0;
             this._changeState('warning');
         }
 
@@ -97,12 +98,12 @@
         // 0.25秒ずつずらしてスライムが飛び込み、着地でばらまく
         _update_jump(dtMs, bulletManager, playerPos) {
             this.slimes.forEach((slime, i) => {
-                if (slime.landed || this.elapsedMs < i * TIME.slimeDelay + TIME.slimeFlight) return;
+                if (slime.landed || this.elapsedMs < this._slimeStartMs(i) + TIME.slimeFlight) return;
                 slime.landed = true;
                 this._splash(slime, bulletManager, playerPos);
             });
 
-            const end = (this.slimes.length - 1) * TIME.slimeDelay + TIME.slimeFlight + TIME.slimeSquash;
+            const end = this._slimeStartMs(this.slimes.length - 1) + TIME.slimeFlight + TIME.slimeSquash;
             if (this.elapsedMs >= end) this._changeState('aimed');
         }
 
@@ -142,15 +143,17 @@
             // 進行方向は突進開始時に決める
             this.dashAngle = Math.atan2(this.target.y - this.boss.y, this.target.x - this.boss.x);
             this.dashElapsedMs = 0;
-            this._moveTo(this.target.x, this.target.y, TIME.dashDuration);
+            this.dashSpiralCount = 0;
+            this._moveTo(this.target.x, this.target.y, TIME.dashDuration / 1000);
         }
 
         _update_dash(dtMs, bulletManager, playerPos) {
             this.dashElapsedMs += dtMs;
 
             if(this.dashElapsedMs >= TIME.dashFireInterval){
-                const offset = Math.PI / 180 * 10;
-                bulletManager.firePattern(this.boss.x, this.boss.y, DASH_RADIAL_PATTERN, playerPos, {radialOffset: offset});
+                const offset = Math.PI / 180 * between(-10, 10),
+                    speed = DASH_RADIAL_PATTERN.speed * (1.0 - 0.25 * this.dashSpiralCount);
+                bulletManager.firePattern(this.boss.x, this.boss.y, {...DASH_RADIAL_PATTERN, spped: speed}, playerPos, {radialOffset: offset});
 
                 this.dashElapsedMs = 0;
             }
@@ -216,6 +219,10 @@
             return slimes;
         }
 
+        _slimeStartMs(index) {
+            return Math.floor(index / 1) * TIME.slimeDelay;  // 1匹ずつ
+        }
+
         _splash(slime, bulletManager, playerPos) {
             const bullets = bulletManager.firePattern(slime.x, slime.y, SPLASH_PATTERN, playerPos);
             bullets.forEach(bullet => {
@@ -252,7 +259,7 @@
             const blink = Math.floor(performance.now() / 120) % 2 === 0 ? 0.9 : 0.35;
 
             this.slimes.forEach((slime, i) => {
-                const jumpMs = this.state === 'jump' ? this.elapsedMs - i * TIME.slimeDelay : -1;
+                const jumpMs = this.state === 'jump' ? this.elapsedMs - this._slimeStartMs(i) : -1;
                 if (!slime.landed) this._drawWarning(slime.x, slime.y, 24, blink);
                 if (jumpMs < 0 || jumpMs > TIME.slimeFlight + TIME.slimeSquash) return;
 
