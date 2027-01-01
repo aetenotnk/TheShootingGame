@@ -8,7 +8,7 @@
 
     DanmakuEngine.BOSS_CLASSES.stage3_mini_boss = class Stage3MiniBoss extends DanmakuEngine.Boss {
         constructor(scene, preset) {
-            super(scene, preset);
+            super(scene, {...preset, image: "slime_boss"});
             this.currentBehavior = new PHASE_LIST[0](this);
         }
 

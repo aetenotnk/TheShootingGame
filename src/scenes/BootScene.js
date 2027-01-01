@@ -30,6 +30,12 @@
                 this.load.image(key, `../assets/character/enemy/stage2/${key}.png`);
             });
 
+            [
+                'slime_boss'
+            ].forEach((key) => {
+                this.load.image(key, `../assets/character/enemy/stage3/${key}.png`);
+            });
+
             // 0=> yellow
             ['oval_bullet0']
                 .forEach((key) => {

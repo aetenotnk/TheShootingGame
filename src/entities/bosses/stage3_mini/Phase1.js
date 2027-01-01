@@ -6,15 +6,15 @@
     const PARABOLA_PATTERN = {
         type: 'parabola',
         minSpeed: 200,
-        maxSpeed: 250,
-        intervalMs: 1000,
-        gravityAcceleration: 200,
+        maxSpeed: 230,
+        intervalMs: 500,
+        gravityAcceleration: 220,
         baseAngleDeg: 270,
-        spreadDeg: 30,
+        spreadDeg: 100,
         bulletShape: 'diamond',
         bulletColor: 'sky',
         bulletRadius: 5,
-        ways: 15
+        ways: 20
     };
     const SPLAT_PATTERN = {
         type: 'aimed',
